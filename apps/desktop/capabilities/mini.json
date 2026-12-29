@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mini",
+  "description": "Ô trạng thái khi cửa sổ chính đóng: nghe sự kiện từ lõi và kéo đi chỗ khác",
+  "windows": ["mini"],
+  "permissions": ["core:event:default", "core:window:allow-start-dragging"]
+}

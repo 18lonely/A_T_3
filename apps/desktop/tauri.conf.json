@@ -1,0 +1,54 @@
+{
+  "$schema": "../../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "RecMedia Director",
+  "version": "../../package.json",
+  "identifier": "studio.recmedia.director",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1430",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "RecMedia Director",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 560,
+        "minHeight": 480,
+        "backgroundColor": "#0E1116",
+        "zoomHotkeysEnabled": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: http://thumb.localhost; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": {
+      "../../node_modules/@fontsource-variable/roboto/LICENSE": "licenses/Roboto.txt",
+      "../../node_modules/lucide-react/LICENSE": "licenses/Lucide.txt",
+      "../../crates/tracking/model/LICENSE-YuNet.txt": "licenses/YuNet.txt",
+      "licenses/thu-vien.txt": "licenses/Thu-vien-khac.txt",
+      "../../docs/huong-dan-su-dung.html": "Huong-dan-su-dung.html"
+    },
+    "publisher": "RecMedia",
+    "copyright": "© 2026 RecMedia",
+    "shortDescription": "RecMedia Director",
+    "longDescription": "Điều khiển vMix theo rundown.",
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": ["Vietnamese"],
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}
