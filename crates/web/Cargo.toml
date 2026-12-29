@@ -1,0 +1,37 @@
+[package]
+name = "web"
+description = "HTTP API, SSE và trang điều khiển cho máy tính bảng"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+app-core.workspace = true
+argon2.workspace = true
+axum.workspace = true
+base64.workspace = true
+domain.workspace = true
+export.workspace = true
+futures-util.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+if-addrs.workspace = true
+plan-store.workspace = true
+qrcode.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+ts-rs.workspace = true
+vmix.workspace = true
+
+[dev-dependencies]
+device-sim.workspace = true
+image.workspace = true
+reqwest = { workspace = true, features = ["json", "stream"] }
+roxmltree.workspace = true
+tempfile.workspace = true
+vmix-sim.workspace = true
+
+[lints]
+workspace = true
