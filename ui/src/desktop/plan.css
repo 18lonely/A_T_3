@@ -127,18 +127,30 @@ li .menu {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  min-height: 60px;
-  padding: 8px 12px;
+  position: relative;
+  gap: 8px 12px;
+  /* Đủ cho một hàng nút 48 px, và chừa đáy cho vạch tiến độ. */
+  min-height: 72px;
+  padding: 12px 12px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 .transport {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 .transport button {
+  height: 48px;
+}
+.playback :is(.vmix-tools, .alarm) > button {
   height: 40px;
+}
+.cue-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
 }
 .playback kbd {
   color: var(--text-muted);
@@ -147,10 +159,10 @@ li .menu {
 }
 .transport .play {
   /* Đổi giữa Phát, Phát tiếp và Tạm dừng không được đẩy nút GO đi chỗ khác. */
-  min-width: 128px;
+  min-width: 136px;
 }
 .transport .go {
-  min-width: 104px;
+  min-width: 120px;
   justify-content: center;
   font-size: var(--type-strong);
   font-weight: 600;
@@ -170,16 +182,20 @@ li .menu {
 }
 .now {
   display: flex;
-  flex: 1 1 200px;
+  flex: 1 1 180px;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
 .now-time {
+  /* Chữ CHỜ GO và số đếm cùng một chiều cao, để thanh phát không nhích. */
+  display: flex;
   flex: none;
-  min-width: 88px;
-  font-size: var(--type-figure);
-  line-height: 36px;
+  align-items: center;
+  height: 44px;
+  min-width: 104px;
+  font-size: var(--type-count);
+  line-height: 44px;
   font-weight: 600;
 }
 .now-cue {
@@ -1380,9 +1396,6 @@ button.item-link:hover:not(:disabled) {
 }
 
 /* Phím tắt */
-.shortcuts-panel {
-  width: 440px;
-}
 .shortcuts header {
   display: flex;
   align-items: center;

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { PlanBackend } from "../shared/backend";
 import type { Plan } from "../shared/bindings/Plan";
 import type { PlaybackView } from "../shared/bindings/PlaybackView";
@@ -159,8 +159,32 @@ export function PlaybackBar(props: Props) {
           </IconButton>
         )}
       </div>
+      {cue && cue.length > 0 && view.remainingMs !== null && (state === "running" || state === "paused") && (
+        <CueProgress view={view} lengthMs={cue.length * 1000} />
+      )}
     </section>
   );
+}
+
+/**
+ * Vạch tiến độ của cue, tự chạy tiếp từ con số lõi vừa gửi mà không vẽ lại React.
+ * Bốn lần mỗi giây là đủ thấy nó chạy. Hiệu ứng CSS thì bắt máy vẽ 60 lần mỗi giây suốt chương trình.
+ * Số giây còn lại đã có ở đồng hồ bên cạnh, nên trình đọc màn hình bỏ qua vạch này.
+ */
+function CueProgress({ view, lengthMs }: { view: PlaybackView; lengthMs: number }) {
+  const bar = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const from = performance.now();
+    const draw = () => {
+      const left = (view.remainingMs ?? 0) - (view.state === "running" ? performance.now() - from : 0);
+      bar.current!.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - left / lengthMs))})`;
+    };
+    draw();
+    if (view.state !== "running") return;
+    const timer = setInterval(draw, 250);
+    return () => clearInterval(timer);
+  }, [view, lengthMs]);
+  return <span ref={bar} className="cue-progress" aria-hidden />;
 }
 
 function AlarmTime({ view }: { view: PlaybackView }) {

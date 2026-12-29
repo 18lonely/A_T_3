@@ -2,7 +2,7 @@ import type { VmixState } from "../shared/bindings/VmixState";
 import type { WebView } from "../shared/bindings/WebView";
 import { length } from "../shared/format";
 import { t } from "../shared/i18n";
-import { RecordIcon, StreamIcon, TabletIcon } from "../shared/icons";
+import { RecordIcon, ShortcutsIcon, StayAwakeIcon, StreamIcon, TabletIcon } from "../shared/icons";
 
 interface Props {
   plan: { total: number; cues: number } | null;
@@ -12,9 +12,12 @@ interface Props {
   /** Lệnh đang được gửi tới một vMix thật. */
   real: boolean;
   web: WebView | null;
+  awake: boolean;
+  /** Phím tắt vMix đang bị tắt. */
+  keysOff: boolean;
 }
 
-export function StatusBar({ plan, vmix, live, stale, real, web }: Props) {
+export function StatusBar({ plan, vmix, live, stale, real, web, awake, keysOff }: Props) {
   return (
     <footer className="statusbar">
       {plan && (
@@ -33,6 +36,18 @@ export function StatusBar({ plan, vmix, live, stale, real, web }: Props) {
         <span className={web.error ? "warn web-chip" : "web-chip"} title={web.addresses[0]?.url}>
           <TabletIcon aria-hidden />
           {web.error ? t(`web-error-${web.error}`, { port: String(web.settings.port) }) : t("status-web", { count: web.devices })}
+        </span>
+      )}
+      {awake && (
+        <span className="web-chip">
+          <StayAwakeIcon aria-hidden />
+          {t("status-awake")}
+        </span>
+      )}
+      {keysOff && (
+        <span className="web-chip">
+          <ShortcutsIcon aria-hidden />
+          {t("keys-off")}
         </span>
       )}
     </footer>

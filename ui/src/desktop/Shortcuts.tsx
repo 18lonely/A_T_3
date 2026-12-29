@@ -1,8 +1,6 @@
 import { Fragment } from "react";
 import { t } from "../shared/i18n";
-import { ShortcutsIcon } from "../shared/icons";
 import { VMIX_KEYS } from "../shared/vmixKeys";
-import { Panel } from "../shared/ui";
 
 const APP_KEYS = [
   { id: "app-play", keys: ["P"] },
@@ -24,20 +22,6 @@ function Keys({ rows }: { rows: readonly { id: string; keys: readonly string[] }
 }
 
 /** Bật tắt phím tắt vMix và bảng tham chiếu (F-27, FR-57). */
-export function ShortcutsPanel({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <Panel
-      iconOnly
-      className="shortcuts-panel"
-      label={t("keys-title")}
-      hint={t(on ? "keys-on" : "keys-off")}
-      trigger={<ShortcutsIcon aria-hidden />}
-    >
-      <ShortcutsTable on={on} onChange={onChange} />
-    </Panel>
-  );
-}
-
 export function ShortcutsTable({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
   return (
     <div className="shortcuts">

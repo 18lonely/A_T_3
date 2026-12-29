@@ -18,10 +18,12 @@ import { Field, Modal, Segmented, Tabs, useStored } from "../shared/ui";
 
 /** Chỉ có các nhóm đã có tính năng đứng sau. Camera, MIDI và joystick có hộp thoại riêng (S14). */
 const TABS = ["general", "vmix", "play", "tally", "thumbs", "web", "keys", "log"] as const;
-type Tab = (typeof TABS)[number];
+export type SettingsTab = (typeof TABS)[number];
 const REFRESH = [30, 60, 120, 300, 600];
 
 interface Props {
+  /** Mở thẳng một nhóm. Để trống thì mở nhóm xem lần trước. */
+  tab?: SettingsTab;
   backend: PlanBackend;
   connection: ConnectionView;
   /** Đang phát thì không đổi máy vMix. */
@@ -40,7 +42,8 @@ interface Props {
 
 export function SettingsDialog(props: Props) {
   const { backend, connection } = props;
-  const [tab, setTab] = useStored<Tab>("settings-tab", "general");
+  const [last, setLast] = useStored<SettingsTab>("settings-tab", "general");
+  const [tab, setTab] = useState(props.tab ?? last);
   const [settings, setSettings] = useState<Settings | null>(null);
   useEffect(() => void backend.settings().then(setSettings), [backend]);
 
@@ -58,7 +61,7 @@ export function SettingsDialog(props: Props) {
         </>
       }
     >
-      <Tabs value={tab} onChange={setTab} options={TABS.map((value) => ({ value, label: t(`settings-tab-${value}`) }))} />
+      <Tabs value={tab} onChange={(next) => (setTab(next), setLast(next))} options={TABS.map((value) => ({ value, label: t(`settings-tab-${value}`) }))} />
       <div className="settings" data-tab={tab}>
         {tab === "general" && <General backend={backend} theme={props.theme} onTheme={props.onTheme} />}
         {tab === "vmix" && settings && (

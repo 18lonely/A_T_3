@@ -17,6 +17,8 @@ connect-cancel = Hủy
 connect-retry = Thử lại ngay
 connect-change = Đổi máy vMix
 connect-disconnect = Ngắt kết nối vMix
+vmix-menu = Máy vMix đang nối
+utilities = Tiện ích
 
 phase-idle = Chưa kết nối
 phase-connecting = Đang kết nối { $host }
@@ -189,8 +191,8 @@ quit-awake-title = Đang giữ máy không ngủ
 quit-awake-body = Chế độ này thường bật khi đang trực chương trình. Thoát app thì máy sẽ ngủ và tắt màn hình như bình thường.
 quit-awake-quit = Tắt chế độ này và thoát
 
-awake-off = Giữ máy không ngủ
-awake-on = Đang giữ máy không ngủ. Bấm để tắt.
+awake = Giữ máy không ngủ
+status-awake = Đang giữ máy không ngủ
 awake-failed = Không giữ được máy thức
 awake-failed-body = Windows từ chối yêu cầu. Chỉnh thời gian ngủ trong Cài đặt nguồn của Windows.
 
@@ -241,7 +243,7 @@ cue-overlay-missing = vMix đang nối không có input này, nên overlay khôn
 ## Phím tắt
 
 keys-title = Phím tắt
-keys-on = Phím tắt vMix đang bật
+keys-open = Phím tắt…
 keys-off = Phím tắt vMix đang tắt
 keys-vmix = Điều khiển vMix
 keys-enable = Bật phím tắt vMix

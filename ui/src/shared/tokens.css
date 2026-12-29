@@ -34,6 +34,7 @@
   --type-strong: 16px;
   --type-title: 20px;
   --type-figure: 28px;
+  --type-count: 40px;
   /* Màu cue chỉ dùng cho vạch và nền nhạt. Cùng giá trị với bản xuất HTML. */
   --cue-blue: #3b82f6;
   --cue-cyan: #06b6d4;

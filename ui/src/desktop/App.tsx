@@ -41,6 +41,7 @@ import {
   ConnectIcon,
   DarkThemeIcon,
   DisconnectIcon,
+  DoneIcon,
   DurationIcon,
   ExportIcon,
   LightThemeIcon,
@@ -50,6 +51,7 @@ import {
   MidiIcon,
   MixerIcon,
   MockModeIcon,
+  MoreIcon,
   NewPlanIcon,
   OpenIcon,
   PtzIcon,
@@ -60,6 +62,7 @@ import {
   SaveIcon,
   ScoreIcon,
   SettingsIcon,
+  ShortcutsIcon,
   ShowInfoIcon,
   StayAwakeIcon,
   TableViewIcon,
@@ -92,8 +95,7 @@ import { PlaybackBar } from "./PlaybackBar";
 import { AwakeDialog, ScheduleDialog, StopAndQuitDialog } from "./PlaybackDialogs";
 import { PtzPanel } from "./PtzPanel";
 import { ScoreDialog } from "./ScoreDialog";
-import { SettingsDialog } from "./SettingsDialog";
-import { ShortcutsPanel } from "./Shortcuts";
+import { SettingsDialog, type SettingsTab } from "./SettingsDialog";
 import { StatusBar } from "./StatusBar";
 import { Timeline, type ThumbSize, type TimelineActions } from "./Timeline";
 import { LevelContext, LevelStore } from "../shared/levels";
@@ -110,7 +112,7 @@ type Dialog =
   | { type: "info" }
   | { type: "export" }
   | { type: "log" }
-  | { type: "settings" }
+  | { type: "settings"; tab?: SettingsTab }
   | { type: "score" }
   | { type: "devices"; tab: DeviceTab | null }
   | { type: "cue"; id: string; item?: string }
@@ -658,12 +660,13 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
     connection.phase
   ];
 
+  const phaseText = t(connection.lostAt ? "phase-lost" : `phase-${connection.phase}`, { host: connection.host });
+
   return (
     <div className="app">
       <header className="topbar">
         <img className="logo" src="/logo.svg" alt="" />
         <Logo />
-        <Clock />
         <Menu
           label={t("plan-menu")}
           trigger={
@@ -752,24 +755,6 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
               </button>
             </>
           )}
-          <div className="panel-toggles" role="group" aria-label={t("panel-toggles")}>
-            {panels.map(({ id, open, toggle, Icon }) => (
-              <button key={id} type="button" className="panel-toggle" aria-label={t(`panel-${id}`)} title={t(`panel-${id}-toggle`)} aria-pressed={open} onClick={toggle}>
-                <Icon aria-hidden />
-                <span>{t(`panel-${id}`)}</span>
-              </button>
-            ))}
-          </div>
-          <span className="chip" data-phase={connection.phase} role="status">
-            <PhaseIcon aria-hidden />
-            {t(connection.lostAt ? "phase-lost" : `phase-${connection.phase}`, { host: connection.host })}
-          </span>
-          {connection.vmix && !connection.mock && (
-            <IconButton label={t("connect-disconnect")} disabled={playing} onClick={() => void backend.disconnect()}>
-              <DisconnectIcon aria-hidden />
-            </IconButton>
-          )}
-          <ShortcutsPanel on={vmixKeys} onChange={changeVmixKeys} />
           <IconButton label={t("score-open")} onClick={() => setDialog({ type: "score" })}>
             <ScoreIcon aria-hidden />
           </IconButton>
@@ -782,12 +767,34 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
           <IconButton label={t("settings-title")} onClick={() => setDialog({ type: "settings" })}>
             <SettingsIcon aria-hidden />
           </IconButton>
-          <IconButton label={t(awake ? "awake-on" : "awake-off")} aria-pressed={awake} onClick={() => void toggleAwake()}>
-            <StayAwakeIcon aria-hidden />
-          </IconButton>
           <IconButton label={t(`theme-to-${nextTheme}`)} onClick={() => changeTheme(nextTheme)}>
             {theme === "dark" ? <LightThemeIcon aria-hidden /> : <DarkThemeIcon aria-hidden />}
           </IconButton>
+          <Menu label={t("utilities")} className="icon-button" trigger={<MoreIcon aria-hidden />}>
+            <button type="button" aria-pressed={awake} onClick={() => void toggleAwake()}>
+              <StayAwakeIcon aria-hidden />
+              {t("awake")}
+              {awake && <DoneIcon className="done" aria-hidden />}
+            </button>
+            <button type="button" onClick={() => setDialog({ type: "settings", tab: "keys" })}>
+              <ShortcutsIcon aria-hidden />
+              {t("keys-open")}
+            </button>
+          </Menu>
+          <span className="chip" data-phase={connection.phase} role="status" title={phaseText}>
+            <PhaseIcon aria-hidden />
+            <span>{phaseText}</span>
+          </span>
+          {connection.vmix && !connection.mock && (
+            <Menu label={t("vmix-menu")} className="icon-button chip-menu" trigger={<MenuOpenIcon aria-hidden />}>
+              <h4>{t("status-vmix", { version: connection.vmix.version, edition: connection.vmix.edition })}</h4>
+              <button type="button" disabled={playing} onClick={() => void backend.disconnect()}>
+                <DisconnectIcon aria-hidden />
+                {t("connect-disconnect")}
+              </button>
+            </Menu>
+          )}
+          <Clock />
         </div>
       </header>
 
@@ -1000,6 +1007,14 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             )}
           </div>
         )}
+        <div className="panel-toggles" role="group" aria-label={t("panel-toggles")}>
+          {panels.map(({ id, open, toggle, Icon }) => (
+            <button key={id} type="button" className="panel-toggle" aria-label={t(`panel-${id}`)} title={t(`panel-${id}-toggle`)} aria-pressed={open} onClick={toggle}>
+              <Icon aria-hidden />
+              <span>{t(`panel-${id}`)}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <StatusBar
@@ -1008,6 +1023,8 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
         live={connection.liveTally}
         stale={connection.phase !== "connected"}
         web={web}
+        awake={awake}
+        keysOff={!vmixKeys}
         real={sending === "on" && connection.vmix?.simulated === false}
       />
       <Toasts list={toasts} onClose={(id) => setToasts((list) => list.filter((entry) => entry.id !== id))} />
@@ -1056,6 +1073,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
       {dialog?.type === "log" && <LogDialog backend={backend} onClose={() => setDialog(null)} />}
       {dialog?.type === "settings" && (
         <SettingsDialog
+          tab={dialog.tab}
           backend={backend}
           connection={connection}
           locked={sending === "locked"}
@@ -1223,7 +1241,9 @@ function Splitter(props: { width: number; columns: number; onChange: (width: num
       tabIndex={0}
       onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) onChange(clamp((window.innerWidth - event.clientX) / columns()));
+        // Mép phải của cột bảng là thanh bảng dọc, hoặc mép cửa sổ khi thanh đó nằm ngang.
+        const right = event.currentTarget.nextElementSibling!.getBoundingClientRect().right;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) onChange(clamp((right - event.clientX) / columns()));
       }}
       onKeyDown={(event) => {
         const step = { ArrowLeft: 20, ArrowRight: -20 }[event.key];

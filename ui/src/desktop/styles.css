@@ -9,9 +9,9 @@ body,
   height: 100%;
 }
 /* Thanh trên */
+/* Số hàng chỉ theo bề rộng cửa sổ, không theo nội dung: mất kết nối mà thanh này cao lên thì nút GO chạy khỏi con trỏ. */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 48px;
@@ -24,22 +24,34 @@ body,
   width: 28px;
   height: 28px;
 }
-/* Logo chữ cần thêm 80 px, nên chỉ hiện khi thanh trên còn chỗ mà không phải xuống dòng. */
-.topbar .wordmark {
+.topbar .logo {
   display: none;
+}
+.topbar .wordmark {
   width: 107px;
   margin-right: 8px;
 }
-@media (min-width: 1440px) {
-  .topbar .logo {
+/* Hẹp dần thì bớt chữ trước, để thanh trên vẫn nằm một hàng tới 1024 px. */
+@media (max-width: 1360px) {
+  .bar-button {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .bar-button span {
     display: none;
   }
-  .topbar .wordmark {
+}
+@media (max-width: 1240px) {
+  .topbar .logo {
     display: block;
+  }
+  .topbar .wordmark {
+    display: none;
   }
 }
 .topbar h1 {
-  flex: 1 1 160px;
+  flex: 1 1 120px;
   min-width: 0;
   margin-left: 8px;
   overflow: hidden;
@@ -55,9 +67,9 @@ body,
   font-weight: 500;
 }
 .clock {
-  margin: 0 8px 0 2px;
-  font-size: 24px;
-  line-height: 28px;
+  margin-left: 12px;
+  font-size: var(--type-figure);
+  line-height: 32px;
   font-weight: 600;
 }
 .topbar-end {
@@ -67,12 +79,34 @@ body,
   margin-left: auto;
   min-width: 0;
 }
+.topbar > :not(h1, .topbar-end),
+.topbar-end > :not(.chip) {
+  flex: none;
+}
+@media (max-width: 1023px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar-end {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+}
 .chip {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 8px;
-  color: var(--text-muted);
+  min-width: 0;
+  margin-left: 12px;
+  color: var(--text-secondary);
+}
+.chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-menu {
+  width: 24px;
 }
 .chip[data-phase="connected"] .lucide {
   color: var(--text);
@@ -538,5 +572,9 @@ li.row .icon-button {
   }
   .side .banner {
     flex-wrap: wrap;
+  }
+  /* Chữ chiếm trọn hàng đầu, các nút xuống hàng dưới. */
+  .side .banner > div {
+    flex-basis: calc(100% - 28px);
   }
 }

@@ -128,8 +128,6 @@ export function Panel(props: {
   /** Thêm vào dòng gợi ý của nút. */
   hint: string;
   className: string;
-  /** Nút chỉ có icon. */
-  iconOnly?: boolean;
   trigger: ReactNode;
   children: ReactNode;
 }) {
@@ -139,8 +137,6 @@ export function Panel(props: {
     <>
       <button
         type="button"
-        className={props.iconOnly ? "icon-button" : undefined}
-        aria-label={props.iconOnly ? props.label : undefined}
         title={`${props.label}. ${props.hint}`}
         popoverTarget={id}
       >
