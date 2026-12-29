@@ -203,6 +203,7 @@ test("rời Mock Mode thì liệt kê cue thiếu input", async () => {
 
 test("không có máy chủ ảnh thì gợi ý một lần, và hỏi trước khi lưu mock", async () => {
   await page.keyboard.press("Control+s");
+  await button("Máy vMix đang nối").click();
   await button("Ngắt kết nối vMix").click();
   await h.stopSim();
   await h.startSim("--no-push", "--as-real");

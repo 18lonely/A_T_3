@@ -227,18 +227,25 @@ test("lưu rồi mở lại còn đủ overlay và nhãn", async () => {
 });
 
 test("giữ máy không ngủ, và không cho thoát ngay", async () => {
+  const toggle = async () => {
+    await button("Tiện ích").click();
+    await button("Giữ máy không ngủ").click();
+  };
+  const shown = page.locator(".statusbar").getByText("Đang giữ máy không ngủ");
   const before = executionState();
-  await button("Giữ máy không ngủ").click();
-  await until(() => button("Đang giữ máy không ngủ. Bấm để tắt.").getAttribute("aria-pressed"), "true");
+  await toggle();
+  await shown.waitFor();
   assert.equal(executionState() & 3, 3, "Windows chưa nhận yêu cầu");
   await shot("o8-giu-may-thuc");
-  await button("Đang giữ máy không ngủ. Bấm để tắt.").click();
-  await button("Giữ máy không ngủ").waitFor();
+  await button("Tiện ích").click();
+  assert.equal(await button("Giữ máy không ngủ").getAttribute("aria-pressed"), "true");
+  await button("Giữ máy không ngủ").click();
+  await shown.waitFor({ state: "detached" });
   // Số này của cả máy, nên chương trình khác có thể làm nó nhấp nháy. Chờ nó về mức cũ.
   await until(executionState, before);
 
-  await button("Giữ máy không ngủ").click();
-  await button("Đang giữ máy không ngủ. Bấm để tắt.").waitFor();
+  await toggle();
+  await shown.waitFor();
   await closeWindow();
   await dialog().getByText("Đang giữ máy không ngủ").waitFor();
   await shot("o9-hoi-khi-thoat");

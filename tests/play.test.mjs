@@ -96,15 +96,27 @@ test("phát theo giờ, giữ ở Chờ GO, GO sang cue kế", async () => {
     cue("Kết", 5, "continue", []),
   ]);
   await see("Sẵn sàng phát từ cue 1");
+  // GO không được nhích giữa các trạng thái, để tay đang chờ trên nút không bấm trượt.
+  const place = () => page.locator(".go").boundingBox();
+  const still = await place();
+  const progress = page.locator(".cue-progress");
+  assert.equal(await progress.count(), 0);
   await shot("p2-san-sang");
   await press("p");
   await until(state, "running");
   await see("Lệnh 1/2");
+  assert.deepEqual(await place(), still);
+  const filled = () => progress.evaluate((bar) => new DOMMatrix(getComputedStyle(bar).transform).a);
+  const early = await filled();
+  await new Promise((ok) => setTimeout(ok, 400));
+  assert.ok((await filled()) > early && early < 1, "vạch tiến độ không chạy");
   await shot("p3-dang-phat");
   await see("Lệnh 2/2");
   await until(running, "Phỏng vấn");
   await until(state, "holding");
   await bar().getByText("CHỜ GO").waitFor();
+  assert.deepEqual(await place(), still);
+  assert.equal(await progress.count(), 0, "đang chờ thì không có gì để đếm");
   assert.equal(await page.locator(".go").getAttribute("data-ready"), "true");
   await shot("p4-cho-go");
   assert.deepEqual(await commands(), ["Cut&Input=#6", "Fade&Input=#1", "Cut&Input=#2"]);
@@ -229,6 +241,7 @@ test("hẹn giờ tự phát", async () => {
 });
 
 test("nối vMix chưa được phép thì chỉ tập dượt, không gửi lệnh nào", async () => {
+  await button("Máy vMix đang nối").click();
   await button("Ngắt kết nối vMix").click();
   await h.stopSim();
   await h.startSim("--no-push", "--as-real", "--version", "30.0.0.12");

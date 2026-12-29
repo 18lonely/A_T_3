@@ -263,7 +263,8 @@ test("phím tắt vMix nhường ô nhập và menu, tắt được, nhớ sau k
   await field.fill("");
   await row(2).locator(".cue-name").click();
 
-  await button("Phím tắt").click();
+  await button("Tiện ích").click();
+  await button("Phím tắt…").click();
   await see("Đưa input 1–10 lên Preview");
   await shot("c5-phim-tat");
   await press("c");
@@ -281,7 +282,8 @@ test("phím tắt vMix nhường ô nhập và menu, tắt được, nhớ sau k
   await h.killApp();
   await h.startApp();
   page = h.page;
-  await button("Phím tắt").click();
+  await button("Tiện ích").click();
+  await button("Phím tắt…").click();
   assert.equal(await page.getByLabel("Bật phím tắt vMix").isChecked(), false);
   await page.getByLabel("Bật phím tắt vMix").click();
   await press("Escape");
@@ -297,8 +299,19 @@ test("phím tắt vMix nhường ô nhập và menu, tắt được, nhớ sau k
 });
 
 test("mất kết nối: phím tắt im lặng, bấm nút thì báo lý do", async () => {
+  // Báo mất kết nối dài hơn địa chỉ máy. Thanh trên không được cao thêm và đẩy nút GO đi.
+  const places = async () => {
+    const all = [];
+    for (const width of [560, 900, 1024, 1160, 1280, 1500]) {
+      await page.setViewportSize({ width, height: 800 });
+      all.push([width, await page.locator(".go").boundingBox()]);
+    }
+    return all;
+  };
+  const still = await places();
   await h.stopSim();
   await page.locator('.chip[data-phase="retrying"]').waitFor({ timeout: 15000 });
+  assert.deepEqual(await places(), still);
   await press("c");
   await page.waitForTimeout(200);
   assert.equal(await toasts(), 0);
