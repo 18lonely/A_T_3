@@ -120,7 +120,7 @@ test("Cài đặt ảnh, phím tắt, giao diện có hiệu lực ngay và đư
   await tab("Chung");
   await button("Sáng", dialog()).click();
   await until(() => page.evaluate(() => document.documentElement.dataset.theme), "light");
-  await see("Phiên bản 0.1.0");
+  await see(`Phiên bản ${JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version}`);
   await shot("s5-cai-dat-chung-sang");
   await button("Tối", dialog()).click();
   assert.match(settings(), /theme = "dark"/);

@@ -257,6 +257,59 @@ test("nối vMix chưa được phép thì chỉ tập dượt, không gửi l�
   await button("Dừng").click();
 });
 
+test("cho phép một vMix thật tại app, nhớ sau khi mở lại, khóa lại được ngay", async () => {
+  const run = () => page.locator("li .cue", { hasText: "Hai" }).locator("[data-item]").first().click();
+  const locked = () => bar().getByRole("button", { name: "Đang khóa lệnh tới vMix này" });
+  // Đang phát thì chưa mở khóa được, kể cả khi gọi thẳng vào lõi.
+  const vmix = { host: "127.0.0.1", port: HTTP, version: 30 };
+  const allow = (vmix) => invoke("allow_vmix", { vmix }).then(() => null, (error) => /playing|changed|unsupported/.exec(String(error))?.[0]);
+  await page.locator("li .cue", { hasText: "Hai" }).locator(".cue-name").click();
+  await press("p");
+  await until(state, "holding");
+  assert.equal(await locked().count(), 0);
+  assert.equal(await allow(vmix), "playing");
+  await button("Dừng").click();
+  assert.equal(await allow({ ...vmix, version: 29 }), "changed");
+
+  // Một title tỷ số đang bật: mở khóa là nó được gửi ngay, nên hộp thoại phải nói trước và cho tắt.
+  await invoke("title_edit", { edit: { type: "add", input: { key: `${KEY.slice(0, -1)}0f`, number: 15, title: "Bảng tỷ số", kind: "GT" } } });
+  await until(async () => (await invoke("titles")).titles.map(({ target }) => target.on), [true]);
+  await locked().click();
+  await dialog().getByText("Gửi lệnh tới vMix thật?").waitFor();
+  await dialog().getByText("Tắt 1 title tỷ số và ticker đang bật").waitFor();
+  await dialog().getByText(`127.0.0.1:${HTTP}`).waitFor();
+  await shot("p13-cho-phep-vmix-that");
+  await button("Vẫn khóa", dialog()).click();
+  await run();
+  await see("Chưa cho phép gửi lệnh tới vMix này");
+  await button("Đóng", page.locator(".toast")).click();
+  assert.deepEqual(await commands(), []);
+
+  await locked().click();
+  await button("Cho phép gửi lệnh tới 127.0.0.1", dialog()).click();
+  await page.locator(".statusbar").getByText("Gửi lệnh tới vMix thật").waitFor();
+  await new Promise((ok) => setTimeout(ok, 400));
+  assert.deepEqual(await commands(), [], "vừa mở khóa đã tự gửi lệnh");
+  assert.equal((await invoke("titles")).titles[0].target.on, false);
+  await run();
+  await until(async () => (await commands()).length, 1);
+  await shot("p14-da-cho-phep");
+
+  await invoke("save_plan", { path: join(h.folder, "that.rmplan") });
+  await h.killApp();
+  await h.startApp();
+  page = h.page;
+  await page.locator(".statusbar").getByText("Gửi lệnh tới vMix thật").waitFor({ timeout: 15000 });
+  await button("Máy vMix đang nối").click();
+  await button("Khóa lại vMix này").click();
+  await page.locator(".statusbar").getByText("Gửi lệnh tới vMix thật").waitFor({ state: "detached" });
+  assert.deepEqual((await invoke("settings")).allowedVmix, []);
+  await invoke("open_plan", { path: join(h.folder, "that.rmplan") });
+  await run();
+  await see("Chưa cho phép gửi lệnh tới vMix này");
+  assert.equal((await commands()).length, 1);
+});
+
 test("nhật ký ghi lại cue và lệnh", async () => {
   const [file] = readdirSync(join(h.folder, "logs"));
   const lines = readFileSync(join(h.folder, "logs", file), "utf8").trim().split("\n").map((line) => JSON.parse(line));
