@@ -36,7 +36,7 @@ Không có máy chủ đó thì app tự chụp bằng `SnapshotInput`, cũng ch
 | `,` `.` `/` | Replay nhanh theo ba mốc thời gian của camera đang chọn, khi mở bảng Replay |
 | `Esc` | Dừng replay, khi mở bảng Replay |
 
-Từ dòng `1` trở xuống là phím tắt vMix: tắt được bằng nút bàn phím trên thanh trên cùng, không chạy khi đang gõ hoặc khi mất kết nối.
+Từ dòng `1` trở xuống là phím tắt vMix: tắt được ở menu *Tiện ích → Phím tắt…* trên thanh trên cùng, không chạy khi đang gõ hoặc khi mất kết nối.
 
 Bấm nút lệnh trên timeline là **gửi ngay**, bấm chuột phải để sửa, nhân bản, xóa. Muốn chọn cue thì bấm vào tên cue hoặc chỗ trống.
 Nút có khung đỏ nền đỏ nhạt là input của lệnh đang lên Program, khung xanh lá là đang ở Preview.
@@ -56,7 +56,7 @@ Mở lại bằng nút trên ô đó, bằng khay, hoặc mở app lần nữa. 
 
 ## Bàn điều khiển
 
-Bốn nút cạnh tên máy vMix mở các bảng bên phải: vMix, PTZ, Replay, Mixer. Cửa sổ rộng từ 1700 px thì các bảng đứng cạnh nhau, hẹp hơn thì xếp chồng.
+Thanh dọc ở mép phải (nằm ngang khi cửa sổ hẹp hơn 900 px) bật tắt các bảng: vMix, PTZ, Replay, Mixer. Cửa sổ rộng từ 1700 px thì các bảng đứng cạnh nhau, hẹp hơn thì xếp chồng.
 
 **Mixer.** Kéo fader theo quãng tay di chuyển, chạm vào giữa thanh thì mức không nhảy. Nút dưới fader đưa mức về 0 rồi trả lại đúng mức cũ, khác với mute của vMix.
 Nhóm âm lượng giữ cân bằng giữa các thành viên khi kéo chung. Nhóm, dải đã ghim và thời gian fade lưu cùng kế hoạch.

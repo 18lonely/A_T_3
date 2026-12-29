@@ -1,6 +1,6 @@
 # Kế hoạch thiết kế lại giao diện RecMedia Director
 
-Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) đã làm, chưa đổi bố cục**.
+Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) đã làm; timeline và các bảng chưa đổi**.
 
 ## 1. Tóm tắt
 
@@ -60,7 +60,7 @@ Ba skill chưa được cài trên máy; kế hoạch này viết sau khi đọc
 | `logo.png` (dấu máy quay) | 256×256 | Cửa sổ hẹp, icon app, khay hệ thống, favicon |
 
 - Không đổi màu, không bóng, không đặt trên nền màu khác. Khoảng trống quanh logo tối thiểu bằng nửa chiều cao logo.
-- Chữ "RecMedia" cao 20 px trên thanh trên (rộng 107 px). Dưới 1440 px chuyển sang dấu máy quay 28 px, vì thanh trên hiện tại không đủ chỗ; GĐ2 dọn thanh trên xong thì hạ mốc này xuống.
+- Chữ "RecMedia" cao 20 px trên thanh trên (rộng 107 px). Từ 1240 px trở xuống chuyển sang dấu máy quay 28 px.
 - Đỏ `#C01E2E` trên nền tối chỉ đạt 3,14:1, đủ cho hình nhưng **không đủ cho chữ**. Đây là lý do thứ hai không dùng nó cho chữ và nút. Trên nền `surface` chỉ còn 2,93:1, nên thanh trên phải dùng nền `bg`.
 - Bộ logo chỉ có PNG. File 471 px vẫn nét khi hiện rộng tới 235 px trên màn hình 200%. Icon 16 và 32 px cần bản vector vẽ lại từ PNG vì đường cắt trong tam giác sẽ mất khi thu nhỏ.
 
@@ -135,7 +135,7 @@ Không còn chữ 11 px trên app và máy tính bảng, trừ thanh trang trên
 | Thông báo góc màn hình | `spring.toast`, `scale.toast` | nổi lên từ 0,96; 550 ms |
 | Đổi icon Phát/Tạm dừng, sáng/tối | `transition.swap` | 150 ms `cubic-bezier(.23,1,.32,1)` |
 | Rê chuột, đổi màu nền | `transition.color` | 200 ms `ease` |
-| Vạch tiến độ cue | không có | `transform: scaleX`, tuyến tính, theo thời gian lõi Rust gửi lên |
+| Vạch tiến độ cue | không có | `transform: scaleX`, bốn lần mỗi giây, theo thời gian lõi Rust gửi lên |
 
 **Tuyệt đối không có chuyển động:** khung tally, ô Program và Preview khi đổi nguồn, chữ số đếm ngược, nút GO khi sẵn sàng, danh sách cue, cuộn timeline. Những thứ này phải đổi ngay lập tức. "CHỜ GO" nhấp nháy như hiện nay vì đó là báo động thật.
 
@@ -173,9 +173,9 @@ Thanh trên thật ra là một hàng; khung trên xuống dòng chỉ vì khổ
 
 | Vùng | Thay đổi |
 |---|---|
-| Thanh trên | Logo RecMedia. Bốn nút mở bảng chuyển sang thanh dọc bên phải. *Ngắt kết nối* vào menu của nhãn vMix. *Giữ máy không ngủ*, *Phím tắt* vào menu `⋯`; nút *Sáng/tối* ở lại vì 17 file bài thử đang bấm nó; đang giữ máy không ngủ hoặc đang tắt phím tắt thì thanh dưới cùng ghi rõ |
-| Thanh phát | Đếm ngược 40 px. Vạch tiến độ 3 px, màu `accent`; cue chờ, lặp hoặc không có thời lượng thì không hiện vạch. GO luôn đứng yên một chỗ, xanh lá khi sẵn sàng như cũ |
-| Thanh bảng bên phải | Rộng 56 px, icon kèm chữ, hết cảnh phải đoán icon. Dưới 900 px gộp lại thành một hàng ngang |
+| Thanh trên | Logo RecMedia, đồng hồ giờ 28 px ở mép phải. Bốn nút mở bảng chuyển sang thanh dọc bên phải. *Ngắt kết nối* vào menu cạnh địa chỉ máy vMix. *Giữ máy không ngủ*, *Phím tắt…* vào menu *Tiện ích* (nút ba chấm); nút *Sáng/tối* ở lại vì 17 file bài thử đang bấm nó. Đang giữ máy không ngủ hoặc đang tắt phím tắt vMix thì thanh dưới cùng ghi rõ. **Số hàng chỉ theo bề rộng cửa sổ** (một hàng từ 1024 px), không theo nội dung, để báo mất kết nối không đẩy nút GO đi |
+| Thanh phát | Đếm ngược 40 px. Vạch tiến độ 3 px, màu `accent`, cập nhật bốn lần mỗi giây cho nhẹ máy; cue chờ, lặp hoặc không có thời lượng thì không hiện vạch. GO luôn đứng yên một chỗ, xanh lá khi sẵn sàng như cũ |
+| Thanh bảng bên phải | Rộng 64 px, icon kèm chữ, hết cảnh phải đoán icon. Từ 900 px trở xuống thành một hàng ngang |
 | Timeline | Nền trung tính, vạch cue 4 px. "Chờ GO" chưa tới lượt màu xám; **chỉ đỏ khi chương trình đang thật sự dừng chờ**. Cue đang chạy có dấu tam giác RecMedia |
 | Program / Preview | Hình 16:9 lấy từ ảnh thu nhỏ sẵn có, viền tally 2 px. Gợi ý ghi rõ *ảnh thu nhỏ, không phải hình trực tiếp*. Không có ảnh thì trở về ô chữ như hiện nay |
 | Danh sách input | Giữ chiều cao hàng 36 và 60 px, để không phải sửa bài thử đang kiểm chiều cao |
@@ -230,9 +230,10 @@ Mỗi giai đoạn kết thúc với app chạy được, `npm test` đạt, và
 
 `App.tsx`, `PlaybackBar.tsx`, `StatusBar.tsx`, `styles.css`, `sides.css`.
 
-- [ ] Đếm ngược 40 px và đồng hồ giờ 28 px. Hai cỡ này để lại từ GĐ1 vì làm xê dịch bố cục.
-- [ ] Thanh trên, thanh phát, vạch tiến độ, thanh bảng bên phải, thanh dưới.
-- [ ] Kiểm ở 560, 900, 1280, 1700 px và mức phóng 100%, 125%, 150%.
+- [x] Đếm ngược 40 px và đồng hồ giờ 28 px.
+- [x] Thanh trên, thanh phát, vạch tiến độ, thanh bảng bên phải, thanh dưới.
+- [x] Kiểm ở 13 bề rộng từ 560 đến 1920 px, gồm cỡ tương đương mức phóng 125% và 150% của cửa sổ 1280 px.
+- [x] Bài thử giữ nút GO đứng yên: `play.test.mjs` (sẵn sàng, đang phát, chờ GO) và `command.test.mjs` (mất kết nối, sáu bề rộng).
 
 **Xong khi:** không chữ nào bị cắt ở các cỡ trên; GO không xê dịch giữa mọi trạng thái phát; mọi nút cũ vẫn tới được bằng bàn phím.
 
