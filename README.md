@@ -10,7 +10,7 @@
 <p align="center">Chạy chương trình vMix theo rundown, dành cho đạo diễn hình trên Windows.</p>
 
 <p align="center">
-  <a href="https://github.com/18lonely/A_T_3/releases/latest"><b>Tải bộ cài</b></a> ·
+  <a href="https://github.com/18lonely/A_T_3/releases"><b>Tải bộ cài</b></a> ·
   <a href="docs/ky-thuat.md">Tài liệu kỹ thuật</a>
 </p>
 
@@ -19,8 +19,10 @@
 Mỗi phần của chương trình là một **cue**, có thời lượng và các lệnh gửi tới vMix. Bấm phát, app chạy lần lượt theo giờ và dừng đúng chỗ cần chờ đạo diễn bấm **GO**.
 
 > [!WARNING]
-> **Bản 0.1.0 dùng để soạn kế hoạch và tập dượt, chưa dùng để phát sóng.**
-> App chỉ gửi lệnh tới vMix giả lập trên chính máy đang chạy. Nối với vMix thật thì app vẫn đọc input và tally, đồng hồ vẫn chạy, nhưng không cắt hình hay đổi tiếng. Camera và đèn tally thật cũng bị khóa. Không có cài đặt nào mở được khóa này, vì app chưa được thử với thiết bị thật.
+> **Chưa dùng để phát sóng.**
+> - **Bản 0.1.0** chỉ để soạn kế hoạch và tập dượt: đọc được vMix thật nhưng không gửi lệnh.
+> - **Bản 0.2.0-beta** gửi được lệnh tới vMix 29 và 30, sau khi bạn cho phép từng máy tại app. Phần này mới được kiểm với vMix giả lập, nên chỉ thử bằng show riêng. Phiếu thử: [Ke-hoach-chay-vMix-that.md](Ke-hoach-chay-vMix-that.md).
+> - Camera VISCA và đèn tally thật vẫn bị khóa ở cả hai bản.
 
 ## Tính năng
 
@@ -51,11 +53,11 @@ Mỗi phần của chương trình là một **cue**, có thời lượng và c�
 
 Cần Windows 10 bản 22H2 trở lên hoặc Windows 11, loại 64 bit, và quyền quản trị để cài.
 
-1. Tải file `RecMedia-Director_0.1.0_x64-setup.exe` ở trang [Releases](https://github.com/18lonely/A_T_3/releases/latest).
+1. Tải bộ cài ở trang [Releases](https://github.com/18lonely/A_T_3/releases). Bản có chữ *Pre-release* là bản thử.
 2. So mã SHA-256 với mã ghi ở trang đó:
 
    ```powershell
-   Get-FileHash .\RecMedia-Director_0.1.0_x64-setup.exe
+   Get-FileHash .\RecMedia-Director_*_x64-setup.exe
    ```
 
 3. Chạy file. Bộ cài **chưa ký số** nên Windows sẽ hiện *Windows protected your PC*. Mã SHA-256 khớp thì bấm *More info → Run anyway*.

@@ -12,16 +12,16 @@ overlay hai cấp, chuyển danh mục vMix (CAT), bấm nút lệnh để chạ
 màn hình nhật ký và Cài đặt, ảnh và thời lượng từng mục của Video List, chạy tiếp ở khay hệ thống khi đóng cửa sổ,
 mixer và nhóm âm lượng, điều khiển đầu ra, replay nhanh và bàn replay, HTTP API, trang điều khiển cho máy tính bảng,
 camera PTZ, đầu ra tally, MIDI và joystick, bảng tỷ số 28 môn, ticker, cấu hình Companion cho Stream Deck, và camera PTZ tự bám khuôn mặt.
-Chưa thử với vMix thật (việc này đang hoãn) và chưa thử với camera, thiết bị tally, bàn MIDI, joystick, Companion hay Stream Deck thật nào.
+Phần gửi lệnh tới vMix thật đang chờ thử, theo phiếu ở [Ke-hoach-chay-vMix-that.md](../Ke-hoach-chay-vMix-that.md). Chưa thử với camera, thiết bị tally, bàn MIDI, joystick, Companion hay Stream Deck thật nào.
 
-**App chỉ gửi lệnh tới vMix giả lập trên chính máy này.** Nối với vMix thật thì đồng hồ vẫn chạy để tập dượt, nhưng không lệnh nào được gửi.
-Khóa nằm ở `REAL_VMIX` trong `crates/app-core/src/commands.rs`, không có cài đặt nào mở được. Khi cho phép một vMix thật, thanh dưới cùng luôn hiện *Gửi lệnh tới vMix thật*.
+**App chỉ gửi lệnh tới vMix giả lập trên chính máy này, hoặc tới vMix thật mà người dùng đã cho phép tại app.** Chưa cho phép thì đồng hồ vẫn chạy để tập dượt, nhưng không lệnh nào được gửi.
+Chốt duy nhất là `Gate` trong `crates/app-core/src/commands.rs`. Quyền gồm địa chỉ, cổng và số phiên bản chính (chỉ 29 và 30), lưu ở `allowed_vmix` trong `settings.toml` và được tính lại mỗi lần trạng thái kết nối đổi (`Publish` trong `connection.rs`). Chỉ cửa sổ app mở được, không mở được khi đang phát. Khi đã cho phép, thanh dưới cùng luôn hiện *Gửi lệnh tới vMix thật*.
 
 **Camera VISCA và thiết bị tally cũng vậy: chỉ nhận đích 127.0.0.1.** Khóa thứ hai này nằm ở `REAL_DEVICES` trong `crates/outbound/src/lib.rs`, đang để trống.
 Khai báo địa chỉ khác vẫn lưu được, nhưng app báo *Bị khóa* và không gửi gói tin nào. Xem *Thử với thiết bị thật* để biết cách mở.
 
 Ảnh thu nhỏ lấy từ DP Thumbnail Server trên máy vMix (cổng 8098, đổi trong *Cài đặt → Ảnh thu nhỏ*).
-Không có máy chủ đó thì app tự chụp bằng `SnapshotInput`, cũng chỉ với vMix giả lập.
+Không có máy chủ đó thì app tự chụp bằng `SnapshotInput`, chỉ khi vMix ở chính máy này, vì vMix ghi ảnh ra đĩa của nó.
 
 | Phím | Việc |
 |---|---|
@@ -176,7 +176,7 @@ Chọn *Ghi PIN vào file* thì khỏi bước 4, nhưng **ai có file đó đ�
 5. Trên iPad, đặt *Cài đặt → Màn hình & Độ sáng → Tự động khóa* thành *Không* khi trực. Trang không tự giữ màn hình sáng được, vì trình duyệt chỉ cho phép việc đó với địa chỉ HTTPS.
 
 Nên thử theo thứ tự: chạm một nút lệnh, hai máy cùng bấm GO, kéo fader, nhấn giữ nút lệnh, giữ nút quay camera rồi tắt Wi-Fi, xoay ngang dọc, bật Wi-Fi lại, đóng cửa sổ app khi đang phát.
-Cần Safari 17 hoặc Chrome 120 trở lên. Bản này vẫn chỉ gửi lệnh tới vMix giả lập, kể cả lệnh từ máy tính bảng.
+Cần Safari 17 hoặc Chrome 120 trở lên. Lệnh từ máy tính bảng đi qua cùng một chốt, nên máy vMix chưa được cho phép tại app thì máy tính bảng cũng không gửi được.
 
 Dữ liệu trong LAN không mã hóa, nên chỉ dùng trên mạng riêng của ê-kíp. Đổi PIN thì mọi máy phải nhập lại.
 
@@ -225,7 +225,7 @@ npm run tauri dev    # cửa sổ 2: app, bấm "vMix chạy trên máy này"
 ```
 
 Đổi trạng thái vMix giả lập bằng trình duyệt: `http://127.0.0.1:8088/api/?Function=Cut&Input=3`.
-Các tùy chọn: `npm run sim -- --help`. Hay dùng: `--auto 3` tự chuyển camera, `--inputs 200` thử show lớn, `--no-push` giả lập cổng 8099 bị chặn, `--thumb-port 8098` kèm máy chủ ảnh, `--as-real` tự nhận là vMix thật để thử khóa, `--version 30.0.0.12` để thử bàn replay.
+Các tùy chọn: `npm run sim -- --help`. Hay dùng: `--auto 3` tự chuyển camera, `--inputs 200` thử show lớn, `--no-push` giả lập cổng 8099 bị chặn, `--thumb-port 8098` kèm máy chủ ảnh, `--as-real` tự nhận là vMix thật để thử khóa và nút cho phép, `--version 30.0.0.12` để thử bàn replay.
 
 Camera và thiết bị tally giả lập:
 
@@ -246,7 +246,7 @@ Mở `http://127.0.0.1:8088/_requests` để xem app đã gửi những yêu c�
 ## Bộ cài và tài liệu người dùng
 
 ```powershell
-npm run build:installer    # target\release\bundle\nsis\RecMedia Director_0.1.0_x64-setup.exe
+npm run build:installer    # target\release\bundle\nsis\RecMedia Director_0.2.0-beta_x64-setup.exe
 ```
 
 Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng app và bộ cài. Lần đầu trên máy mới, Tauri tải NSIS từ GitHub.
@@ -261,7 +261,7 @@ Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng
 Thử cài, chạy, cài đè, gỡ (PowerShell mở bằng Run as administrator, máy chưa cài app và chưa có dữ liệu của app):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_0.1.0_x64-setup.exe"
+powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_0.2.0-beta_x64-setup.exe"
 ```
 
 Tài liệu người dùng viết ở `docs/huong-dan.html`, ảnh ở `docs/img`. `npm run build:manual` gộp thành một file `docs/huong-dan-su-dung.html`, mở được từ *Kế hoạch → Hướng dẫn sử dụng*.
@@ -304,7 +304,7 @@ Có thể dùng cùng `npm run sim` và `npm run sim:devices` để không đụ
 2. Thêm vào `REAL_DEVICES` trong `crates/outbound/src/lib.rs`, ví dụ `("192.168.1.50", 52381)`. Chỉ đúng địa chỉ và đúng cổng đã ghi mới nhận được gói tin.
 3. Sửa ca thử `only_this_machine_until_a_device_is_agreed` cho khớp, chạy lại `cargo test`, rồi build lại app.
 
-**Camera qua vMix** đi cùng khóa `REAL_VMIX`, nên phải mở vMix thật trước.
+**Camera qua vMix** đi cùng quyền của máy vMix: cho phép gửi lệnh tới vMix đó tại app là điều khiển được camera, không cần sửa mã.
 
 **Hình để bám khuôn mặt** cũng đi qua khóa này. Cổng hình khác cổng VISCA, nên phải thêm một dòng riêng, ví dụ `("192.168.1.50", 554)` cho RTSP hoặc `("192.168.1.50", 80)` cho JPEG.
 

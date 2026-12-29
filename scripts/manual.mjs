@@ -20,7 +20,7 @@ for (const [, text] of body.matchAll(/<b>(.*?)<\/b>/g)) if (!labels.has(text)) w
 
 const ids = new Set([...body.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
 for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) if (!ids.has(id)) wrong.push(`liên kết hỏng: #${id}`);
-for (const [, text] of body.matchAll(/(\d+\.\d+\.\d+)_x64-setup/g)) if (text !== version) wrong.push(`tên bộ cài ghi ${text}, app là ${version}`);
+for (const [, text] of body.matchAll(/(\d+\.\d+\.\d+[\w.-]*?)_x64-setup/g)) if (text !== version) wrong.push(`tên bộ cài ghi ${text}, app là ${version}`);
 
 const used = new Set();
 body = body.replace(/src="img\/([^"]+)"/g, (_, name) => {

@@ -1,13 +1,13 @@
 <section id="ban-nay">
 <h2>Đọc trước: bản này làm được gì</h2>
 <div class="note warn">
-<p><strong>Bản 0.1.0 là bản nội bộ để tập dượt và soạn kế hoạch. Chưa dùng để phát sóng.</strong></p>
+<p><strong>Bản 0.2.0-beta là bản thử với vMix thật. Chưa dùng để phát sóng.</strong></p>
 <ul>
-<li>App <strong>không gửi lệnh tới vMix thật</strong>. Nối với vMix thật thì app vẫn đọc được danh sách input, tally và cho đồng hồ chạy để tập dượt, nhưng không cắt hình, không đổi tiếng. Thanh phát hiện <b>Khóa lệnh tới vMix này</b>.</li>
+<li>App <strong>chỉ gửi lệnh tới vMix thật sau khi bạn cho phép</strong> đúng máy đó. Xem <a href="#cho-phep">Cho phép gửi lệnh</a>. Phần gửi lệnh mới được kiểm với vMix giả lập, nên hãy thử bằng một show riêng, không ghi và không phát trực tiếp.</li>
 <li>App <strong>không gửi gì tới camera hay đèn tally thật</strong>. Khai báo vẫn lưu được, trạng thái hiện <b>Bị khóa</b>.</li>
 <li>Bộ cài chưa ký số, nên Windows sẽ cảnh báo lúc cài. Xem mục <a href="#cai-dat">Cài đặt</a>.</li>
 </ul>
-<p>Hai khóa này là chủ ý, vì app chưa được thử với thiết bị thật. Không có cài đặt nào mở được khóa. Các phần dưới đây mô tả đủ cách dùng, kể cả phần đang khóa.</p>
+<p>Khóa camera và đèn tally là chủ ý, vì app chưa được thử với thiết bị thật. Không có cài đặt nào mở được khóa đó. Các phần dưới đây mô tả đủ cách dùng, kể cả phần đang khóa.</p>
 </div>
 <p>RecMedia Director chạy chương trình theo rundown: mỗi phần của chương trình là một cue, mỗi cue có thời lượng và các lệnh gửi tới vMix. Bấm phát, app chạy lần lượt theo giờ và dừng đúng chỗ cần chờ đạo diễn.</p>
 </section>
@@ -22,7 +22,7 @@
 </ul>
 <h3>Cài</h3>
 <ol>
-<li>Mở file <code>RecMedia Director_0.1.0_x64-setup.exe</code>.</li>
+<li>Mở file <code>RecMedia Director_0.2.0-beta_x64-setup.exe</code>.</li>
 <li>Windows có thể hiện <em>Windows protected your PC</em> vì bộ cài chưa ký số. Chỉ tiếp tục khi bạn nhận file trực tiếp từ người phụ trách: bấm <em>More info → Run anyway</em>.</li>
 <li>Windows hỏi quyền quản trị, bấm <em>Yes</em>, rồi làm theo từng bước.</li>
 </ol>
@@ -44,8 +44,19 @@
 <figure><img src="img/ket-noi.png" alt="Màn hình lúc mới mở app, có ô nhập địa chỉ máy vMix"><figcaption>Lần đầu mở app. Lần sau app tự nối lại máy cũ.</figcaption></figure>
 <ul>
 <li>Cổng TCP 8099 của vMix cho tally tức thời. Không mở được cổng này thì app đọc lại mỗi giây, thanh dưới cùng hiện <b>Tally cập nhật mỗi giây</b>.</li>
-<li>Ảnh thu nhỏ lấy từ DP Thumbnail Server trên máy vMix, cổng 8098. Không có cũng không ảnh hưởng tính năng nào khác.</li>
+<li>Ảnh thu nhỏ lấy từ DP Thumbnail Server trên máy vMix, cổng 8098. Không có máy chủ đó thì app tự chụp, nhưng chỉ khi vMix chạy trên cùng máy, nối bằng địa chỉ 127.0.0.1 và đã được cho phép gửi lệnh.</li>
 <li>Mất kết nối thì app tự nối lại sau mỗi 10 giây. Đồng hồ vẫn chạy, và app <strong>không gửi bù</strong> các lệnh đã qua.</li>
+</ul>
+<h3 id="cho-phep">Cho phép gửi lệnh</h3>
+<ol>
+<li>Nối tới vMix thật thì thanh phát hiện <b>Đang khóa lệnh tới vMix này</b>. Lúc này app chỉ đọc, đồng hồ vẫn chạy để tập dượt.</li>
+<li>Bấm vào dòng đó. Kiểm đúng máy, đúng phiên bản và input đang lên Program, rồi bấm nút cho phép. Đang phát thì phải dừng trước.</li>
+<li>Thanh dưới cùng luôn hiện <b>Gửi lệnh tới vMix thật</b> khi máy đã được cho phép.</li>
+</ol>
+<ul>
+<li>App nhớ đúng máy, cổng và số phiên bản chính. Đổi máy hoặc nâng vMix lên bản lớn hơn thì app hỏi lại. Chỉ hỗ trợ vMix 29 và 30.</li>
+<li>Khóa lại bất cứ lúc nào: bấm mũi tên cạnh địa chỉ máy, chọn <b>Khóa lại vMix này</b>. Overlay đang bật và âm lượng giữ nguyên như lúc khóa.</li>
+<li>Máy tính bảng, HTTP API, MIDI và Stream Deck không mở được khóa. Khi app đã mở khóa thì chúng điều khiển được vMix thật.</li>
 </ul>
 <h3>Soạn khi không có vMix: Mock Mode</h3>
 <ol>
@@ -340,7 +351,7 @@
 <table>
 <tr><th>Thấy gì</th><th>Làm gì</th></tr>
 <tr><td>Không kết nối được vMix</td><td>Kiểm tra vMix đang mở, Web Controller đã bật, đúng cổng, hai máy cùng mạng và tường lửa trên máy vMix.</td></tr>
-<tr><td><b>Khóa lệnh tới vMix này</b></td><td>Đúng như thiết kế của bản này. Xem <a href="#ban-nay">phần đầu</a>.</td></tr>
+<tr><td><b>Đang khóa lệnh tới vMix này</b></td><td>Bạn chưa cho phép máy vMix đang nối. Xem <a href="#cho-phep">Cho phép gửi lệnh</a>.</td></tr>
 <tr><td><b>Lệnh không gửi được</b></td><td>Mất kết nối vMix. Cắt tay trong vMix. Khi nối lại, app không gửi bù lệnh đã qua.</td></tr>
 <tr><td>Nút lệnh hiện <b>CHƯA RÕ</b></td><td>Đã gửi mà không nhận được trả lời. Nhìn Program để biết hình đã chuyển chưa, rồi mới bấm lại.</td></tr>
 <tr><td>App tắt đột ngột khi đang phát</td><td>vMix giữ nguyên hình đang có. Mở lại app, bấm <b>Khôi phục</b> nếu app hỏi, chọn đúng cue rồi phát tiếp.</td></tr>
