@@ -1,0 +1,494 @@
+/* Bàn tỷ số và ticker, dùng chung cho app và máy tính bảng. Cỡ nút theo --control của từng nơi. */
+.score-desk,
+.score-setup,
+.ticker-desk {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.score-desk {
+  max-width: 900px;
+  margin: 0 auto;
+}
+:is(.score-desk, .score-setup, .ticker-desk) :is(input:not([type="checkbox"]), select) {
+  min-width: 0;
+  height: var(--control, 34px);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+:is(.score-desk, .score-setup, .ticker-desk) :is(input, select)[aria-invalid="true"] {
+  border-color: var(--warning);
+}
+:is(.score-desk, .score-setup, .ticker-desk) button {
+  justify-content: center;
+}
+.score-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.score-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.score-team {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.score-team + .score-team {
+  border-left: 1px solid var(--border);
+}
+.score-team h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 10px;
+  background: var(--team);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.score-team h3 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.score-team h3 i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.score-team strong {
+  padding: 8px 0 2px;
+  font-size: 64px;
+  line-height: 68px;
+  font-weight: 700;
+}
+.score-team small {
+  min-height: 24px;
+  padding: 0 8px 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.score-now {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+.score-now b {
+  font-weight: 600;
+}
+.score-now span {
+  color: var(--text-muted);
+}
+.score-continue {
+  height: calc(var(--control, 34px) + 8px);
+  font-size: 16px;
+}
+
+/* Đồng hồ */
+.score-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+}
+.score-clock .score-time {
+  height: 56px;
+  min-width: 150px;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 700;
+}
+.score-clock form {
+  display: flex;
+  gap: 8px;
+}
+.score-clock form input {
+  width: 110px;
+  font-size: 20px;
+  text-align: center;
+}
+.score-clock .score-row {
+  justify-content: center;
+}
+.score-run {
+  min-width: 168px;
+}
+/* Điện thoại: hai nút chính một hàng, bốn nút chỉnh một hàng. */
+@media (max-width: 600px) {
+  .score-clock .score-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .score-clock .score-row > button:not(.score-step) {
+    grid-column: span 2;
+    order: -1;
+    min-width: 0;
+    padding: 0 6px;
+    justify-content: center;
+    font-size: 15px;
+  }
+}
+.score-step {
+  min-width: 48px;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+/* Điểm */
+.score-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.score-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.score-points .score-plus {
+  flex: 1 1 88px;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  min-height: 76px;
+  padding: 8px;
+  border-color: var(--team);
+  background: var(--team);
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  white-space: normal;
+}
+.score-points .score-plus:hover:not(:disabled),
+.score-points .score-plus:active:not(:disabled) {
+  background: color-mix(in srgb, var(--team) 84%, var(--ink));
+}
+.score-plus small {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 500;
+}
+.score-minus {
+  flex: 0 0 56px;
+  min-height: 48px;
+  height: auto;
+  font-size: 17px;
+}
+.score-counters {
+  display: grid;
+  gap: 8px;
+}
+.score-counters > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.score-counters span {
+  flex: 1;
+  min-width: 0;
+}
+.score-counters b {
+  font-weight: 700;
+}
+.score-counters em {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-style: normal;
+  font-weight: 500;
+}
+.score-counters > div button {
+  flex: none;
+  width: calc(var(--control, 34px) + 4px);
+  padding: 0;
+  font-size: 18px;
+}
+.score-actions button {
+  flex: 1 1 150px;
+}
+/* Hoàn tác còn phải nói sẽ lùi việc gì. */
+.score-actions button:first-child {
+  flex: 3 1 170px;
+}
+.score-actions small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.score-throws {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.score-throws button {
+  height: calc(var(--control, 34px) + 8px);
+  font-size: 18px;
+  font-weight: 600;
+}
+.score-darts,
+.score-cards {
+  display: grid;
+  gap: 10px;
+}
+.score-darts p {
+  font-size: 16px;
+  font-weight: 600;
+}
+.score-darts p small {
+  margin-left: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.score-darts form input {
+  flex: 1 1 120px;
+}
+.score-early > * {
+  flex: 1 1 130px;
+}
+
+/* Khai báo */
+.score-setup section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+:is(.score-setup, .ticker-desk) h3 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.score-setup > section > select {
+  max-width: 360px;
+}
+.score-setup .score-teams {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.score-setup fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 64px;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.score-setup legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.score-setup label:not(.check),
+.ticker-options label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.score-setup label:not(.check) :is(input, select),
+.ticker-options label select {
+  width: 100%;
+  color: var(--text);
+  font-size: var(--score-input, 14px);
+  font-weight: 400;
+}
+.score-setup input[type="color"] {
+  padding: 3px;
+}
+.score-logo {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+.score-logo img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.score-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.score-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.score-setup .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control, 34px);
+}
+.score-setup .segmented,
+.ticker-desk .segmented {
+  margin-left: 0;
+}
+.score-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.score-title {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.score-title header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score-title header > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.score-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px 14px;
+}
+.score-map label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.score-map :is(input, select) {
+  width: 100%;
+  color: var(--text);
+  font-size: var(--score-input, 14px);
+}
+.score-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.score-address {
+  display: grid;
+  gap: 6px;
+}
+.score-address code {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font: inherit;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* Ticker */
+.ticker-add,
+.ticker-edit {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.ticker-add input,
+.ticker-edit input {
+  flex: 1;
+}
+.ticker-edit {
+  flex: 1;
+  flex-wrap: wrap;
+}
+.ticker-list {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  list-style: none;
+}
+.ticker-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: calc(var(--control, 34px) + 8px);
+  padding: 4px 8px 4px 12px;
+}
+.ticker-list li + li {
+  border-top: 1px solid var(--border);
+}
+.ticker-list li[data-off="true"] .ticker-text {
+  color: var(--text-muted);
+}
+.ticker-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ticker-text .lucide {
+  vertical-align: -3px;
+}
+.ticker-text small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.ticker-tools {
+  display: flex;
+  flex: none;
+}
+.ticker-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 20px;
+}
+.ticker-options label {
+  min-width: 140px;
+}
+.ticker-title {
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .ticker-list li {
+    flex-wrap: wrap;
+  }
+  .ticker-tools {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .score-setup fieldset {
+    grid-template-columns: minmax(0, 1fr) 84px 60px;
+  }
+}

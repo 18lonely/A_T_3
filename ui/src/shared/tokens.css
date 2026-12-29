@@ -1,0 +1,89 @@
+@import "@fontsource-variable/roboto/wght.css";
+
+:root {
+  --bg: #0e1116;
+  --surface: #171b22;
+  --surface-hover: #1e242d;
+  --border: #2a313c;
+  --text: #e8ecf1;
+  --text-muted: #9aa5b4;
+  --accent: #22b8cf;
+  --on-accent: #06222a;
+  /* Đỏ và xanh lá chỉ mang nghĩa tally, không dùng để trang trí. */
+  --program: #ef4444;
+  --program-text: #f87171;
+  --preview: #22c55e;
+  --preview-text: #4ade80;
+  --on-preview: #052e14;
+  --warning: #f59e0b;
+  /* Màu cue chỉ dùng cho vạch và nền nhạt. Cùng giá trị với bản xuất HTML. */
+  --cue-blue: #3b82f6;
+  --cue-cyan: #06b6d4;
+  --cue-turquoise: #14b8a6;
+  --cue-green: #22a35a;
+  --cue-lime: #84cc16;
+  --cue-yellow: #eab308;
+  --cue-amber: #d97706;
+  --cue-orange: #f97316;
+  --cue-red: #e5484d;
+  --cue-pink: #ec4899;
+  --cue-violet: #a855f7;
+  --cue-indigo: #6366f1;
+  --cue-grayLight: #b6bfca;
+  --cue-gray: #7f8a99;
+  --cue-grayDark: #4b5563;
+  --cue-contrast: var(--text);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-hover: #eef2f6;
+  --border: #d9dfe7;
+  --text: #161b22;
+  --text-muted: #566273;
+  --accent: #0b7285;
+  --on-accent: #ffffff;
+  --program: #dc2626;
+  --program-text: #b91c1c;
+  --preview: #15803d;
+  --preview-text: #166534;
+  --on-preview: #ffffff;
+  --warning: #b45309;
+  color-scheme: light;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/20px "Roboto Variable", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}

@@ -1,0 +1,16 @@
+@import "@fontsource-variable/roboto/wght.css";
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+/* Nền trong thật: vMix và OBS trộn thẳng trang này lên hình. */
+html,
+body {
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
