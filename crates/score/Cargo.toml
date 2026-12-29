@@ -1,0 +1,17 @@
+[package]
+name = "score"
+description = "Luật tính điểm 28 môn, đồng hồ, hoàn tác và ticker. Không đọc ghi file, không gọi mạng"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+domain.workspace = true
+serde.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
