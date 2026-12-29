@@ -1,0 +1,38 @@
+{
+  "name": "recmedia-director",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "tauri": "tauri",
+    "sim": "cargo run -q -p vmix-sim --",
+    "sim:devices": "cargo run -q -p device-sim --",
+    "test": "vitest run",
+    "build:debug": "cargo build -p vmix-sim -p device-sim && tauri build --debug --no-bundle",
+    "build:manual": "node scripts/manual.mjs",
+    "build:installer": "node scripts/installer.mjs",
+    "test:desktop": "node --test --test-concurrency=7 tests/desktop.test.mjs tests/play.test.mjs tests/overlay.test.mjs tests/command.test.mjs tests/control.test.mjs tests/log.test.mjs tests/outputs.test.mjs tests/web.test.mjs tests/tally.test.mjs tests/score.test.mjs tests/companion.test.mjs && node --test --test-concurrency=1 tests/ptz.test.mjs tests/track.test.mjs tests/list.test.mjs tests/controls.test.mjs tests/mixer.test.mjs tests/mock.test.mjs tests/plan.test.mjs tests/replay.test.mjs tests/background.test.mjs",
+    "test:perf": "node tests/perf.mjs && node tests/perf-track.mjs"
+  },
+  "dependencies": {
+    "@fluent/bundle": "^0.19.1",
+    "@fontsource-variable/roboto": "^6.0.1",
+    "@tauri-apps/api": "^2.13.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,83 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tools/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+app-core = { path = "crates/app-core" }
+control-input = { path = "crates/control-input" }
+device-sim = { path = "tools/device-sim" }
+domain = { path = "crates/domain" }
+export = { path = "crates/export" }
+outbound = { path = "crates/outbound" }
+playback = { path = "crates/playback" }
+plan-store = { path = "crates/plan-store" }
+ptz = { path = "crates/ptz" }
+score = { path = "crates/score" }
+stage = { path = "tools/stage" }
+tally = { path = "crates/tally" }
+thumbs = { path = "crates/thumbs" }
+tracking = { path = "crates/tracking" }
+vmix = { path = "crates/vmix" }
+vmix-sim = { path = "tools/vmix-sim" }
+web = { path = "crates/web" }
+
+ab_glyph = "0.2"
+argon2 = "0.6"
+axum = "0.8"
+base64 = "0.23"
+fluent-bundle = "0.16"
+futures-util = { version = "0.3", features = ["sink"] }
+getrandom = "0.4"
+hmac = "0.13"
+gilrs = "0.11"
+if-addrs = "0.16"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+keepawake = "0.6"
+midir = "0.11"
+qrcode = { version = "0.15", default-features = false }
+reqwest = { version = "0.13", default-features = false }
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive", "rc"] }
+serde-saphyr = "3"
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["local-offset"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+toml = "1"
+unicode-normalization = "0.1"
+ts-rs = { version = "12", features = ["serde-json-impl"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Giải nén ảnh khi chưa tối ưu chậm hàng chục lần.
+[profile.dev.package]
+# Băm PIN khi chưa tối ưu mất cả giây.
+argon2.opt-level = 3
+blake2.opt-level = 3
+image.opt-level = 3
+zune-jpeg.opt-level = 3
+zune-core.opt-level = 3
+png.opt-level = 3
+fdeflate.opt-level = 3
+# Phân tích từng khung hình, và vẽ trường quay ảo cho kiểm thử.
+tracking.opt-level = 3
+stage.opt-level = 3
+rten.opt-level = 3
+rten-base.opt-level = 3
+rten-gemm.opt-level = 3
+rten-simd.opt-level = 3
+rten-tensor.opt-level = 3
+rten-vecmath.opt-level = 3
+
+[profile.release]
+debug = "line-tables-only"

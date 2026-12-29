@@ -1,0 +1,12 @@
+[package]
+name = "stage"
+description = "Trường quay ảo: người đi lại trước camera xoay được, vẽ thành ảnh JPEG. Chỉ dùng để thử"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+image.workspace = true
+
+[lints]
+workspace = true
