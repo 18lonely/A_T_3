@@ -3,8 +3,9 @@
 use std::{path::Path, sync::Arc, time::Duration};
 
 use app_core::{
-    Connection, Endpoint, Gate, MockInfo, Outcome, Phase, PlayError, PlaybackView, Player, Sending,
-    Snapshots, State, ThumbReader, ThumbSource, ThumbStore, ThumbTiming, Timing,
+    AllowError, Connection, Endpoint, Gate, MockInfo, Outcome, Phase, PlayError, PlaybackView,
+    Player, RealVmix, Sending, Snapshots, State, ThumbReader, ThumbSource, ThumbStore, ThumbTiming,
+    Timing,
 };
 use domain::{
     AfterCue, Bus, Cue, CueItem, CueOverlay, HttpMethod, InputRef, ItemBody, OverlayMode, Plan,
@@ -1106,4 +1107,111 @@ async fn a_real_vmix_30_is_locked_too() {
     let error = player.run_command(command("Cut", 2, None)).await;
     assert_eq!(error.unwrap_err().outcome, Outcome::Locked);
     assert!(sim.commands().is_empty());
+}
+
+fn real_vmix(version: &str) -> Sim {
+    Sim::start(SimOptions {
+        pose_as_real: true,
+        version: version.into(),
+        ..Default::default()
+    })
+    .unwrap()
+}
+
+fn machine(sim: &Sim, version: u32) -> RealVmix {
+    RealVmix {
+        host: "127.0.0.1".into(),
+        port: sim.http_port,
+        version,
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_real_vmix_listens_only_after_permission() {
+    let sim = real_vmix("30.0.0.12");
+    let Rig { player, connection } = rig(&sim, None).await;
+    let cut = || player.run_command(command("Cut", 2, None));
+
+    // Chỉ đúng máy, đúng cổng, đúng phiên bản đang nối.
+    let mut elsewhere = machine(&sim, 30);
+    elsewhere.host = "192.168.1.100".into();
+    let mut other_port = machine(&sim, 30);
+    other_port.port ^= 1;
+    for wrong in [elsewhere, other_port, machine(&sim, 29)] {
+        assert_eq!(connection.allow(wrong), Err(AllowError::Changed));
+    }
+    assert_eq!(
+        connection.allow(machine(&sim, 31)),
+        Err(AllowError::Unsupported)
+    );
+    assert_eq!(cut().await.unwrap_err().outcome, Outcome::Locked);
+
+    assert_eq!(
+        connection.allow(machine(&sim, 30)),
+        Ok(vec![machine(&sim, 30)])
+    );
+    wait_for(&player, |v| v.sending == Sending::On).await;
+    sleep(Duration::from_millis(300)).await;
+    assert!(
+        sim.commands().is_empty(),
+        "mở khóa mà tự gửi: {:?}",
+        sent(&sim)
+    );
+    cut().await.unwrap();
+    assert_eq!(sent(&sim), ["Cut&Input=#2"]);
+
+    assert!(connection.lock().is_empty());
+    assert_eq!(cut().await.unwrap_err().outcome, Outcome::Locked);
+    assert_eq!(sent(&sim).len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn permission_is_remembered_for_that_version_only() {
+    for (remembered, sending) in [(30, Sending::On), (29, Sending::Locked)] {
+        let sim = real_vmix("30.0.0.12");
+        let connection = Connection::spawn(Timing::default());
+        connection.restore_allowed(vec![machine(&sim, remembered)]);
+        let player = Player::spawn(&connection, Duration::from_millis(600), None);
+        connection.connect(endpoint(&sim));
+        wait_phase(&connection, Phase::Connected).await;
+        assert_eq!(player.view().sending, sending, "nhớ bản {remembered}");
+    }
+    // Ghi tay một bản không hỗ trợ vào file cài đặt cũng không mở được.
+    let sim = real_vmix("28.0.0.42");
+    let connection = Connection::spawn(Timing::default());
+    connection.restore_allowed(vec![machine(&sim, 28)]);
+    let player = Player::spawn(&connection, Duration::from_millis(600), None);
+    connection.connect(endpoint(&sim));
+    wait_phase(&connection, Phase::Connected).await;
+    assert_eq!(player.view().sending, Sending::Locked);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn locking_mid_show_stops_every_later_command() {
+    let sim = real_vmix("29.0.0.48");
+    let Rig { player, connection } = rig(&sim, None).await;
+    connection.allow(machine(&sim, 29)).unwrap();
+    wait_for(&player, |v| v.sending == Sending::On).await;
+    player.set_plan(Some(plan(vec![
+        (1, AfterCue::Continue, vec![command("Cut", 2, None)]),
+        (1, AfterCue::Continue, vec![command("Cut", 3, None)]),
+        (0, AfterCue::WaitGo, vec![command("Cut", 4, None)]),
+    ])));
+    player.play(None).unwrap();
+    // Lệnh đầu phải tới nơi rồi mới khóa: khóa có hiệu lực ngay cả với lệnh vừa xếp hàng.
+    timeout(Duration::from_secs(1), async {
+        while sim.commands().is_empty() {
+            sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    connection.lock();
+    let held = wait_for(&player, |v| v.state == State::Holding).await;
+    assert_eq!(
+        (held.cue.as_deref(), held.sending),
+        (Some("3"), Sending::Locked)
+    );
+    sleep(Duration::from_millis(200)).await;
+    assert_eq!(sent(&sim), ["Cut&Input=#2"]);
 }

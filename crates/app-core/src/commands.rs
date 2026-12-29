@@ -64,8 +64,7 @@ impl Gate {
             Phase::Mock => Err(Sending::Mock),
             Phase::Idle | Phase::Connecting | Phase::Retrying => Err(Sending::Offline),
             Phase::Connected => {
-                let vmix = view.vmix.as_ref();
-                if !vmix.is_some_and(|vmix| allowed(REAL_VMIX, &view.host, vmix)) {
+                if !allowed(&view) {
                     return Err(Sending::Locked);
                 }
                 Ok(Endpoint {
@@ -75,6 +74,12 @@ impl Gate {
                 })
             }
         }
+    }
+
+    /// Như [`Self::open`], nhưng chỉ khi vMix chạy trên chính máy này. Dành cho việc dùng chung ổ đĩa
+    /// với vMix.
+    pub fn open_here(&self) -> Option<Endpoint> {
+        self.open().ok().filter(|e| is_this_machine(&e.host))
     }
 
     /// Đọc trạng thái vMix gần nhất. `None` khi chưa đọc được lần nào.
@@ -131,19 +136,13 @@ pub fn same_input(input: &Input, wanted: &InputRef) -> bool {
     }
 }
 
-/// Các vMix thật được phép nhận lệnh: địa chỉ và số phiên bản chính, ví dụ
-/// `("192.168.1.100", "30")`. Đang để trống. Chỉ thêm sau khi người dùng đồng ý đúng máy đó,
-/// không đưa ra Cài đặt.
-const REAL_VMIX: &[(&str, &str)] = &[];
-
-/// Được gửi lệnh tới vMix này hay không: vMix giả lập trên chính máy này, hoặc một vMix thật
-/// có trong `real`.
-fn allowed(real: &[(&str, &str)], host: &str, vmix: &VmixState) -> bool {
-    if vmix.simulated {
-        return is_this_machine(host);
-    }
-    let major = vmix.version.split('.').next().unwrap_or_default();
-    real.contains(&(host, major))
+/// Được gửi lệnh tới vMix này hay không: vMix giả lập trên chính máy này, hoặc một vMix thật mà
+/// người dùng đã cho phép tại app, xem [`crate::Connection::allow`].
+fn allowed(view: &ConnectionView) -> bool {
+    view.vmix.as_ref().is_some_and(|vmix| match vmix.simulated {
+        true => is_this_machine(&view.host),
+        false => view.allowed,
+    })
 }
 
 fn is_this_machine(host: &str) -> bool {
@@ -966,32 +965,38 @@ mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
-    #[test]
-    fn only_the_agreed_vmix_gets_commands() {
-        let check = |real: &[(&str, &str)], host: &str, version: &str, simulated| {
-            let vmix = VmixState {
-                version: version.into(),
+    fn gate(host: &str, simulated: bool, allowed: bool) -> Gate {
+        let view = ConnectionView {
+            phase: Phase::Connected,
+            host: host.into(),
+            port: 8088,
+            vmix: Some(VmixState {
+                version: "30.0.0.12".into(),
                 simulated,
                 ..Default::default()
-            };
-            allowed(real, host, &vmix)
+            }),
+            allowed,
+            ..Default::default()
         };
-        // Lúc này không vMix thật nào được phép.
-        assert!(check(REAL_VMIX, "127.0.0.1", "29.0.0.48", true));
-        for host in ["127.0.0.1", "localhost", "192.168.1.100"] {
-            assert!(!check(REAL_VMIX, host, "30.0.0.12", false), "{host}");
+        Gate::new(watch::channel(Arc::new(view)).1)
+    }
+
+    #[test]
+    fn a_real_vmix_needs_permission_and_a_fake_one_must_be_here() {
+        for host in ["127.0.0.1", "192.168.1.100"] {
+            assert_eq!(gate(host, false, false).state(), Sending::Locked, "{host}");
+            assert_eq!(gate(host, false, true).state(), Sending::On, "{host}");
         }
-        // Khi cho phép một máy thì chỉ đúng máy và đúng bản đó.
-        let real = [("192.168.1.100", "30")];
-        assert!(check(&real, "192.168.1.100", "30.0.0.12", false));
-        for version in ["29.0.0.48", "31.0.0.1", "300.0", "3.0", ""] {
-            assert!(!check(&real, "192.168.1.100", version, false), "{version}");
-        }
-        for host in ["192.168.1.10", "192.168.1.100.may-khac", "127.0.0.1", ""] {
-            assert!(!check(&real, host, "30.0.0.12", false), "{host}");
-        }
-        // Giả lập thì chỉ trên chính máy này.
-        assert!(!check(&real, "192.168.1.100", "30.0.0.12", true));
+        assert_eq!(gate("127.0.0.1", true, false).state(), Sending::On);
+        // Tự nhận là giả lập mà ở máy khác thì không tin, kể cả khi có quyền.
+        assert_eq!(gate("192.168.1.100", true, true).state(), Sending::Locked);
+    }
+
+    #[test]
+    fn files_are_shared_only_with_a_vmix_on_this_machine() {
+        assert!(gate("127.0.0.1", false, true).open_here().is_some());
+        assert!(gate("127.0.0.1", false, false).open_here().is_none());
+        assert!(gate("192.168.1.100", false, true).open_here().is_none());
     }
 
     fn text(function: &str, params: &[(&str, &str)]) -> String {

@@ -39,7 +39,9 @@ pub use cameras::{
     TrackSetup, TrackState, TrackView, ViscaWire, Vision, camera_inputs,
 };
 pub use commands::{Gate, Outcome, Sending};
-pub use connection::{Connection, ConnectionView, Found, MockInfo, Phase, Timing};
+pub use connection::{
+    AllowError, Connection, ConnectionView, Found, MockInfo, Phase, RealVmix, Timing,
+};
 pub use control_input::{
     ACTIONS, Action, ActionGroup, ActionSpec, Assignment, Control, ControlFileError, ControlSetup,
     Device, DeviceKind, Signal, SignalMode, SignalRef, Value,

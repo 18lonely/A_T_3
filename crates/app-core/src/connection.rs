@@ -1,9 +1,9 @@
 use std::{
-    sync::Arc,
+    sync::{Arc, Mutex, PoisonError},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tokio::{
     sync::{Notify, mpsc, watch},
     time::{Instant, sleep, sleep_until},
@@ -38,6 +38,32 @@ pub struct MockInfo {
     pub saved_at: u64,
 }
 
+/// Một vMix thật mà người dùng cho phép nhận lệnh: đúng địa chỉ, đúng cổng, đúng số phiên bản chính.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct RealVmix {
+    pub host: String,
+    pub port: u16,
+    /// Số phiên bản chính, ví dụ 30. Nâng vMix lên bản lớn hơn thì phải cho phép lại.
+    pub version: u32,
+}
+
+/// Các bản vMix app hỗ trợ (Q7). Bản khác thì vẫn khóa.
+const SUPPORTED: [u32; 2] = [29, 30];
+
+/// Vì sao chưa cho phép được một vMix thật.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum AllowError {
+    /// Đang phát: đồng hồ tập dượt không được bất ngờ biến thành lệnh thật.
+    Playing,
+    /// vMix đang nối không còn là máy người dùng vừa xem.
+    Changed,
+    Unsupported,
+}
+
 /// Toàn bộ những gì giao diện cần biết về kết nối vMix.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -56,6 +82,27 @@ pub struct ConnectionView {
     pub vmix: Option<VmixState>,
     /// Chỉ có ở Mock Mode.
     pub mock: Option<MockInfo>,
+    /// Người dùng đã cho phép gửi lệnh tới vMix thật này. Luôn tính lại cùng lúc với trạng thái,
+    /// nên đổi máy hay đổi phiên bản là khóa ngay.
+    pub allowed: bool,
+}
+
+impl ConnectionView {
+    /// vMix thật đang nối. `None` khi là vMix giả lập hoặc không đọc được số phiên bản.
+    fn real(&self) -> Option<RealVmix> {
+        let vmix = self.vmix.as_ref().filter(|vmix| !vmix.simulated)?;
+        Some(RealVmix {
+            host: self.host.clone(),
+            port: self.port,
+            version: vmix.version.split('.').next()?.parse().ok()?,
+        })
+    }
+
+    fn decide(&mut self, allowed: &[RealVmix]) {
+        self.allowed = self
+            .real()
+            .is_some_and(|real| SUPPORTED.contains(&real.version) && allowed.contains(&real));
+    }
 }
 
 /// Các mốc thời gian, tách ra để kiểm thử chạy nhanh.
@@ -112,6 +159,7 @@ enum Request {
 pub struct Connection {
     requests: mpsc::UnboundedSender<Request>,
     view: watch::Receiver<Arc<ConnectionView>>,
+    publish: Publish,
     reread: Arc<Notify>,
     lengths: Arc<ItemLengths>,
 }
@@ -120,13 +168,17 @@ impl Connection {
     /// Phải gọi bên trong một runtime Tokio.
     pub fn spawn(timing: Timing) -> Self {
         let (requests, inbox) = mpsc::unbounded_channel();
-        let (publish, view) = watch::channel(Arc::default());
+        let (sender, view) = watch::channel(Arc::default());
+        let publish = Publish {
+            sender,
+            allowed: Arc::default(),
+        };
         let reread = Arc::<Notify>::default();
         let lengths = Arc::<ItemLengths>::default();
         let worker = Worker {
             client: HttpClient::new(timing.timeout),
             timing,
-            publish,
+            publish: publish.clone(),
             reread: reread.clone(),
             lengths: lengths.clone(),
         };
@@ -134,6 +186,7 @@ impl Connection {
         Self {
             requests,
             view,
+            publish,
             reread,
             lengths,
         }
@@ -151,6 +204,40 @@ impl Connection {
 
     pub fn view(&self) -> watch::Receiver<Arc<ConnectionView>> {
         self.view.clone()
+    }
+
+    /// Nhớ lại các vMix thật đã được cho phép ở lần chạy trước.
+    pub fn restore_allowed(&self, machines: Vec<RealVmix>) {
+        self.publish.change_allowed(|list| *list = machines);
+    }
+
+    /// Cho phép gửi lệnh tới vMix thật đang nối. `vmix` là máy người dùng vừa xem và đồng ý.
+    /// Trả về danh sách mới để ghi xuống cài đặt.
+    pub fn allow(&self, vmix: RealVmix) -> Result<Vec<RealVmix>, AllowError> {
+        if !SUPPORTED.contains(&vmix.version) {
+            return Err(AllowError::Unsupported);
+        }
+        {
+            let view = self.view.borrow();
+            if view.phase != Phase::Connected || view.real().as_ref() != Some(&vmix) {
+                return Err(AllowError::Changed);
+            }
+        }
+        Ok(self.publish.change_allowed(|list| {
+            // Mỗi địa chỉ chỉ giữ một phiên bản: hạ cấp hay nâng cấp đều phải hỏi lại.
+            list.retain(|old| (&old.host, old.port) != (&vmix.host, vmix.port));
+            list.push(vmix);
+        }))
+    }
+
+    /// Khóa lại vMix đang nối, có hiệu lực ngay với lệnh kế tiếp.
+    pub fn lock(&self) -> Vec<RealVmix> {
+        let (host, port) = {
+            let view = self.view.borrow();
+            (view.host.clone(), view.port)
+        };
+        self.publish
+            .change_allowed(|list| list.retain(|old| (&old.host, old.port) != (&host, port)))
     }
 
     pub fn connect(&self, endpoint: Endpoint) {
@@ -190,10 +277,42 @@ impl Connection {
     }
 }
 
+/// Nơi duy nhất đổi trạng thái kết nối. Quyền gửi lệnh được tính lại trong cùng một lần đổi.
+#[derive(Clone)]
+struct Publish {
+    sender: watch::Sender<Arc<ConnectionView>>,
+    allowed: Arc<Mutex<Vec<RealVmix>>>,
+}
+
+impl Publish {
+    fn edit(&self, change: impl FnOnce(&mut ConnectionView)) {
+        self.sender.send_if_modified(|current| {
+            let mut next = ConnectionView::clone(current);
+            change(&mut next);
+            next.decide(&self.allowed.lock().unwrap_or_else(PoisonError::into_inner));
+            let changed = next != **current;
+            if changed {
+                *current = Arc::new(next);
+            }
+            changed
+        });
+    }
+
+    fn change_allowed(&self, change: impl FnOnce(&mut Vec<RealVmix>)) -> Vec<RealVmix> {
+        let list = {
+            let mut list = self.allowed.lock().unwrap_or_else(PoisonError::into_inner);
+            change(&mut list);
+            list.clone()
+        };
+        self.edit(|_| {});
+        list
+    }
+}
+
 struct Worker {
     client: HttpClient,
     timing: Timing,
-    publish: watch::Sender<Arc<ConnectionView>>,
+    publish: Publish,
     reread: Arc<Notify>,
     lengths: Arc<ItemLengths>,
 }
@@ -215,24 +334,28 @@ impl Worker {
                 Some(Request::RetryNow) => {}
                 Some(Request::Disconnect) => {
                     target = None;
-                    self.publish.send_replace(Arc::default());
+                    self.publish.edit(|view| *view = ConnectionView::default());
                 }
                 Some(Request::Mock(info, state)) => {
                     target = None;
-                    self.publish.send_replace(Arc::new(ConnectionView {
-                        phase: Phase::Mock,
-                        vmix: Some(*state),
-                        mock: Some(info),
-                        ..Default::default()
-                    }));
+                    self.publish.edit(|view| {
+                        *view = ConnectionView {
+                            phase: Phase::Mock,
+                            vmix: Some(*state),
+                            mock: Some(info),
+                            ..Default::default()
+                        }
+                    });
                 }
                 Some(Request::Connect(endpoint)) => {
-                    self.publish.send_replace(Arc::new(ConnectionView {
-                        phase: Phase::Connecting,
-                        host: endpoint.host.clone(),
-                        port: endpoint.http_port,
-                        ..Default::default()
-                    }));
+                    self.publish.edit(|view| {
+                        *view = ConnectionView {
+                            phase: Phase::Connecting,
+                            host: endpoint.host.clone(),
+                            port: endpoint.http_port,
+                            ..Default::default()
+                        }
+                    });
                     target = Some(endpoint);
                 }
             }
@@ -242,7 +365,7 @@ impl Worker {
     async fn keep_connected(&self, endpoint: &Endpoint) -> std::convert::Infallible {
         loop {
             let error = self.session(endpoint).await;
-            let was_connected = self.publish.borrow().phase == Phase::Connected;
+            let was_connected = self.publish.sender.borrow().phase == Phase::Connected;
             self.edit(|view| {
                 view.phase = Phase::Retrying;
                 view.live_tally = false;
@@ -369,15 +492,7 @@ impl Worker {
 
     /// Chỉ báo cho giao diện khi có gì đó thật sự khác.
     fn edit(&self, change: impl FnOnce(&mut ConnectionView)) {
-        self.publish.send_if_modified(|current| {
-            let mut next = ConnectionView::clone(current);
-            change(&mut next);
-            let changed = next != **current;
-            if changed {
-                *current = Arc::new(next);
-            }
-            changed
-        });
+        self.publish.edit(change);
     }
 }
 

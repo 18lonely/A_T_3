@@ -23,4 +23,9 @@ vmix: VmixState | null,
 /**
  * Chỉ có ở Mock Mode.
  */
-mock: MockInfo | null, };
+mock: MockInfo | null, 
+/**
+ * Người dùng đã cho phép gửi lệnh tới vMix thật này. Luôn tính lại cùng lúc với trạng thái,
+ * nên đổi máy hay đổi phiên bản là khóa ngay.
+ */
+allowed: boolean, };

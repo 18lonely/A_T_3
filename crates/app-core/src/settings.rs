@@ -9,6 +9,8 @@ use plan_store::write_atomic;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::RealVmix;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -139,6 +141,8 @@ pub struct Settings {
     /// File mock đang dùng. Còn giá trị này thì mở app lên vẫn ở Mock Mode, không nối vMix.
     pub mock: Option<PathBuf>,
     // TOML cần các bảng đứng sau giá trị đơn.
+    /// Các vMix thật đã được cho phép nhận lệnh. File hỏng thì danh sách trống, tức là khóa hết.
+    pub allowed_vmix: Vec<RealVmix>,
     pub thumbs: ThumbSettings,
     pub web: WebSettings,
     pub new_plan: PlanDefaults,
@@ -163,6 +167,7 @@ impl Default for Settings {
             vmix: VmixSettings::default(),
             recent: Vec::new(),
             mock: None,
+            allowed_vmix: Vec::new(),
             thumbs: ThumbSettings::default(),
             web: WebSettings::default(),
             new_plan: PlanDefaults::default(),
@@ -222,6 +227,11 @@ mod tests {
             .update(|s| {
                 s.theme = Theme::Light;
                 s.vmix.host = "192.168.1.5".into();
+                s.allowed_vmix.push(RealVmix {
+                    host: "192.168.1.5".into(),
+                    port: 8088,
+                    version: 30,
+                });
                 s.new_plan.buses = vec![Bus::A, Bus::C];
                 s.new_plan.fade.on = true;
                 for name in ["a", "b", "a"] {

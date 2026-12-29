@@ -15,7 +15,7 @@ const POLL: Duration = Duration::from_millis(50);
 const POLLS: usize = 40;
 
 /// Tự chụp ảnh input bằng `SnapshotInput`. vMix ghi ảnh ra đĩa của chính nó, nên chỉ dùng được
-/// khi vMix chạy trên máy này. [`Gate`] đã bảo đảm điều đó.
+/// khi vMix chạy trên máy này, xem [`Gate::open_here`]. vMix ở máy khác thì cần máy chủ ảnh.
 pub struct Snapshots {
     gate: Gate,
     client: CommandClient,
@@ -38,7 +38,7 @@ impl Snapshots {
     }
 
     pub fn available(&self) -> bool {
-        self.gate.open().is_ok()
+        self.gate.open_here().is_some()
     }
 
     /// Chụp input `key`. `name` là tên file tạm, để hai lần chụp cùng lúc không đè nhau.
@@ -46,7 +46,7 @@ impl Snapshots {
         if !valid_key(key) || !valid_key(name) {
             return None;
         }
-        let endpoint = self.gate.open().ok()?;
+        let endpoint = self.gate.open_here()?;
         fs::create_dir_all(&self.folder).ok()?;
         let path = self.folder.join(format!("{name}.jpg"));
         remove(&path).ok()?;
