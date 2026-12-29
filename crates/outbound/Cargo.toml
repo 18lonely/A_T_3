@@ -1,0 +1,20 @@
+[package]
+name = "outbound"
+description = "Chốt duy nhất cho mọi gói tin tới camera và thiết bị tally"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+process-wrap = { version = "11.1", default-features = false, features = ["creation-flags", "job-object", "kill-on-drop", "tokio1"] }
+reqwest.workspace = true
+serde.workspace = true
+tokio = { workspace = true, features = ["io-util", "process"] }
+ts-rs.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+device-sim.workspace = true
+
+[lints]
+workspace = true

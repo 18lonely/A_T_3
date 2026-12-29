@@ -1,0 +1,9 @@
+[package]
+name = "ptz"
+description = "Gói VISCA và cách giữ, thả một chuyển động camera. Không mở mạng"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "tally"
+description = "Quy tắc đầu ra tally và các gói tin: chữ, OSC, TSL 3.1. Không mở mạng"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+domain.workspace = true
+serde.workspace = true
+ts-rs.workspace = true
+vmix.workspace = true
+
+[lints]
+workspace = true
