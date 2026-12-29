@@ -10,6 +10,7 @@ import {
   GoIcon,
   LoopIcon,
   PauseIcon,
+  PinIcon,
   PlayIcon,
   ScheduleIcon,
   StopIcon,
@@ -30,12 +31,14 @@ interface Props {
   onGo: () => void;
   onWait: () => void;
   onSchedule: () => void;
+  /** Mở hộp thoại cho phép gửi lệnh tới vMix thật đang nối. */
+  onAllow: () => void;
   /** Nút CAT và OVL. */
   children: ReactNode;
 }
 
 export function PlaybackBar(props: Props) {
-  const { backend, plan, view, selected, ready, onPlay, onGo, onWait, onSchedule } = props;
+  const { backend, plan, view, selected, ready, onPlay, onGo, onWait, onSchedule, onAllow } = props;
   const { state } = view;
   const playing = isPlaying(view);
   const waiting = waitsForGo(view);
@@ -140,10 +143,17 @@ export function PlaybackBar(props: Props) {
       </div>
 
       {view.sending !== "on" && (playing || view.sending !== "offline") && (
-        <span className="not-sending" title={t(`sending-${view.sending}-help`)}>
-          <WarningIcon aria-hidden />
-          {t(`sending-${view.sending}`)}
-        </span>
+        view.sending === "locked" && !playing ? (
+          <button type="button" className="not-sending" title={`${t("sending-locked-help")} ${t("sending-locked-press")}`} onClick={onAllow}>
+            <PinIcon aria-hidden />
+            {t("sending-locked")}
+          </button>
+        ) : (
+          <span className="not-sending" title={t(`sending-${view.sending}-help`)}>
+            <WarningIcon aria-hidden />
+            {t(`sending-${view.sending}`)}
+          </span>
+        )
       )}
 
       <div className="vmix-tools">{props.children}</div>

@@ -54,6 +54,7 @@ import {
   MoreIcon,
   NewPlanIcon,
   OpenIcon,
+  PinIcon,
   PtzIcon,
   HelpIcon,
   QuitIcon,
@@ -76,6 +77,7 @@ import { categoryLabel, refId } from "../shared/overlays";
 import { isFunctionKey, vmixKey } from "../shared/vmixKeys";
 import { ConnectScreen, LostBanner } from "./Connect";
 import { CueEditor } from "./CueEditor";
+import { AllowVmixDialog } from "./AllowVmixDialog";
 import { CreateDialog, ImportDialog, UnsavedDialog } from "./Dialogs";
 import { DevicesDialog, type DeviceTab } from "./DevicesDialog";
 import { ExportDialog } from "./ExportDialog";
@@ -122,6 +124,7 @@ type Dialog =
   | { type: "schedule" }
   | { type: "stopAndQuit" }
   | { type: "awake" }
+  | { type: "allowVmix" }
   | { type: "categories" }
   | { type: "mockWithoutPictures" }
   | { type: "unsaved"; then: () => void };
@@ -788,6 +791,18 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
           {connection.vmix && !connection.mock && (
             <Menu label={t("vmix-menu")} className="icon-button chip-menu" trigger={<MenuOpenIcon aria-hidden />}>
               <h4>{t("status-vmix", { version: connection.vmix.version, edition: connection.vmix.edition })}</h4>
+              {sending === "locked" && (
+                <button type="button" disabled={playing} title={playing ? t("allow-error-playing") : undefined} onClick={() => setDialog({ type: "allowVmix" })}>
+                  <PinIcon aria-hidden />
+                  {t("allow-open")}
+                </button>
+              )}
+              {connection.allowed && (
+                <button type="button" title={t("lock-help")} onClick={() => void backend.lockVmix()}>
+                  <PinIcon aria-hidden />
+                  {t("lock-vmix")}
+                </button>
+              )}
               <button type="button" disabled={playing} onClick={() => void backend.disconnect()}>
                 <DisconnectIcon aria-hidden />
                 {t("connect-disconnect")}
@@ -809,6 +824,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
           onGo={go}
           onWait={toggleWait}
           onSchedule={() => setDialog({ type: "schedule" })}
+          onAllow={() => setDialog({ type: "allowVmix" })}
         >
           <CategoryMenu
             labels={plan.categoryLabels}
@@ -1084,6 +1100,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
           onVmixKeys={changeVmixKeys}
           onOpenInfo={plan && (() => setDialog({ type: "info" }))}
           onOpenLog={() => setDialog({ type: "log" })}
+          onAllow={() => setDialog({ type: "allowVmix" })}
           onClose={() => setDialog(null)}
         />
       )}
@@ -1177,6 +1194,9 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             quit();
           }}
         />
+      )}
+      {dialog?.type === "allowVmix" && connection.vmix && (
+        <AllowVmixDialog backend={backend} connection={connection} onClose={() => setDialog(null)} />
       )}
       {dialog?.type === "categories" && plan && (
         <CategoryDialog

@@ -8,7 +8,7 @@ import type { Theme } from "../shared/bindings/Theme";
 import type { ThumbSettings } from "../shared/bindings/ThumbSettings";
 import type { VmixError } from "../shared/bindings/VmixError";
 import { t } from "../shared/i18n";
-import { BusyIcon, ConnectIcon, DisconnectIcon, LogIcon, OpenIcon, RefreshIcon, ShowInfoIcon } from "../shared/icons";
+import { BusyIcon, ConnectIcon, DisconnectIcon, LogIcon, OpenIcon, PinIcon, RefreshIcon, ShowInfoIcon } from "../shared/icons";
 import { PlayFields } from "./PlayFields";
 import { ShortcutsTable } from "./Shortcuts";
 import { TallySettings } from "./TallySettings";
@@ -37,6 +37,7 @@ interface Props {
   /** `null` khi chưa mở kế hoạch. */
   onOpenInfo: (() => void) | null;
   onOpenLog: () => void;
+  onAllow: () => void;
   onClose: () => void;
 }
 
@@ -65,7 +66,7 @@ export function SettingsDialog(props: Props) {
       <div className="settings" data-tab={tab}>
         {tab === "general" && <General backend={backend} theme={props.theme} onTheme={props.onTheme} />}
         {tab === "vmix" && settings && (
-          <Vmix backend={backend} connection={connection} settings={settings} locked={props.locked} playing={props.playing} />
+          <Vmix backend={backend} connection={connection} settings={settings} locked={props.locked} playing={props.playing} onAllow={props.onAllow} />
         )}
         {tab === "play" && settings && (
           <Play
@@ -132,8 +133,8 @@ function General({ backend, theme, onTheme }: Pick<Props, "backend" | "theme" | 
 
 type Check = "busy" | Found | { error: VmixError; address: string } | null;
 
-function Vmix(props: { backend: PlanBackend; connection: ConnectionView; settings: Settings; locked: boolean; playing: boolean }) {
-  const { backend, connection, locked, playing } = props;
+function Vmix(props: { backend: PlanBackend; connection: ConnectionView; settings: Settings; locked: boolean; playing: boolean; onAllow: () => void }) {
+  const { backend, connection, locked, playing, onAllow } = props;
   const [host, setHost] = useState(connection.host || props.settings.vmix.host);
   const [port, setPort] = useState(String(props.settings.vmix.port));
   const [check, setCheck] = useState<Check>(null);
@@ -159,6 +160,18 @@ function Vmix(props: { backend: PlanBackend; connection: ConnectionView; setting
           {connected && <span>{t("status-vmix", { version: vmix.version, edition: vmix.edition })}</span>}
           {connected && <span>{t(locked ? "settings-vmix-no-commands" : vmix.simulated ? "settings-vmix-simulated" : "settings-vmix-real")}</span>}
           {connected && <span>{t(connection.liveTally ? "settings-vmix-tally-live" : "settings-vmix-tally-polling")}</span>}
+          {connected && locked && !vmix.simulated && (
+            <button type="button" disabled={playing} title={playing ? t("allow-error-playing") : undefined} onClick={onAllow}>
+              <PinIcon aria-hidden />
+              {t("allow-open")}
+            </button>
+          )}
+          {connection.allowed && (
+            <button type="button" title={t("lock-help")} onClick={() => void backend.lockVmix()}>
+              <PinIcon aria-hidden />
+              {t("lock-vmix")}
+            </button>
+          )}
           {mock && <span>{t("settings-vmix-mock")}</span>}
           {!connected && connection.error && (
             <span className="warn">

@@ -319,6 +319,36 @@
   max-width: 560px;
 }
 
+/* Cho phép gửi lệnh tới vMix thật */
+.allow {
+  display: grid;
+  gap: 16px;
+}
+.allow dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.allow dt {
+  color: var(--text-muted);
+}
+.allow dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.allow .warn {
+  display: flex;
+  gap: 8px;
+}
+.allow .warn .lucide {
+  margin-top: 2px;
+}
+
 /* Ô trạng thái khi cửa sổ chính đang đóng */
 .mini {
   display: flex;

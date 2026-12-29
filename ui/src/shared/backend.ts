@@ -1,3 +1,4 @@
+import type { RealVmix } from "./bindings/RealVmix";
 import type { AirRow } from "./bindings/AirRow";
 import type { ScoreBackend } from "./score";
 import type { DeckOptions } from "./bindings/DeckOptions";
@@ -54,6 +55,9 @@ export interface Backend {
   /** Ném `VmixError` nếu địa chỉ sai. Lỗi mạng báo qua `watchConnection`. */
   connect(host: string, port: number): Promise<void>;
   disconnect(): Promise<void>;
+  /** Cho phép gửi lệnh tới vMix thật đang nối. Lỗi là `AllowError`. */
+  allowVmix(vmix: RealVmix): Promise<void>;
+  lockVmix(): Promise<void>;
   retry(): Promise<void>;
 
   watchThumbs(onView: (view: ThumbsView) => void): () => void;

@@ -83,7 +83,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     };
     let store = SettingsStore::open(&folder);
     let Settings {
-        vmix, mock, thumbs, ..
+        vmix,
+        mock,
+        thumbs,
+        allowed_vmix,
+        ..
     } = store.get().clone();
     let thumb_store = Arc::<ThumbStore>::default();
     let logs = Logs::new(local.join("logs"));
@@ -91,6 +95,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let (connection, snapshots, thumb_reader, player, levels, devices) =
         tauri::async_runtime::block_on(async {
             let connection = Connection::spawn(Timing::default());
+            connection.restore_allowed(allowed_vmix);
             let timing = ThumbTiming {
                 refresh: thumbs.refresh(),
                 ..Default::default()
@@ -293,6 +298,8 @@ fn main() {
             log::open_log_folder,
             vmix::connection,
             vmix::connect,
+            vmix::allow_vmix,
+            vmix::lock_vmix,
             vmix::disconnect,
             vmix::retry,
             vmix::thumbs,

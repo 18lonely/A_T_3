@@ -223,6 +223,10 @@ li .menu {
   font-style: normal;
   font-weight: 500;
 }
+button.not-sending {
+  height: 40px;
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+}
 .not-sending {
   display: flex;
   align-items: center;

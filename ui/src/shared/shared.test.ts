@@ -324,6 +324,7 @@ describe("chuỗi giao diện", () => {
       ...variants("AirEnd").filter((v) => v !== "ended").map((v) => `log-end-${v}`),
       ...["opened", "go", "pause", "resume", "stop", "end", "alarm", "cue"].map((v) => `log-event-${v}`),
       ...variants("ScanError").map((v) => `scan-${v}`),
+      ...variants("AllowError").map((v) => `allow-error-${v}`),
       ...variants("WebError").flatMap((v) => [`web-error-${v}`, `web-error-${v}-help`]),
       ...variants("ReplayTimes").map((v) => `replay-times-${v}`),
       ...variants("State").map((v) => `background-title-${v}`),

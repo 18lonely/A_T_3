@@ -4,7 +4,8 @@
 use std::{borrow::Cow, path::PathBuf};
 
 use app_core::{
-    Connection, ConnectionView, Endpoint, MockInfo, ScoreSide, ThumbStore, ThumbsView, VmixError,
+    AllowError, Connection, ConnectionView, Endpoint, MockInfo, RealVmix, ScoreSide, ThumbStore,
+    ThumbsView, VmixError,
 };
 use plan_store::{FileError, MOCK_EXTENSION, Mock};
 use tauri::{
@@ -55,6 +56,27 @@ pub async fn disconnect(core: State<'_, Core>) -> Result<(), ()> {
     });
     core.thumbs.set_mock(None);
     core.connection.disconnect();
+    Ok(())
+}
+
+/// Cho phép gửi lệnh tới vMix thật đang nối. Chỉ cửa sổ app gọi được, máy tính bảng và HTTP API thì
+/// không. `vmix` là máy người dùng vừa thấy trong hộp thoại.
+#[tauri::command]
+pub fn allow_vmix(core: State<Core>, vmix: RealVmix) -> Result<(), AllowError> {
+    if core.player.playing() {
+        return Err(AllowError::Playing);
+    }
+    let list = core.connection.allow(vmix)?;
+    core.remember(|s| s.allowed_vmix = list);
+    Ok(())
+}
+
+/// Khóa lại vMix đang nối. Camera qua vMix phải dừng trước, vì khóa rồi thì lệnh dừng cũng không đi.
+#[tauri::command]
+pub async fn lock_vmix(core: State<'_, Core>) -> Result<(), ()> {
+    devices::halt(&core).await;
+    let list = core.connection.lock();
+    core.remember(|s| s.allowed_vmix = list);
     Ok(())
 }
 
