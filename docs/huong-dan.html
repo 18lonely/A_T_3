@@ -1,0 +1,371 @@
+<section id="ban-nay">
+<h2>Đọc trước: bản này làm được gì</h2>
+<div class="note warn">
+<p><strong>Bản 0.1.0 là bản nội bộ để tập dượt và soạn kế hoạch. Chưa dùng để phát sóng.</strong></p>
+<ul>
+<li>App <strong>không gửi lệnh tới vMix thật</strong>. Nối với vMix thật thì app vẫn đọc được danh sách input, tally và cho đồng hồ chạy để tập dượt, nhưng không cắt hình, không đổi tiếng. Thanh phát hiện <b>Khóa lệnh tới vMix này</b>.</li>
+<li>App <strong>không gửi gì tới camera hay đèn tally thật</strong>. Khai báo vẫn lưu được, trạng thái hiện <b>Bị khóa</b>.</li>
+<li>Bộ cài chưa ký số, nên Windows sẽ cảnh báo lúc cài. Xem mục <a href="#cai-dat">Cài đặt</a>.</li>
+</ul>
+<p>Hai khóa này là chủ ý, vì app chưa được thử với thiết bị thật. Không có cài đặt nào mở được khóa. Các phần dưới đây mô tả đủ cách dùng, kể cả phần đang khóa.</p>
+</div>
+<p>RecMedia Director chạy chương trình theo rundown: mỗi phần của chương trình là một cue, mỗi cue có thời lượng và các lệnh gửi tới vMix. Bấm phát, app chạy lần lượt theo giờ và dừng đúng chỗ cần chờ đạo diễn.</p>
+</section>
+
+<section id="cai-dat">
+<h2>Cài đặt</h2>
+<h3>Máy cần có</h3>
+<ul>
+<li>Windows 10 bản 22H2 trở lên hoặc Windows 11, loại 64 bit.</li>
+<li>WebView2. Windows 11 có sẵn. Máy chưa có thì bộ cài tự tải từ Microsoft, lúc đó cần Internet.</li>
+<li>Tài khoản quản trị (Administrator) để cài.</li>
+</ul>
+<h3>Cài</h3>
+<ol>
+<li>Mở file <code>RecMedia Director_0.1.0_x64-setup.exe</code>.</li>
+<li>Windows có thể hiện <em>Windows protected your PC</em> vì bộ cài chưa ký số. Chỉ tiếp tục khi bạn nhận file trực tiếp từ người phụ trách: bấm <em>More info → Run anyway</em>.</li>
+<li>Windows hỏi quyền quản trị, bấm <em>Yes</em>, rồi làm theo từng bước.</li>
+</ol>
+<div class="note"><p>Muốn chắc file không bị thay đổi, mở PowerShell, chạy <code>Get-FileHash "đường dẫn tới file"</code> rồi so với mã SHA-256 người phụ trách gửi kèm.</p></div>
+<h3>Cập nhật và gỡ</h3>
+<ul>
+<li>Cập nhật: chạy bộ cài mới, cài đè lên bản cũ. Cài đặt và nhật ký giữ nguyên.</li>
+<li>App đang chạy thì bộ cài <strong>dừng lại và nhắc bạn thoát app</strong>, không tự tắt, để không làm hỏng chương trình đang phát.</li>
+<li>Gỡ: <em>Windows Settings → Apps → Installed apps</em>. Cài đặt và nhật ký được giữ lại, trừ khi bạn chọn <em>Xóa dữ liệu ứng dụng</em>. File kế hoạch <code>.rmplan</code> không bao giờ bị xóa.</li>
+</ul>
+</section>
+
+<section id="ket-noi">
+<h2>Kết nối vMix</h2>
+<ol>
+<li>Trong vMix, mở <em>Settings → Web Controller</em>, bật Web Controller và ghi lại cổng (mặc định 8088).</li>
+<li>Trong app, nhập <b>Địa chỉ máy vMix</b> rồi bấm <b>Kết nối</b>. vMix cùng máy thì bấm <b>vMix chạy trên máy này</b>.</li>
+</ol>
+<figure><img src="img/ket-noi.png" alt="Màn hình lúc mới mở app, có ô nhập địa chỉ máy vMix"><figcaption>Lần đầu mở app. Lần sau app tự nối lại máy cũ.</figcaption></figure>
+<ul>
+<li>Cổng TCP 8099 của vMix cho tally tức thời. Không mở được cổng này thì app đọc lại mỗi giây, thanh dưới cùng hiện <b>Tally cập nhật mỗi giây</b>.</li>
+<li>Ảnh thu nhỏ lấy từ DP Thumbnail Server trên máy vMix, cổng 8098. Không có cũng không ảnh hưởng tính năng nào khác.</li>
+<li>Mất kết nối thì app tự nối lại sau mỗi 10 giây. Đồng hồ vẫn chạy, và app <strong>không gửi bù</strong> các lệnh đã qua.</li>
+</ul>
+<h3>Soạn khi không có vMix: Mock Mode</h3>
+<ol>
+<li>Lúc đang nối vMix, mở <b>Tùy chọn bảng vMix</b> (nút ba chấm) và chọn <b>Lưu trạng thái làm mock…</b>. App lưu danh sách input kèm ảnh thành file <code>.rmmock</code>.</li>
+<li>Ở máy khác, bấm <b>Tải mock…</b> và chọn file đó. Bạn soạn và phát thử như thật, app không gửi gì ra ngoài.</li>
+<li>Xong thì bấm <b>Bật chế độ trực tiếp</b> để nối lại vMix.</li>
+</ol>
+</section>
+
+<section id="man-hinh">
+<h2>Màn hình chính</h2>
+<figure><img src="img/man-chinh.png" alt="Màn hình chính: thanh trên, thanh phát, timeline các cue và bảng vMix bên phải"></figure>
+<dl>
+<dt>Thanh trên cùng</dt><dd>Menu <b>Kế hoạch</b>, lưu, hoàn tác, tên kế hoạch. Bên phải là các nút mở <b>Thông tin</b>, <b>Xuất</b>, bốn bảng <b>vMix</b>, <b>PTZ</b>, <b>Replay</b>, <b>Mixer</b>, rồi tới phím tắt, tỷ số, thiết bị, nhật ký, cài đặt. Đưa chuột lên nút để xem tên.</dd>
+<dt>Thanh phát</dt><dd><b>Phát</b>, <b>GO</b>, <b>Dừng</b>, <b>Chờ</b>, <b>Lặp</b>, tình trạng phát, và <b>CAT</b>, <b>OVL</b>, <b>Hẹn giờ</b>.</dd>
+<dt>Timeline</dt><dd>Các cue theo thứ tự, kèm giờ bắt đầu và kết thúc do app tự tính. Xem dạng <b>Bảng</b> hoặc <b>Danh sách</b>.</dd>
+<dt>Bảng vMix</dt><dd>Program, Preview và mọi input. Mỗi input có bốn nút: đưa vào Preview, Cut, phát lại từ đầu, phát hoặc tạm dừng.</dd>
+</dl>
+<p>Màu <span class="red">đỏ</span> là đang lên sóng hoặc đang chờ GO. Màu <span class="green">xanh lá</span> là đang ở Preview, hoặc nút GO đã sẵn sàng.</p>
+</section>
+
+<section id="ke-hoach">
+<h2>Soạn kế hoạch</h2>
+<h3>Tạo, mở, lưu</h3>
+<figure class="half"><img src="img/menu.png" alt="Menu Kế hoạch đang mở"></figure>
+<ul>
+<li><b>Tạo mới…</b>, <b>Mở…</b>, <b>Lưu</b> và <b>Lưu thành…</b> nằm trong menu <b>Kế hoạch</b>. File kế hoạch có đuôi <code>.rmplan</code>.</li>
+<li>Mở file <code>.dplan</code> của Directors Plan thì app nhập thành kế hoạch mới và hiện biên bản những chỗ <b>Cần xem lại</b>. File gốc không bị thay đổi, và app không ghi ngược ra <code>.dplan</code>.</li>
+<li><b>Nối kế hoạch con…</b> chèn mọi cue của một file khác vào kế hoạch đang mở.</li>
+<li>App tự sao lưu mỗi phút. Mất điện giữa chừng thì lần mở sau app hỏi có <b>Khôi phục</b> không.</li>
+</ul>
+<h3>Cue</h3>
+<ul>
+<li><b>Thêm cue</b> ở đầu timeline. Bấm đúp vào cue để sửa. Kéo tay cầm ở đầu dòng để đổi thứ tự.</li>
+<li>Menu ba chấm của cue có <b>Phát từ cue này</b>, <b>Chèn cue phía trước</b>, <b>Chèn cue phía sau</b>, <b>Nhân bản</b>, <b>Xóa cue</b>.</li>
+<li>Khi đang phát, không đổi được thứ tự, không thêm và không xóa được cue.</li>
+</ul>
+<figure><img src="img/sua-cue.png" alt="Hộp sửa cue, tab Dữ liệu cơ bản"></figure>
+<p><b>Sau cue này</b> quyết định việc xảy ra khi hết giờ:</p>
+<table>
+<tr><th>Chọn</th><th>Hết giờ thì</th></tr>
+<tr><td><b>Tự động tiếp tục</b></td><td>Chạy ngay cue kế.</td></tr>
+<tr><td><b>Chờ GO</b></td><td>Dừng lại, hiện <b>CHỜ GO</b> màu đỏ, đợi bấm GO.</td></tr>
+<tr><td><b>Lặp đến khi GO</b></td><td>Chạy lại chính cue đó tới khi bấm GO.</td></tr>
+</table>
+<h3>Lệnh trong cue</h3>
+<p>Cách nhanh nhất là <strong>kéo input từ bảng vMix thả vào cue</strong>. Kiểu chuyển cảnh khi kéo đặt trong <b>Thông tin</b>. Muốn chọn kỹ thì mở cue, sang tab lệnh:</p>
+<figure><img src="img/tao-lenh.png" alt="Trình tạo lệnh: chọn lệnh, input, chữ trên nút và thời gian giữ"></figure>
+<ul>
+<li>Các lệnh chuyển cảnh chạy lần lượt. <b>Giữ trong</b> là thời gian ở lại trước khi sang lệnh kế.</li>
+<li><b>Chạy thử</b> gửi ngay lệnh đang soạn. Đừng dùng khi đang lên sóng.</li>
+<li><b>Tính thời lượng cả kế hoạch</b> đặt thời lượng mỗi cue bằng tổng các lệnh chuyển cảnh bên trong.</li>
+<li>Bấm nút lệnh trên timeline là <strong>chạy ngay</strong>. Bấm chuột phải để sửa, nhân bản hoặc xóa.</li>
+<li>Cue hiện <b>CHỜ INPUT</b> nghĩa là vMix đang nối không có input đó. Mở đúng show trong vMix rồi bấm <b>Quét lại input</b>.</li>
+</ul>
+<h3>Video List</h3>
+<p>Mở từng mục của Video List để kéo riêng một mục vào cue. Chưa có thời lượng thì bấm <b>Quét cả danh sách</b>: app chọn lần lượt từng mục trong vMix rồi trả về mục cũ. Không quét khi danh sách đang lên sóng.</p>
+<h3>Thông tin chương trình</h3>
+<p>Nút <b>Thông tin</b> giữ ngày giờ phát, liên hệ, logo và các tùy chọn của riêng kế hoạch này:</p>
+<ul>
+<li><b>Fade âm lượng khi input lên Program</b>: tiếng tăng dần từ 0 tới mức đã đặt.</li>
+<li><b>Bật thêm bus khi input lên Program</b>: gửi tiếng tới các bus đã chọn, không gỡ bus nào.</li>
+<li><b>Đặt mọi video về đầu trước khi phát chương trình</b>.</li>
+</ul>
+<p>Cả ba mặc định tắt. Giá trị ghi sẵn cho kế hoạch mới nằm ở <b>Cài đặt</b> → <b>Phát</b>.</p>
+<h3>Xuất</h3>
+<p>Nút <b>Xuất</b> cho ra file HTML để in hoặc gửi ê-kíp, bảng CSV mở bằng Excel, và cấu hình <a href="#stream-deck">Companion</a>. Muốn có PDF thì mở file HTML rồi in ra PDF.</p>
+</section>
+
+<section id="phat">
+<h2>Phát chương trình</h2>
+<ol>
+<li>Chọn cue muốn bắt đầu bằng cách bấm vào tên cue, rồi bấm <b>Phát</b> hoặc phím <kbd>P</kbd>.</li>
+<li>App chạy từng lệnh theo giờ, cue đang chạy có khung sáng.</li>
+<li>Tới chỗ chờ, thanh phát hiện <b>CHỜ GO</b> và nút GO chuyển xanh lá. Bấm <b>GO</b> hoặc phím <kbd>G</kbd> để sang cue kế.</li>
+</ol>
+<figure><img src="img/cho-go.png" alt="Đang chờ GO: thanh phát hiện chữ CHỜ GO màu đỏ, nút GO màu xanh lá"></figure>
+<ul>
+<li><b>Chờ</b> (phím <kbd>W</kbd>) bật hoặc tắt Chờ GO cho cue đang chạy, khi cần giữ thêm hoặc bỏ qua chỗ dừng.</li>
+<li><b>Tạm dừng</b> chỉ dừng đồng hồ của kế hoạch. Video trong vMix vẫn chạy.</li>
+<li><b>Dừng</b> bỏ các lệnh đang chờ và tắt overlay app đã bật. Hình ở Program giữ nguyên.</li>
+<li>Lệnh hỏng hiện <b>LỖI</b> hoặc <b>CHƯA RÕ</b> ngay trên nút lệnh, show vẫn đi tiếp. App không tự gửi lại lệnh chuyển cảnh, để không cắt hình hai lần.</li>
+</ul>
+<h3>Hẹn giờ</h3>
+<p>Nút <b>Hẹn giờ</b> đặt phát một lần, hằng giờ hoặc hằng ngày. App phải đang chạy và đã nối vMix. Thoát app hoặc mở kế hoạch khác thì hẹn giờ bị hủy. Bật <b>Giữ máy không ngủ</b> (nút hình tách cà phê) khi chờ lâu.</p>
+<h3>Đóng cửa sổ khi đang phát</h3>
+<p>Chương trình <strong>vẫn chạy tiếp</strong>. App có biểu tượng ở khay hệ thống cạnh đồng hồ và một ô trạng thái nhỏ luôn nằm trên cùng. Bấm <b>Mở cửa sổ</b> để quay lại. Muốn thoát hẳn, chọn <b>Kế hoạch</b> → <b>Thoát app</b>.</p>
+<h3>Overlay</h3>
+<figure class="half"><img src="img/overlay.png" alt="Bảng overlay chương trình với tám kênh"></figure>
+<ul>
+<li>Nút <b>OVL</b> gán input cho tám kênh. Chọn <b>Bật khi phát</b> thì overlay lên khi bắt đầu phát và tắt khi dừng.</li>
+<li><b>Luôn bật</b> giữ suốt chương trình. <b>Nhường cue</b> tạm nhường khi cue có overlay ở cùng kênh.</li>
+<li>Overlay chỉ hiện trong một cue thì thêm ở <b>Overlay của cue</b> trong hộp sửa cue.</li>
+<li>Nút tia chớp bật tắt ngay kênh đó trong vMix.</li>
+</ul>
+<h3>CAT</h3>
+<p>Nút <b>CAT</b> chuyển danh mục màu trong vMix. <b>Sửa nhãn…</b> đặt tên riêng cho từng màu, lưu cùng kế hoạch.</p>
+</section>
+
+<section id="mixer">
+<h2>Mixer và đầu ra</h2>
+<figure class="half"><img src="img/mixer.png" alt="Bảng Mixer: các nút đầu ra ở trên, fader Master, bus và input ở dưới"></figure>
+<ul>
+<li>Kéo fader theo quãng tay di chuyển. Chạm vào giữa thanh thì mức không nhảy.</li>
+<li>Nút loa dưới fader đưa mức về 0 rồi trả lại đúng mức cũ. Đây <strong>không phải</strong> mute của vMix.</li>
+<li>Ghim để giữ dải lên đầu. <b>Thêm nhóm</b> để kéo nhiều nguồn cùng lúc mà vẫn giữ cân bằng. Nhóm và dải ghim lưu cùng kế hoạch.</li>
+<li>REC, STREAM, FTB, EXT, MULTICORDER, FULLSCREEN phải <strong>bấm hai lần</strong> mới chạy. Bấm đúp nhanh chỉ tính là một lần.</li>
+<li><b>Nguồn của các đầu ra</b>: chọn nguồn cho Output 2–4, External 2, Fullscreen rồi bấm <b>Đổi</b>.</li>
+</ul>
+</section>
+
+<section id="replay">
+<h2>Replay</h2>
+<figure class="half"><img src="img/replay.png" alt="Bảng Replay nhanh và Bàn replay"></figure>
+<ol>
+<li>Show trong vMix phải có input Replay. Bấm nút bút chì để đặt số camera, tên camera và ba mốc thời gian.</li>
+<li>Bấm <strong>REPLAY REC</strong> hai lần để bắt đầu ghi.</li>
+<li>Chạm vào số giây cạnh tên camera là phát lại ngay đoạn vừa qua. Bấm <b>Dừng replay</b> hoặc <kbd>Esc</kbd> để dừng.</li>
+</ol>
+<p><b>Bàn replay</b> đầy đủ (kênh A, B, tốc độ, đánh dấu IN và OUT, Jog, Shuttle) cần vMix 30. Với vMix 29 chỉ có <b>Replay nhanh</b>.</p>
+</section>
+
+<section id="ptz">
+<h2>Camera PTZ</h2>
+<figure class="half"><img src="img/ptz.png" alt="Bảng PTZ của một camera, tự bám khuôn mặt đang bật"></figure>
+<h3>Khai báo</h3>
+<p>Mở bảng <b>PTZ</b>, bấm nút bút chì, chọn <b>Thêm camera</b>. Có hai kiểu:</p>
+<ul>
+<li><b>VISCA over IP</b>: app gửi thẳng tới camera. Nhập địa chỉ IP, không dùng tên máy.</li>
+<li><b>vMix</b>: camera đã cài PTZ trong vMix. Lưu preset lần đầu sẽ tạo thêm một input ảo trong vMix, nên app hỏi trước.</li>
+</ul>
+<h3>Điều khiển</h3>
+<ul>
+<li>Giữ mũi tên, zoom hoặc nét để quay, <strong>thả ra là dừng</strong>. <b>Joystick ảo</b> thì kéo càng xa quay càng nhanh.</li>
+<li>Bấm số 1–8 để gọi preset. Bấm <strong>STORE</strong> rồi chọn số để lưu vị trí hiện tại.</li>
+<li><b>DỪNG</b> dừng mọi chuyển động của camera, dù ai đang giữ.</li>
+<li>Máy tính bảng rớt mạng, cửa sổ mất focus hay rút tay cầm thì camera tự dừng trong nửa giây. Riêng khi app bị tắt ngang thì không còn ai gửi lệnh dừng, nên phải dừng ở chính camera.</li>
+</ul>
+<h3 id="tu-bam">Tự động bám khuôn mặt</h3>
+<p>Camera tự quay để giữ khuôn mặt ở giữa khung hình. App chỉ tìm xem có khuôn mặt ở đâu, <strong>không nhận dạng là ai</strong>, không lưu hình và không gửi hình đi đâu. Người trong hình nên được báo trước.</p>
+<ol>
+<li>Sửa camera, điền <b>Địa chỉ hình của camera</b>. Dạng <code>http://</code> là địa chỉ trả về một ảnh JPEG. Dạng <code>rtsp://</code> và <code>srt://</code> cần cài ffmpeg từ bản 5.1 và thêm vào PATH.</li>
+<li>Chọn <b>Input để bật đèn tally</b>, để app biết camera có đang lên sóng không. Chưa chọn thì app luôn coi như đang lên sóng.</li>
+<li>Bấm <b>Bật</b> trên thẻ camera. Dòng chữ bên dưới nói rõ đang tìm, đang bám, hay vì sao chưa bám được.</li>
+</ol>
+<ul>
+<li><strong>Chạm vào nút điều khiển là camera theo tay ngay.</strong> Tự bám nghỉ 4 giây rồi chạy lại. Nút <b>DỪNG</b> tắt hẳn tự bám.</li>
+<li><b>Khi lên sóng</b>: <b>Nhẹ nhàng</b> quay chậm và không tự về Home, <b>Đứng yên</b> không quay, <b>Bình thường</b> quay như khi không lên sóng.</li>
+<li><b>Khi mất khuôn mặt</b>: về Home, về preset hoặc giữ nguyên.</li>
+<li>Luồng video nên đặt H.264, 1280×720, từ 25 hình mỗi giây. Thưa hơn thì app nói rõ và không lái.</li>
+<li>Mất hình thì camera tự dừng trong nửa giây. Nếu luồng RTSP hoặc SRT đứng hình đúng lúc camera vừa bắt đầu quay thì có thể mất gần một giây.</li>
+</ul>
+<div class="note warn"><p>Cue có lệnh PTZ của vMix cho đúng camera đang tự bám thì hai bên sẽ kéo nhau. Tắt tự bám trước khi chạy cue đó.</p></div>
+</section>
+
+<section id="tally">
+<h2>Đầu ra tally</h2>
+<p><b>Cài đặt</b> → <b>Đầu ra tally</b> → <b>Thêm quy tắc</b>. Mỗi quy tắc báo cho một thiết bị biết một input đang Program hay Preview, qua UDP, TCP, OSC, HTTP hoặc TSL 3.1.</p>
+<ul>
+<li><b>Thử bật</b> và <b>Thử tắt</b> gửi thử một lần. UDP, OSC và TSL không có trả lời, nên phải nhìn đèn để biết.</li>
+<li>Mất kết nối vMix, vào Mock Mode hoặc thoát app thì mọi đèn đang sáng được tắt.</li>
+</ul>
+</section>
+
+<section id="midi">
+<h2>MIDI và joystick</h2>
+<ol>
+<li>Bấm nút <b>Gán MIDI, joystick, camera</b>, bật <b>Dùng bàn MIDI</b> hoặc <b>Dùng tay cầm và joystick</b>.</li>
+<li>Bấm <b>Thêm phép gán</b> → <b>Học tín hiệu</b>, rồi chạm vào phím, núm hoặc cần trên thiết bị.</li>
+<li>Chọn <b>Hành động</b>, bấm <b>Lưu phép gán</b>.</li>
+</ol>
+<ul>
+<li>Xoay núm mà mức nhảy lung tung thì đổi <b>Kiểu núm</b>.</li>
+<li>Joystick chỉ chạy khi cửa sổ app đang được chọn. MIDI chạy cả khi app ở dưới nền.</li>
+<li>Chưa có thiết bị thì thử bằng <b>Bàn MIDI ảo</b> hoặc <b>Joystick ảo</b> ngay trong màn này.</li>
+<li><b>Xuất file</b> và <b>Nhập file</b> để mang phép gán sang máy khác.</li>
+</ul>
+</section>
+
+<section id="ty-so">
+<h2>Bảng tỷ số và ticker</h2>
+<figure><img src="img/ty-so.png" alt="Bảng tỷ số bóng chuyền, tab Điều khiển"></figure>
+<ol>
+<li>Bấm nút hình cúp. Ở <b>Đội và môn</b>, chọn một trong 28 môn, đặt tên, màu và logo đội. Luật có sẵn, sửa được từng số.</li>
+<li>Ở <b>Điều khiển</b>, bấm điểm, lỗi, hội ý, đồng hồ. Chạm vào đồng hồ để đặt lại giờ.</li>
+<li>Hết set thì app dừng, đợi bấm <b>Sang set kế</b>. Bấm nhầm thì <b>Hoàn tác</b>, nút ghi rõ sắp lùi việc gì.</li>
+</ol>
+<div class="note"><p>Luật có sẵn nên được người am hiểu môn đó kiểm lại trước khi dùng cho giải chính thức.</p></div>
+<h3>Đưa lên hình</h3>
+<ul>
+<li><strong>Title của vMix</strong>: <b>Title vMix</b> → <b>Thêm title…</b>. App tự khớp theo tên trường, sai thì chọn lại. Logo chỉ dùng được khi vMix ở cùng máy với app.</li>
+<li><strong>Trang web nền trong</strong>: ở <b>Đồ họa</b> có địa chỉ để thêm vào Web Browser input của vMix hoặc Browser source của OBS, cỡ 1920×1080. Cần bật Web Controller.</li>
+</ul>
+<h3>Ticker</h3>
+<p>Tab <b>Ticker</b>: gõ tin rồi bấm <b>Thêm tin</b>. Tin chạy ngang hoặc lật từng tin. Bật <b>Tỷ số ở đầu</b> thì mục đầu tự đổi theo trận.</p>
+</section>
+
+<section id="may-tinh-bang">
+<h2>Dùng máy tính bảng</h2>
+<figure><img src="img/may-tinh-bang.png" alt="Trang điều khiển trên máy tính bảng, trang Cue"></figure>
+<ol>
+<li><b>Cài đặt</b> → <b>Web Controller</b>: đặt PIN từ 4 đến 8 số, rồi chọn <b>Bật Web Controller</b>.</li>
+<li>Ở <b>Ai mở được</b>, chọn <b>Máy trong mạng LAN</b>.</li>
+<li>Windows hỏi quyền mạng thì <strong>chỉ chọn mạng riêng (Private)</strong>. Lỡ từ chối thì vào <em>Windows Security → Firewall &amp; network protection → Allow an app through firewall</em>, tìm RecMedia Director và bật cột Private.</li>
+<li>Quét mã QR bằng máy tính bảng cùng mạng Wi-Fi, nhập PIN một lần.</li>
+</ol>
+<figure><img src="img/web-controller.png" alt="Cài đặt, tab Web Controller"></figure>
+<ul>
+<li>Cần Safari 17 hoặc Chrome 120 trở lên.</li>
+<li>Trên iPad, đặt <em>Cài đặt → Màn hình &amp; Độ sáng → Tự động khóa → Không</em> khi trực.</li>
+<li>Sai PIN 5 lần thì máy đó bị khóa 30 giây, sai tiếp thì khóa lâu gấp đôi. Đổi PIN thì mọi máy phải nhập lại.</li>
+</ul>
+<div class="note warn"><p><strong>Chỉ dùng trên mạng riêng của ê-kíp.</strong> Dữ liệu trong mạng LAN không được mã hóa. Địa chỉ đồ họa tỷ số và ticker không cần PIN: ai trong mạng cũng xem được, nhưng không sửa được.</p></div>
+</section>
+
+<section id="stream-deck">
+<h2>Stream Deck qua Companion</h2>
+<p>App xuất file cho Bitfocus Companion 5.1.5. App không cài và không chạy Companion.</p>
+<figure><img src="img/companion.png" alt="Màn xuất cấu hình Companion với ảnh xem trước các phím"></figure>
+<ol>
+<li>Bật Web Controller và đặt PIN như mục trên.</li>
+<li>Mở kế hoạch, bấm <b>Xuất</b> → <b>Companion</b>, chọn mẫu Stream Deck và các trang, rồi <b>Lưu cấu hình Companion</b>.</li>
+<li>Trong Companion, cài module <em>Generic: HTTP Requests</em> 3.2.0 nếu chưa có, và xuất một bản sao lưu cấu hình đang dùng.</li>
+<li><em>Import / Export → Import</em>, chọn file, mở tab <em>Buttons</em>, nhập từng trang <strong>theo đúng thứ tự vào các trang trống liền nhau</strong>.</li>
+<li>Mở <em>Connections → recmedia</em>, gõ PIN vào ô <em>Password</em>.</li>
+</ol>
+<div class="note warn"><p>Đừng bấm <em>Full Import</em> nếu Companion đang dùng cho việc khác: nó xóa toàn bộ cấu hình đang có.</p></div>
+<ul>
+<li>Phím có dòng <b>GIỮ 1 GIÂY</b> chỉ chạy khi giữ đủ một giây.</li>
+<li>Phím quay camera chỉ nhích một nấc mỗi lần bấm, để camera không bao giờ quay mãi khi deck bị rút dây.</li>
+<li>Thêm hoặc xóa cue, lệnh thì xuất và nhập lại.</li>
+</ul>
+</section>
+
+<section id="phim-tat">
+<h2>Phím tắt</h2>
+<table>
+<tr><th>Phím</th><th>Việc</th></tr>
+<tr><td><kbd>P</kbd></td><td>Phát từ cue đang chọn, tạm dừng, phát tiếp</td></tr>
+<tr><td><kbd>G</kbd></td><td>GO</td></tr>
+<tr><td><kbd>W</kbd></td><td>Bật, tắt Chờ GO cho cue đang chạy</td></tr>
+<tr><td><kbd>Ctrl+O</kbd> <kbd>Ctrl+S</kbd> <kbd>Ctrl+Shift+S</kbd></td><td>Mở, lưu, lưu thành</td></tr>
+<tr><td><kbd>Ctrl+Shift+O</kbd></td><td>Nối kế hoạch con</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></td><td>Hoàn tác, làm lại</td></tr>
+</table>
+<p>Các phím dưới đây điều khiển thẳng vMix. Tắt được bằng nút bàn phím trên thanh trên cùng. Chúng không chạy khi đang gõ, đang mở hộp thoại hoặc khi mất kết nối.</p>
+<table>
+<tr><th>Phím</th><th>Việc</th></tr>
+<tr><td><kbd>1</kbd> đến <kbd>9</kbd>, <kbd>0</kbd></td><td>Đưa input 1–10 lên Preview</td></tr>
+<tr><td><kbd>F1</kbd> đến <kbd>F10</kbd></td><td>Cut input 1–10 vào Program</td></tr>
+<tr><td><kbd>C</kbd> hoặc <kbd>Ctrl+Enter</kbd></td><td>Cut từ Preview sang Program</td></tr>
+<tr><td><kbd>Space</kbd> <kbd>R</kbd> <kbd>N</kbd> <kbd>B</kbd> <kbd>L</kbd></td><td>Phát hoặc tạm dừng, từ đầu, mục kế, mục trước, lặp ở Preview. Thêm <kbd>Shift</kbd> để áp cho Program</td></tr>
+<tr><td><kbd>Ctrl+Shift+1</kbd> đến <kbd>8</kbd></td><td>Bật, tắt kênh overlay</td></tr>
+<tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> và <kbd>Esc</kbd></td><td>Replay nhanh theo ba mốc, và dừng replay, khi mở bảng Replay</td></tr>
+</table>
+</section>
+
+<section id="nhat-ky">
+<h2>Nhật ký và dữ liệu</h2>
+<figure><img src="img/nhat-ky.png" alt="Màn nhật ký lệnh"></figure>
+<ul>
+<li><b>Nhật ký lệnh</b>: ai bấm gì, lúc nào, kết quả ra sao. <b>Nhật ký phát</b>: input nào lên sóng từ lúc nào đến lúc nào, dùng để đối soát.</li>
+<li><b>Xuất CSV</b> mở được bằng Excel. App giữ nhật ký 30 ngày.</li>
+</ul>
+<table>
+<tr><th>Ở đâu</th><th>Có gì</th></tr>
+<tr><td><code>%APPDATA%\RecMedia Director</code></td><td>Cài đặt, khai báo camera, tally, phép gán MIDI, tỷ số, ticker, bản tự sao lưu. <strong>Mật khẩu camera nằm trong <code>ptz.json</code> dạng chữ thường</strong>, nên đừng gửi file này cho người khác.</td></tr>
+<tr><td><code>%LOCALAPPDATA%\RecMedia Director</code></td><td>Nhật ký và ảnh app tự chụp.</td></tr>
+<tr><td>Nơi bạn chọn khi lưu</td><td>File kế hoạch <code>.rmplan</code> và mock <code>.rmmock</code>.</td></tr>
+</table>
+<p>Chuyển sang máy mới: chép các file <code>.rmplan</code>, và chép thư mục ở dòng đầu khi app đã thoát.</p>
+</section>
+
+<section id="truoc-gio">
+<h2>Trước giờ phát</h2>
+<ol class="check">
+<li>Thanh trên cùng hiện đúng địa chỉ máy vMix, không phải <b>MOCK MODE</b>.</li>
+<li>Thanh dưới cùng hiện <b>Tally tức thời</b>.</li>
+<li>Không còn cue nào <b>CHỜ INPUT</b>.</li>
+<li>Đã lưu kế hoạch, và có một bản sao ở ổ khác.</li>
+<li>Đã bật <b>Giữ máy không ngủ</b>. Windows Update không hẹn khởi động lại trong giờ phát.</li>
+<li>Đã phát thử từ đầu, nhất là các chỗ <b>Chờ GO</b> và overlay.</li>
+<li>Máy tính bảng đã nhập PIN và thử một nút. Stream Deck đã đổi số theo cue.</li>
+<li>Camera tự bám: thử cầm tay giành lại, và thử nút <b>DỪNG</b>.</li>
+<li>Có người ngồi sẵn ở vMix để cắt tay khi cần.</li>
+</ol>
+</section>
+
+<section id="su-co">
+<h2>Khi có sự cố</h2>
+<table>
+<tr><th>Thấy gì</th><th>Làm gì</th></tr>
+<tr><td>Không kết nối được vMix</td><td>Kiểm tra vMix đang mở, Web Controller đã bật, đúng cổng, hai máy cùng mạng và tường lửa trên máy vMix.</td></tr>
+<tr><td><b>Khóa lệnh tới vMix này</b></td><td>Đúng như thiết kế của bản này. Xem <a href="#ban-nay">phần đầu</a>.</td></tr>
+<tr><td><b>Lệnh không gửi được</b></td><td>Mất kết nối vMix. Cắt tay trong vMix. Khi nối lại, app không gửi bù lệnh đã qua.</td></tr>
+<tr><td>Nút lệnh hiện <b>CHƯA RÕ</b></td><td>Đã gửi mà không nhận được trả lời. Nhìn Program để biết hình đã chuyển chưa, rồi mới bấm lại.</td></tr>
+<tr><td>App tắt đột ngột khi đang phát</td><td>vMix giữ nguyên hình đang có. Mở lại app, bấm <b>Khôi phục</b> nếu app hỏi, chọn đúng cue rồi phát tiếp.</td></tr>
+<tr><td>Máy tính bảng hiện <b>Mất kết nối với app</b></td><td>Kiểm tra Wi-Fi và app trên máy chính. Trang tự nối lại.</td></tr>
+<tr><td>Cổng Web Controller đang có chương trình khác dùng</td><td>Đổi cổng trong <b>Cài đặt</b> → <b>Web Controller</b>, rồi quét lại mã QR.</td></tr>
+<tr><td>Bàn MIDI báo <b>chương trình khác đang dùng</b></td><td>Đóng phần mềm đang giữ bàn MIDI đó.</td></tr>
+<tr><td>Camera không quay</td><td>Xem trạng thái trên thẻ camera. <b>Bị khóa</b> là đúng thiết kế của bản này.</td></tr>
+<tr><td>Camera quay không dừng</td><td>Bấm <b>DỪNG</b>. Nếu app đã tắt thì dừng bằng điều khiển của camera.</td></tr>
+<tr><td>Tự bám báo <b>Chưa bám được</b></td><td>Đọc dòng chữ ngay bên dưới, nó nói rõ thiếu gì.</td></tr>
+</table>
+<p>Khi báo lỗi, gửi kèm phiên bản app (<b>Cài đặt</b> → <b>Chung</b>), giờ xảy ra, và file CSV của nhật ký lệnh ngày đó. Đừng gửi <code>ptz.json</code>.</p>
+</section>
+
+<section id="thuat-ngu">
+<h2>Thuật ngữ</h2>
+<dl>
+<dt>Cue</dt><dd>Một phần của chương trình, có tên, thời lượng và các lệnh.</dd>
+<dt>Program, Preview</dt><dd>Hình đang lên sóng, và hình chuẩn bị lên sóng.</dd>
+<dt>GO</dt><dd>Lệnh của đạo diễn để sang cue kế.</dd>
+<dt>Input</dt><dd>Một nguồn hình hoặc tiếng trong vMix.</dd>
+<dt>Cut, Fade</dt><dd>Chuyển hình tức thì, và chuyển mờ dần.</dd>
+<dt>Overlay</dt><dd>Lớp hình đè lên Program, ví dụ logo, bảng tên.</dd>
+<dt>Tally</dt><dd>Tín hiệu báo nguồn nào đang Program hoặc Preview.</dd>
+<dt>Bus</dt><dd>Đường tiếng riêng trong vMix, từ A đến G.</dd>
+<dt>FTB</dt><dd>Fade to Black, che đầu ra bằng màu đen.</dd>
+<dt>PTZ, VISCA</dt><dd>Camera quay, nghiêng, zoom từ xa, và giao thức điều khiển camera đó.</dd>
+<dt>Preset, Home</dt><dd>Vị trí camera đã lưu, và vị trí gốc của camera.</dd>
+</dl>
+</section>
