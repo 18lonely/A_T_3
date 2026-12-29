@@ -1,0 +1,17 @@
+[package]
+name = "tracking"
+description = "Tự bám khuôn mặt: khung hình, chọn khuôn mặt, máy trạng thái và cách lái. Không mở mạng"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+image.workspace = true
+rten = { version = "0.28", default-features = false, features = ["onnx_format"] }
+rten-tensor = "0.28"
+
+[dev-dependencies]
+stage.workspace = true
+
+[lints]
+workspace = true
