@@ -1,0 +1,15 @@
+[package]
+name = "thumbs"
+description = "Ảnh thu nhỏ của input: thu về một cỡ và đọc từ máy chủ ảnh"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+image.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

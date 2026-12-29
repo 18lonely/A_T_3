@@ -1,0 +1,21 @@
+[package]
+name = "plan-store"
+description = "Đọc và ghi file kế hoạch, bản sao lưu tự động, nhập file .dplan"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+domain.workspace = true
+serde.workspace = true
+serde-saphyr.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thumbs.workspace = true
+ts-rs.workspace = true
+vmix.workspace = true
+zip.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,77 @@
+# Tự dựng để kiểm bộ nhập, không phải file do app gốc lưu.
+name: Đêm nhạc cuối năm
+header:
+    sendung: Đêm nhạc cuối năm
+    datum: 31.12.2026
+    von: "23:50"
+    bis: ""
+    live_grafik_column_name: Đồ họa
+    kontakt1:
+        ithotline: "0900 000 000"
+    basis_daten_extra:
+        - field: Đạo diễn hình
+          value: Nguyễn An
+    category_labels:
+        "1": Camera
+        custom1: Khách mời
+    show_overlays:
+        - { channel: 1, input_key: a1b2c3d4-0000-0000-0000-000000000007, active: true, mode: no_cue }
+        - { channel: 2, inputKey: "", active: false, mode: always }
+        - { channel: 3, input_key: "", active: true, mode: always }
+    controller_groups:
+        - { name: Bàn trộn }
+    default_drag_transition: Fade
+    default_image_duration: 8
+cues:
+    - id: cue_1
+      pos: 1
+      laenge: 15'30
+      live_grafik: Mở màn
+      live_grafik_color: Türkis
+      bayarena_tv: Loa chính
+      tonvip: Tai nghe VIP
+      wait_mode: wait
+      vmix_commands:
+        - id: cmd_1
+          name: Phóng sự
+          vmixCommand: Fade
+          vmixInput: "7"
+          vmixInputData:
+            key: a1b2c3d4-0000-0000-0000-000000000007
+            number: 7
+            type: Video
+            title: Phóng sự
+            duration: 12480
+            thumbnail: data:image/jpeg;base64,AAAA
+          params: { Duration: 1500 }
+          apiCall: Function=Fade&Input=7&Duration=1500
+          thumbnail: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAJABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxqiiivuz+VD//2Q==
+        - vmix_command: SetVolumeFade
+          input_key: a1b2c3d4-0000-0000-0000-000000000009
+          params: { Value: 40, Duration: "800" }
+        - name: Bật đèn
+          vmixCommand: HTTPRequest
+          params: { Url: "http://10.0.0.5/on", Method: POST, Body: "{}", ContentType: application/json }
+        - { id: linebreak_1, name: "", vmixCommand: LineBreak, isLineBreak: true }
+        - { id: textlabel_1, name: Nhắc MC chào khán giả, vmixCommand: TextLabel, isTextLabel: true }
+        - { name: vào phỏng vấn, vmixCommand: Cut, inputKey: k3, isTextLink: true, category: textlink }
+        - { name: Gọi thiếu địa chỉ, vmixCommand: HTTPRequest, params: {} }
+    - id: cue_2
+      pos: 2
+      laenge: năm phút
+      live_grafik: Ca sĩ 1
+      live_grafik_color: Magenta
+      wait_mode: loop
+      cue_overlays: [1, { channel: 2, input_key: k5 }]
+      truong_moi: 5
+      vmix_commands:
+        - { name: Cam 1, vmixCommand: Cut, inputKey: k1, inputDuration: 99000, savedDurationMs: 7000, thumbnail: AAAA }
+        - { name: Lạ, vmixCommand: HàmLạ, inputKey: k1 }
+      text_links:
+        - { id: t1, text: xem lại, inputNumber: 3, effect: FADE }
+    - id: cue_3
+      pos: 3
+      laenge: 2
+      live_grafik: ""
+      vmix_effect: CUT
+      vmix_input: "3"

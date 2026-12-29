@@ -1,0 +1,84 @@
+name: Mẫu nhập thử
+description: Neuer D-Plan
+header:
+    sendung: NEUE SENDUNG
+    live_grafik_column_name: ""
+    prod_nr: 2025/001
+    version: ENDGÜLTIG
+    datum: 28.12.2026
+    von: "16:30:00"
+    bis: "17:30:00"
+    laenge: "1:00:00"
+    termine:
+        - 'Aufbau, Technikprobe : 15:00 - 15:30 Uhr'
+    kontakt1:
+        produktion: ""
+        tecarena: ""
+        ithotline: ""
+        ansprechpartner: ""
+        tonvip: ""
+        tonlindner: ""
+    kontakt2:
+        produktion: ""
+        tecarena: ""
+        ithotline: ""
+        ansprechpartner: ""
+        tonvip: ""
+        tonlindner: ""
+    custom_logo: ""
+    kontakte:
+        - name: Kontakt 1
+          icon: "\U0001F464"
+          felder:
+            - label: Telefon
+              value: ""
+              placeholder: Telefonnummer
+            - label: Email
+              value: ""
+              placeholder: email@domain.de
+    created: 2026-12-28T11:51:56.089592+07:00
+    modified: 2026-12-28T11:52:48.7819098+07:00
+    auto_restart_before_playback: false
+    default_drag_transition: Cut
+    default_image_duration: 5
+cues:
+    - id: cue_1798433523_0
+      pos: 1
+      laenge: "05:00"
+      zeit: "16:30:00"
+      zeit_bis: "16:35:00"
+      live_grafik: Cue 1
+      live_grafik_color: ""
+      beitrag: ""
+      sendeort: ""
+      bayarena_tv: ""
+      vmix_effect: CUT
+      vmix_input: ""
+      banner:
+        enabled: false
+        media: ""
+        duration: 10
+        type: ""
+        text: ""
+      notes: ""
+      technical_notes: ""
+    - id: cue_1798433529_1
+      pos: 2
+      laenge: "05:00"
+      zeit: "16:35:00"
+      zeit_bis: "16:40:00"
+      live_grafik: Cue 2
+      live_grafik_color: ""
+      beitrag: ""
+      sendeort: ""
+      bayarena_tv: ""
+      vmix_effect: CUT
+      vmix_input: ""
+      banner:
+        enabled: false
+        media: ""
+        duration: 10
+        type: ""
+        text: ""
+      notes: ""
+      technical_notes: ""
