@@ -1,21 +1,39 @@
 @import "@fontsource-variable/roboto/wght.css";
 
 :root {
-  --bg: #0e1116;
-  --surface: #171b22;
-  --surface-hover: #1e242d;
-  --border: #2a313c;
-  --text: #e8ecf1;
-  --text-muted: #9aa5b4;
-  --accent: #22b8cf;
-  --on-accent: #06222a;
+  /* Màu logo RecMedia là #c01e2e và chỉ nằm trong file logo: ở app này đỏ nghĩa là đang lên sóng.
+     Khung app chỉ có xám than và trắng. Cặp màu nào đi với nhau: xem tokens.test.ts. */
+  --bg: #0f1012;
+  --surface: #17181b;
+  --raised: #1f2024;
+  --button: #282a2f;
+  --field: #0f1012;
+  --surface-hover: #32343a;
+  /* Đường kẻ phân vùng. Viền ô nhập dùng --edge để thấy rõ ranh giới ô. */
+  --border: #33353a;
+  --edge: #747781;
+  --text: #f2f2f3;
+  --text-secondary: #b9bbc1;
+  --text-muted: #9a9da6;
+  /* Nút chính, mục đang chọn, vòng tiêu điểm: màu chữ còn lại của logo. */
+  --accent: #f2f2f3;
+  --on-accent: #17181b;
+  --meter: #a9acb4;
   /* Đỏ và xanh lá chỉ mang nghĩa tally, không dùng để trang trí. */
   --program: #ef4444;
   --program-text: #f87171;
+  --on-program: #17181b;
   --preview: #22c55e;
   --preview-text: #4ade80;
   --on-preview: #052e14;
   --warning: #f59e0b;
+  /* Cỡ chữ. Đồng hồ lớn và bàn tỷ số có cỡ riêng. */
+  --type-label: 12px;
+  --type-small: 13px;
+  --type-body: 14px;
+  --type-strong: 16px;
+  --type-title: 20px;
+  --type-figure: 28px;
   /* Màu cue chỉ dùng cho vạch và nền nhạt. Cùng giá trị với bản xuất HTML. */
   --cue-blue: #3b82f6;
   --cue-cyan: #06b6d4;
@@ -37,20 +55,27 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f5f7fa;
-  --surface: #ffffff;
-  --surface-hover: #eef2f6;
-  --border: #d9dfe7;
-  --text: #161b22;
-  --text-muted: #566273;
-  --accent: #0b7285;
+  --bg: #ecedee;
+  --surface: #f7f7f8;
+  --raised: #ffffff;
+  --button: #ffffff;
+  --field: #ffffff;
+  --surface-hover: #e2e3e6;
+  --border: #d3d5da;
+  --edge: #7c7f88;
+  --text: #17181b;
+  --text-secondary: #4a4c54;
+  --text-muted: #5f626b;
+  --accent: #17181b;
   --on-accent: #ffffff;
+  --meter: #5f626b;
   --program: #dc2626;
   --program-text: #b91c1c;
+  --on-program: #ffffff;
   --preview: #15803d;
   --preview-text: #166534;
   --on-preview: #ffffff;
-  --warning: #b45309;
+  --warning: #9a4a06;
   color-scheme: light;
 }
 
@@ -64,7 +89,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 14px/20px "Roboto Variable", Roboto, sans-serif;
+  font: 400 var(--type-body) / 20px "Roboto Variable", Roboto, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

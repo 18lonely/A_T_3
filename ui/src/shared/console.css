@@ -13,7 +13,7 @@
 .strips h3 {
   margin-bottom: 6px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 600;
 }
@@ -48,7 +48,7 @@
   display: -webkit-box;
   height: 32px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -72,14 +72,14 @@
   align-items: baseline;
   justify-content: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 18px;
   font-weight: 600;
   white-space: nowrap;
 }
 .strip-level small {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--type-label);
   font-weight: 400;
 }
 .strip-sound {
@@ -87,7 +87,7 @@
   gap: 4px;
   height: 28px;
   padding: 0 4px;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 button.strip-sound[aria-pressed="true"] {
   border-color: var(--warning);
@@ -97,8 +97,8 @@ button.strip-sound[aria-pressed="true"] {
 .strip-note {
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: var(--type-label);
+  line-height: 16px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -178,7 +178,7 @@ button.strip-sound[aria-pressed="true"] {
   width: 6px;
   overflow: hidden;
   border-radius: 2px;
-  background: linear-gradient(to top, var(--accent) 0 75%, var(--warning) 75% 100%);
+  background: linear-gradient(to top, var(--meter) 0 75%, var(--warning) 75% 100%);
 }
 .meter-cover,
 .meter-peak {
@@ -187,7 +187,7 @@ button.strip-sound[aria-pressed="true"] {
   transition: transform 100ms linear;
 }
 .meter-cover {
-  background: color-mix(in srgb, var(--border) 70%, var(--surface));
+  background: var(--border);
   transform-origin: top;
 }
 .meter-peak {
@@ -214,23 +214,24 @@ button.strip-sound[aria-pressed="true"] {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: var(--switch-label, 12px);
+  font-size: var(--switch-label, var(--type-label));
   line-height: 18px;
   font-weight: 600;
 }
 .switch small {
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: var(--type-label);
+  line-height: 16px;
   font-weight: 400;
 }
 button.switch[data-on="true"] {
   border-color: var(--accent);
+  background: var(--surface-hover);
   color: var(--accent);
 }
 button.switch[data-on="true"][data-tone="live"] {
   border-color: var(--program);
-  background: color-mix(in srgb, var(--program) 16%, var(--surface));
+  background: color-mix(in srgb, var(--program) 14%, var(--surface));
   color: var(--program-text);
 }
 button.switch[data-on="true"][data-tone="warn"],
@@ -258,9 +259,9 @@ button.switch[data-armed="true"] {
   min-width: 0;
   height: var(--control, 32px);
   padding: 0 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--field);
 }
 .output-row button {
   height: var(--control, 32px);
@@ -301,7 +302,7 @@ button.switch[data-armed="true"] {
 .quick-time {
   gap: 6px;
   padding: 0 4px;
-  font-size: var(--quick-label, 14px);
+  font-size: var(--quick-label, var(--type-body));
   font-weight: 600;
 }
 .quick kbd {
@@ -311,9 +312,9 @@ button.switch[data-armed="true"] {
   border-radius: 4px;
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 .desk {
@@ -400,7 +401,7 @@ button.switch[data-armed="true"] {
   max-width: 100%;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--type-label);
   font-weight: 400;
   text-overflow: ellipsis;
 }
@@ -458,7 +459,7 @@ button.switch[data-armed="true"] {
   border: 1px solid var(--text-muted);
   border-radius: 4px;
   background: var(--surface-hover);
-  font-size: 12px;
+  font-size: var(--type-label);
   font-style: normal;
   font-weight: 500;
   pointer-events: none;
@@ -508,9 +509,9 @@ button.switch[data-armed="true"] {
   min-width: 0;
   height: var(--control, 32px);
   padding: 0 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--field);
   font-weight: 600;
 }
 .ptz-card .tag[data-warn="true"] {
@@ -523,7 +524,7 @@ button.switch[data-armed="true"] {
   color: var(--text-muted);
 }
 .ptz-why {
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .ptz-body {
   display: grid;
@@ -568,7 +569,7 @@ button.press-hold[data-down="true"]:hover {
   min-width: 0;
   padding: 0 4px;
   overflow: hidden;
-  font-size: var(--ptz-label, 12px);
+  font-size: var(--ptz-label, var(--type-label));
 }
 .ptz-stick {
   position: relative;
@@ -644,13 +645,13 @@ button.press-hold[data-down="true"]:hover {
   grid-column: 5;
   gap: 4px;
   height: auto;
-  font-size: var(--ptz-label, 12px);
+  font-size: var(--ptz-label, var(--type-label));
 }
 .ptz-presets span {
   max-width: 100%;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--type-label);
   font-weight: 400;
   text-overflow: ellipsis;
 }
@@ -676,7 +677,7 @@ button.press-hold[data-down="true"]:hover {
   min-height: 18px;
   margin-top: -4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   line-height: 18px;
 }
 .ptz-card > footer {
@@ -688,7 +689,7 @@ button.press-hold[data-down="true"]:hover {
 .ptz-card > footer .segmented button {
   height: var(--control, 28px);
   padding: 0 9px;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .ptz-light {
   display: flex;
@@ -719,7 +720,7 @@ button.press-hold[data-down="true"]:hover {
 }
 p.track-box {
   grid-template-columns: auto minmax(0, 1fr);
-  font-size: 13px;
+  font-size: var(--type-small);
   line-height: 18px;
 }
 .track-box > fieldset {
@@ -735,7 +736,7 @@ p.track-box {
 .track-choices .segmented button {
   height: var(--control, 28px);
   padding: 0 10px;
-  font-size: var(--track-label, 12px);
+  font-size: var(--track-label, var(--type-label));
 }
 .track-more {
   justify-content: flex-start;
@@ -744,7 +745,7 @@ p.track-box {
   padding: 0 6px 0 0;
   border-color: transparent;
   background: none;
-  font-size: var(--track-title, 13px);
+  font-size: var(--track-title, var(--type-small));
 }
 .track-more[aria-expanded="true"] .chevron {
   rotate: 90deg;
@@ -756,7 +757,7 @@ p.track-box {
   gap: 8px;
   min-height: 36px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   line-height: 18px;
 }
 .track-note svg {
@@ -781,7 +782,7 @@ p.track-box {
   align-items: center;
   justify-items: start;
   gap: 6px 10px;
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .track-choices > span {
   color: var(--text-muted);

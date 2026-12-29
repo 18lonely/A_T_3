@@ -2,11 +2,15 @@
 .welcome {
   width: min(560px, 100% - 48px);
   margin: 0 auto;
-  padding: 12vh 0 32px;
+  padding: 8vh 0 32px;
+}
+.welcome .wordmark {
+  width: 200px;
+  margin-bottom: 32px;
 }
 .welcome h2 {
   margin-bottom: 4px;
-  font-size: 24px;
+  font-size: var(--type-title);
   line-height: 32px;
   font-weight: 600;
 }
@@ -18,7 +22,7 @@
 }
 .welcome h3 {
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .welcome li {
@@ -50,7 +54,7 @@
 }
 .welcome li small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 400;
 }
@@ -74,7 +78,7 @@
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--raised);
   color: var(--text);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.32);
 }
@@ -96,7 +100,7 @@ li .menu {
 .menu h4 {
   padding: 8px 12px 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
@@ -108,11 +112,14 @@ li .menu {
 .menu :is(kbd, .done) {
   margin-left: auto;
 }
+.menu button:hover kbd {
+  color: inherit;
+}
 .menu kbd {
   padding-left: 16px;
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 
 /* Thanh phát */
@@ -136,7 +143,7 @@ li .menu {
 .playback kbd {
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .transport .play {
   /* Đổi giữa Phát, Phát tiếp và Tạm dừng không được đẩy nút GO đi chỗ khác. */
@@ -145,8 +152,8 @@ li .menu {
 .transport .go {
   min-width: 104px;
   justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--type-strong);
+  font-weight: 600;
 }
 .transport .go .lucide {
   width: 20px;
@@ -171,7 +178,7 @@ li .menu {
 .now-time {
   flex: none;
   min-width: 88px;
-  font-size: 28px;
+  font-size: var(--type-figure);
   line-height: 36px;
   font-weight: 600;
 }
@@ -189,7 +196,7 @@ li .menu {
 }
 .now-cue small {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .now-cue small > * + *::before {
   content: "·";
@@ -243,20 +250,21 @@ li .menu {
 }
 li .cue {
   box-shadow: inset 4px 0 var(--cue);
-  background: color-mix(in srgb, var(--cue) 7%, var(--bg));
+  background: color-mix(in srgb, var(--cue) 3%, var(--bg));
   cursor: default;
 }
 li .cue[data-running] {
   /* Chừa chỗ cho hàng tiêu đề khi cue đang chạy được cuộn lên đầu. */
   scroll-margin-top: 30px;
-  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --text-muted: var(--text-secondary);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
 }
 .cue .running {
   color: var(--accent);
   fill: currentColor;
 }
 li .cue:not([data-running]):hover {
-  background: color-mix(in srgb, var(--cue) 7%, var(--surface));
+  background: color-mix(in srgb, var(--cue) 3%, var(--surface));
 }
 li .cue[aria-current="true"] {
   outline: 2px solid var(--accent);
@@ -276,7 +284,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   padding-block: 7px;
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
@@ -285,7 +293,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   align-items: center;
   justify-content: flex-end;
   height: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .drag {
   display: flex;
@@ -302,13 +310,13 @@ li .cue[aria-current="true"]:not([data-running]) {
 .cue-time small {
   display: block;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   font-weight: 400;
 }
 .cue-time sup {
   margin-left: 2px;
   color: var(--warning);
-  font-size: 11px;
+  font-size: var(--type-label);
   line-height: 0;
 }
 .timeline[data-layout="list"] .cue-time small {
@@ -388,7 +396,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .item > span {
   overflow: hidden;
@@ -409,7 +417,7 @@ li .cue[aria-current="true"]:not([data-running]) {
 .item-text {
   align-self: center;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   white-space: pre-line;
 }
 .item[data-missing="true"] {
@@ -417,7 +425,7 @@ li .cue[aria-current="true"]:not([data-running]) {
 }
 .item[data-current] {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--surface-hover);
 }
 .item[data-problem] {
   border-color: var(--warning);
@@ -430,7 +438,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   align-items: center;
   gap: 4px;
   color: var(--warning);
-  font-size: 11px;
+  font-size: var(--type-label);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -447,7 +455,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   gap: 12px;
   height: 24px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   font-weight: 600;
 }
 .after::before,
@@ -465,13 +473,16 @@ li .cue[aria-current="true"]:not([data-running]) {
   width: 14px;
   height: 14px;
 }
-/* Đỏ ở đây đúng nghĩa: chương trình sẽ dừng lại chờ người. */
 .after[data-after="waitGo"] {
+  color: var(--text-secondary);
+}
+/* Chỉ đỏ khi chương trình đang thật sự dừng chờ người. */
+.after[data-waiting="true"][data-after="waitGo"] {
   color: var(--program-text);
 }
-.after[data-after="waitGo"]::before,
-.after[data-after="waitGo"]::after {
-  border-color: color-mix(in srgb, var(--program) 55%, var(--bg));
+.after[data-waiting="true"][data-after="waitGo"]::before,
+.after[data-waiting="true"][data-after="waitGo"]::after {
+  border-color: var(--program);
 }
 
 .after[data-waiting="true"][data-after="waitGo"] {
@@ -522,7 +533,7 @@ li[data-over="below"]::after {
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--raised);
   color: var(--text);
 }
 .modal[open] {
@@ -545,7 +556,7 @@ li[data-over="below"]::after {
 .modal h2 {
   min-width: 0;
   overflow: hidden;
-  font-size: 16px;
+  font-size: var(--type-strong);
   line-height: 24px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -555,7 +566,7 @@ li[data-over="below"]::after {
   font-weight: 400;
 }
 .modal h3 {
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .modal-body {
@@ -616,14 +627,14 @@ li[data-over="below"]::after {
 .field > :is(label, span, legend):first-child {
   margin-bottom: 6px;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
 .field small {
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
 }
 .field small.warn {
@@ -634,9 +645,9 @@ li[data-over="below"]::after {
   min-width: 0;
   height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--field);
 }
 .modal textarea {
   height: auto;
@@ -650,7 +661,7 @@ li[data-over="below"]::after {
   padding: 4px;
 }
 .modal select[size] option:checked {
-  background: color-mix(in srgb, var(--accent) 35%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
   color: var(--text);
 }
 .modal select[size] option {
@@ -688,7 +699,7 @@ li[data-over="below"]::after {
 .schedule legend {
   margin-bottom: 6px;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
@@ -736,7 +747,7 @@ li[data-over="below"]::after {
 }
 .swatches input:checked {
   box-shadow:
-    0 0 0 2px var(--surface),
+    0 0 0 2px var(--raised),
     0 0 0 4px var(--accent);
 }
 .editor-commands {
@@ -762,7 +773,7 @@ li[data-over="below"]::after {
   border-bottom: 1px solid var(--border);
 }
 .commands li[aria-current="true"] {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 10%, var(--raised));
 }
 .commands li .icon-button {
   width: 26px;
@@ -817,12 +828,12 @@ li[data-over="below"]::after {
 }
 .sent span {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .sent code {
   display: block;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-small);
   overflow-wrap: anywhere;
 }
 .builder-actions {
@@ -1100,8 +1111,8 @@ li[data-over="below"]::after {
   border-radius: 4px;
   background: var(--warning);
   color: var(--bg);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-label);
+  font-weight: 600;
 }
 .mock {
   display: flex;
@@ -1196,7 +1207,7 @@ form > .import-notes {
 }
 .module-at small b {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .segmented + .segmented {
@@ -1214,14 +1225,14 @@ form > .import-notes {
 }
 .vmix-tools small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .vmix-tools > button .warn {
   color: var(--warning);
 }
 .on-air {
   color: var(--program-text);
-  font-weight: 700;
+  font-weight: 600;
   word-spacing: 2px;
 }
 .panel {
@@ -1237,7 +1248,7 @@ form > .import-notes {
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--raised);
   color: var(--text);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.32);
 }
@@ -1266,13 +1277,13 @@ form > .import-notes {
   border: 1px solid var(--border);
   border-radius: 6px;
   line-height: 26px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 .overlay-panel .channel[data-on="true"] {
   border-color: var(--program);
   background: var(--program);
-  color: #fff;
+  color: var(--on-program);
 }
 .overlay-panel :is(select, .manual) {
   width: 100%;
@@ -1282,9 +1293,9 @@ form > .import-notes {
 .overlay-panel select,
 .cue-overlays select {
   padding: 0 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--field);
   text-overflow: ellipsis;
 }
 .overlay-panel .check {
@@ -1305,7 +1316,7 @@ form > .import-notes {
   align-items: center;
   gap: 6px;
   color: var(--warning);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
 }
 /* Cùng màu với các tab danh mục trong vMix. */
@@ -1347,7 +1358,7 @@ button.item {
   text-align: left;
 }
 button.item:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--edge);
 }
 button.item:active:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 24%, var(--surface));
@@ -1399,7 +1410,7 @@ button.item-link:hover:not(:disabled) {
   border-radius: 4px;
   background: var(--bg);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 .shortcuts [data-off="true"] {
   opacity: 0.5;
@@ -1407,6 +1418,6 @@ button.item-link:hover:not(:disabled) {
 .shortcuts p {
   margin-bottom: 16px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
 }

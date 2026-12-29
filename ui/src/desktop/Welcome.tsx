@@ -4,6 +4,7 @@ import type { Recovery } from "../shared/bindings/Recovery";
 import { baseName, minute } from "../shared/format";
 import { t } from "../shared/i18n";
 import { ClearIcon, NewPlanIcon, OpenIcon, RecentIcon, RestartIcon, WarningIcon } from "../shared/icons";
+import { Logo } from "../shared/Logo";
 import { IconButton } from "../shared/ui";
 
 export function Welcome(props: {
@@ -19,6 +20,7 @@ export function Welcome(props: {
 
   return (
     <div className="welcome">
+      <Logo />
       <h2>{t("welcome-title")}</h2>
       <p>{t("welcome-hint")}</p>
       <div className="actions">

@@ -19,10 +19,11 @@ button {
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--button);
   font-weight: 500;
   white-space: nowrap;
 }
+/* Mục đang bật đã có nền này rồi, nên không đổi khi rê chuột. */
 button:hover:not(:disabled) {
   background: var(--surface-hover);
 }
@@ -35,10 +36,12 @@ button.primary {
   color: var(--on-accent);
 }
 button.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  background: color-mix(in srgb, var(--accent) 86%, var(--bg));
 }
 button.primary:disabled {
-  opacity: 0.7;
+  border-color: var(--border);
+  background: var(--button);
+  color: var(--text);
 }
 .icon-button {
   width: 32px;
@@ -61,7 +64,23 @@ button.armed:hover:not(:disabled) {
 }
 button[aria-pressed="true"] {
   border-color: var(--accent);
+  background: var(--surface-hover);
   color: var(--accent);
+}
+/* Logo chữ, tỷ lệ 471:88. Nơi dùng đặt chiều rộng. */
+.wordmark {
+  display: block;
+  flex: none;
+}
+.wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 471 / 88;
+}
+:root[data-theme="light"] .wordmark [data-for="dark"],
+:root:not([data-theme="light"]) .wordmark [data-for="light"] {
+  display: none;
 }
 /* Nhãn */
 .tag {
@@ -74,7 +93,7 @@ button[aria-pressed="true"] {
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
@@ -98,7 +117,7 @@ button[aria-pressed="true"] {
   border-radius: 6px;
   background: var(--program);
   color: #fff;
-  font-size: 20px;
+  font-size: var(--type-title);
   font-weight: 700;
   animation: hold 1s steps(2, jump-none) infinite;
 }
@@ -141,7 +160,7 @@ button[aria-pressed="true"] {
   padding: 8px 8px 8px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--raised);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
 }
 .toast > div {
@@ -182,7 +201,7 @@ button[aria-pressed="true"] {
 }
 .item-tally[data-tally="program"] {
   border-color: var(--program);
-  background: color-mix(in srgb, var(--program) 16%, transparent);
+  background: color-mix(in srgb, var(--program) 14%, transparent);
 }
 .thumb {
   flex: none;

@@ -115,7 +115,7 @@
   border: 0;
   background: none;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
 }
 button.sources-toggle:hover {
   background: none;
@@ -150,7 +150,7 @@ button.sources-toggle:hover {
 }
 .replay h3 {
   margin: 14px 0 8px;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .panel-hint {
   margin-top: 14px;
@@ -273,14 +273,14 @@ button.sources-toggle:hover {
   flex-basis: 100%;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .device-state {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .device-state[data-warn="true"] {
   color: var(--warning);
@@ -297,7 +297,7 @@ button.sources-toggle:hover {
 .rule-tests button {
   height: 28px;
   padding: 0 9px;
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .rule-tests button:first-child {
   border-radius: 6px 0 0 6px;
@@ -352,7 +352,7 @@ button.sources-toggle:hover {
   font-weight: 600;
 }
 .camera-track .muted {
-  font-size: 13px;
+  font-size: var(--type-small);
   line-height: 18px;
 }
 .camera-presets > div {
@@ -415,20 +415,20 @@ button.sources-toggle:hover {
   top: 0;
   flex-basis: 100%;
   padding: 10px 0 4px;
-  background: var(--surface);
+  background: var(--raised);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 600;
 }
 .action-list button {
   height: 28px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: var(--type-small);
 }
 .action-list button[aria-selected="true"] {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 12%, var(--raised));
   color: var(--accent);
 }
 .assign-params {

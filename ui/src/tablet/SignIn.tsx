@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "../shared/i18n";
+import { Logo } from "../shared/Logo";
 import { BusyIcon, PinIcon } from "../shared/icons";
 import type { SignInError, TabletBackend } from "./backend";
 
@@ -50,7 +51,7 @@ export function SignIn({ backend }: { backend: TabletBackend }) {
           event.preventDefault();
         }}
       >
-        <img src="/logo.svg" alt="" />
+        <Logo />
         <h1>{t("app-name")}</h1>
         <output className="pin" aria-label={t("tablet-pin")}>
           {Array.from({ length: Math.max(4, pin.length) }, (_, index) => (

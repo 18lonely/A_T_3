@@ -68,6 +68,7 @@ import {
   WarningIcon,
 } from "../shared/icons";
 import { isPlaying, waitsForGo } from "../shared/countdown";
+import { Logo } from "../shared/Logo";
 import { categoryLabel, refId } from "../shared/overlays";
 import { isFunctionKey, vmixKey } from "../shared/vmixKeys";
 import { ConnectScreen, LostBanner } from "./Connect";
@@ -661,6 +662,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
     <div className="app">
       <header className="topbar">
         <img className="logo" src="/logo.svg" alt="" />
+        <Logo />
         <Clock />
         <Menu
           label={t("plan-menu")}

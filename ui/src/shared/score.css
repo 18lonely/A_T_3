@@ -14,9 +14,9 @@
   min-width: 0;
   height: var(--control, 34px);
   padding: 0 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--edge);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--field);
 }
 :is(.score-desk, .score-setup, .ticker-desk) :is(input, select)[aria-invalid="true"] {
   border-color: var(--warning);
@@ -55,7 +55,7 @@
   padding: 4px 10px;
   background: var(--team);
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--type-body);
   line-height: 20px;
   font-weight: 600;
 }
@@ -75,13 +75,13 @@
   padding: 8px 0 2px;
   font-size: 64px;
   line-height: 68px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .score-team small {
   min-height: 24px;
   padding: 0 8px 6px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   line-height: 18px;
   text-align: center;
 }
@@ -102,7 +102,7 @@
 }
 .score-continue {
   height: calc(var(--control, 34px) + 8px);
-  font-size: 16px;
+  font-size: var(--type-strong);
 }
 
 /* Đồng hồ */
@@ -118,7 +118,7 @@
   min-width: 150px;
   font-size: 36px;
   line-height: 44px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .score-clock form {
   display: flex;
@@ -126,7 +126,7 @@
 }
 .score-clock form input {
   width: 110px;
-  font-size: 20px;
+  font-size: var(--type-title);
   text-align: center;
 }
 .score-clock .score-row {
@@ -148,13 +148,13 @@
     min-width: 0;
     padding: 0 6px;
     justify-content: center;
-    font-size: 15px;
+    font-size: var(--type-body);
   }
 }
 .score-step {
   min-width: 48px;
   padding: 0 8px;
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 
 /* Điểm */
@@ -178,9 +178,9 @@
   border-color: var(--team);
   background: var(--team);
   color: var(--ink);
-  font-size: 28px;
+  font-size: var(--type-figure);
   line-height: 34px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: normal;
 }
 .score-points .score-plus:hover:not(:disabled),
@@ -188,7 +188,7 @@
   background: color-mix(in srgb, var(--team) 84%, var(--ink));
 }
 .score-plus small {
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 15px;
   font-weight: 500;
 }
@@ -196,7 +196,7 @@
   flex: 0 0 56px;
   min-height: 48px;
   height: auto;
-  font-size: 17px;
+  font-size: var(--type-strong);
 }
 .score-counters {
   display: grid;
@@ -212,11 +212,11 @@
   min-width: 0;
 }
 .score-counters b {
-  font-weight: 700;
+  font-weight: 600;
 }
 .score-counters em {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-style: normal;
   font-weight: 500;
@@ -225,7 +225,7 @@
   flex: none;
   width: calc(var(--control, 34px) + 4px);
   padding: 0;
-  font-size: 18px;
+  font-size: var(--type-strong);
 }
 .score-actions button {
   flex: 1 1 150px;
@@ -237,7 +237,7 @@
 .score-actions small {
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   text-overflow: ellipsis;
 }
 .score-throws {
@@ -247,7 +247,7 @@
 }
 .score-throws button {
   height: calc(var(--control, 34px) + 8px);
-  font-size: 18px;
+  font-size: var(--type-strong);
   font-weight: 600;
 }
 .score-darts,
@@ -256,13 +256,13 @@
   gap: 10px;
 }
 .score-darts p {
-  font-size: 16px;
+  font-size: var(--type-strong);
   font-weight: 600;
 }
 .score-darts p small {
   margin-left: 12px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-small);
   font-weight: 400;
 }
 .score-darts form input {
@@ -279,7 +279,7 @@
   min-width: 0;
 }
 :is(.score-setup, .ticker-desk) h3 {
-  font-size: 14px;
+  font-size: var(--type-body);
   line-height: 20px;
   font-weight: 600;
 }
@@ -310,7 +310,7 @@
   gap: 4px;
   min-width: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
@@ -318,7 +318,7 @@
 .ticker-options label select {
   width: 100%;
   color: var(--text);
-  font-size: var(--score-input, 14px);
+  font-size: var(--score-input, var(--type-body));
   font-weight: 400;
 }
 .score-setup input[type="color"] {
@@ -386,14 +386,14 @@
   gap: 4px;
   min-width: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
   font-weight: 500;
 }
 .score-map :is(input, select) {
   width: 100%;
   color: var(--text);
-  font-size: var(--score-input, 14px);
+  font-size: var(--score-input, var(--type-body));
 }
 .score-picker {
   display: inline-flex;
@@ -460,7 +460,7 @@
 .ticker-text small {
   display: block;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-label);
   line-height: 16px;
 }
 .ticker-tools {

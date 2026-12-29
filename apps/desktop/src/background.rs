@@ -124,22 +124,22 @@ fn badge(state: Playing) -> Option<[u8; 3]> {
         Playing::Idle => None,
         Playing::Holding => Some([0xef, 0x44, 0x44]),
         Playing::Paused => Some([0xf5, 0x9e, 0x0b]),
-        Playing::Running | Playing::Looping => Some([0x22, 0xb8, 0xcf]),
+        Playing::Running | Playing::Looping => Some([0x17, 0x18, 0x1b]),
     }
 }
 
-/// Vẽ chấm tròn viền tối ở góc dưới bên phải.
+/// Vẽ chấm tròn viền trắng ở góc dưới bên phải. Viền phải trắng và dày, vì dấu RecMedia cũng màu đỏ.
 fn with_badge(icon: &Image, color: [u8; 3]) -> Image<'static> {
     let (width, height) = (icon.width(), icon.height());
     let mut rgba = icon.rgba().to_vec();
-    let radius = width.min(height) as f32 * 0.28;
+    let radius = width.min(height) as f32 * 0.32;
     let (cx, cy) = (width as f32 - radius, height as f32 - radius);
     for (index, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let (x, y) = (index as u32 % width, index as u32 / width);
         let distance = (x as f32 + 0.5 - cx).hypot(y as f32 + 0.5 - cy);
         if distance < radius {
-            let edge = distance > radius * 0.76;
-            let [r, g, b] = if edge { [0x0e, 0x11, 0x16] } else { color };
+            let edge = distance > radius * 0.7;
+            let [r, g, b] = if edge { [0xff, 0xff, 0xff] } else { color };
             *pixel = [r, g, b, 255];
         }
     }
@@ -213,8 +213,8 @@ fn open_mini(app: &AppHandle, corner: Option<PhysicalPosition<i32>>) -> tauri::R
     let core = app.state::<Core>();
     let theme = core.settings.lock().unwrap().get().theme;
     let background = match theme {
-        Theme::Dark => Color(0x17, 0x1b, 0x22, 255),
-        Theme::Light => Color(255, 255, 255, 255),
+        Theme::Dark => Color(0x17, 0x18, 0x1b, 255),
+        Theme::Light => Color(0xf7, 0xf7, 0xf8, 255),
     };
     let title = mini_title(&core.player.background());
     let mini = WebviewWindowBuilder::new(app, MINI, WebviewUrl::App("index.html".into()))
