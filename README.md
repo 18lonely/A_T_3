@@ -19,7 +19,7 @@
 Mỗi phần của chương trình là một **cue**, có thời lượng và các lệnh gửi tới vMix. Bấm phát, app chạy lần lượt theo giờ và dừng đúng chỗ cần chờ đạo diễn bấm **GO**.
 
 > [!IMPORTANT]
-> **Bản 1.0.0 đã thử với vMix 30 thật (30.0.0.44, cùng máy với app).** App chỉ gửi lệnh sau khi bạn cho phép từng máy.
+> **Bản 1.0.0 đã thử với vMix 30 thật (30.0.0.44, cùng máy với app). Các thay đổi của bản 2.0.0 mới thử với vMix giả lập.** App chỉ gửi lệnh sau khi bạn cho phép từng máy.
 > - Chưa thử với thiết bị thật: vMix 29, vMix ở máy khác, replay, phát trực tiếp, camera PTZ qua vMix, iPad, MIDI, joystick, Stream Deck. Dùng các phần này thì hãy diễn tập trước.
 > - Camera VISCA và đèn tally thật vẫn bị khóa.
 > - Kết quả từng mục: [Ke-hoach-chay-vMix-that.md](Ke-hoach-chay-vMix-that.md).

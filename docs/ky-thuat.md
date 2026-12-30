@@ -247,7 +247,7 @@ Mở `http://127.0.0.1:8088/_requests` để xem app đã gửi những yêu c�
 ## Bộ cài và tài liệu người dùng
 
 ```powershell
-npm run build:installer    # target\release\bundle\nsis\RecMedia Director_1.0.0_x64-setup.exe
+npm run build:installer    # target\release\bundle\nsis\RecMedia Director_2.0.0_x64-setup.exe
 ```
 
 Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng app và bộ cài. Icon app và hình trong bộ cài vẽ bằng `node scripts/icons.mjs`, chỉ cần chạy lại khi đổi logo. Lần đầu trên máy mới, Tauri tải NSIS từ GitHub.
@@ -262,7 +262,7 @@ Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng
 Thử cài, chạy, cài đè, gỡ (PowerShell mở bằng Run as administrator, máy chưa cài app và chưa có dữ liệu của app):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_1.0.0_x64-setup.exe"
+powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_2.0.0_x64-setup.exe"
 ```
 
 Tài liệu người dùng viết ở `docs/huong-dan.html`, ảnh ở `docs/img`. `npm run build:manual` gộp thành một file `docs/huong-dan-su-dung.html`, mở được từ *Kế hoạch → Hướng dẫn sử dụng*.
