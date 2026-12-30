@@ -90,7 +90,7 @@ test("nút lệnh trong timeline có ảnh, lưu kèm trong file và bản HTML"
   await button("Lớn (L)").click();
   await shot("m6-timeline-lon");
   await button("Danh sách").click();
-  await until(() => box(page.locator(".timeline img.thumb").first()), [43, 24]);
+  await until(() => box(page.locator(".timeline img.thumb").first()), [46, 26]);
   await button("Bảng").click();
   await button("Nhỏ (S)").click();
 

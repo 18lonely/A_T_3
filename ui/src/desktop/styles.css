@@ -254,40 +254,97 @@ body,
 .onair-cell {
   --tone: var(--program);
   --tone-text: var(--program-text);
+  --on-tone: var(--on-program);
   min-width: 0;
-  padding: 10px 14px 12px;
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--tone);
-  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid var(--tone);
+  border-radius: 8px;
   background: var(--surface);
 }
 .onair-cell[data-tally="preview"] {
   --tone: var(--preview);
   --tone-text: var(--preview-text);
 }
-.onair-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--tone-text);
+.onair-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  color: #9a9da6;
+}
+.onair-screen .lucide {
+  width: 24px;
+  height: 24px;
+}
+.onair-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Nằm trên hình nên có nền riêng, đọc được trên mọi ảnh ở cả hai giao diện. */
+.onair-screen small {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
   font-size: var(--type-label);
   line-height: 16px;
+}
+.onair-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 8px 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  color: var(--tone-text);
+  font-size: var(--type-label);
+  line-height: 20px;
   font-weight: 600;
+}
+/* Nhãn Program tô đặc, Preview thì không: phân biệt được mà không cần nhìn màu. */
+.onair-cell[data-tally="program"] .onair-label {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.onair-cell[data-tally="preview"] .onair-label {
+  padding-left: 0;
+}
+.onair-label .lucide {
+  width: 14px;
+  height: 14px;
 }
 .onair-title {
   display: block;
-  margin-top: 4px;
+  padding: 4px 8px 8px;
   overflow: hidden;
-  font-size: var(--type-strong);
-  line-height: 24px;
+  font-size: var(--type-body);
+  line-height: 20px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .onair-title b {
-  margin-right: 6px;
+  margin-right: 4px;
   color: var(--text-muted);
   font-weight: 600;
+}
+/* Cửa sổ thấp, hoặc nhiều bảng xếp chồng: để dành chỗ cho danh sách input. */
+@media (max-height: 700px) {
+  .onair-screen {
+    display: none;
+  }
+}
+@media (max-width: 1699px) {
+  .sides:not([data-count="1"]) .onair-screen {
+    display: none;
+  }
 }
 
 /* Tìm kiếm */
@@ -557,6 +614,23 @@ li.row .icon-button {
 }
 
 @container (max-width: 640px) {
+  /* Tên input cần chỗ hơn chữ Program, Preview: còn icon, viền và nền hàng nói cùng điều đó. */
+  li.row .tag[data-tally] {
+    /* Neo chữ ẩn vào hàng của nó. Không neo thì nó kéo dài cả trang và thanh phát trôi khỏi màn hình. */
+    position: relative;
+  }
+  li.row .tag[data-tally] .lucide {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+  }
+  li.row .tag[data-tally] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .inputs h2 {
     display: none;
   }
@@ -565,10 +639,6 @@ li.row .icon-button {
   }
   .onair {
     gap: 8px;
-  }
-  .onair-title {
-    font-size: var(--type-body);
-    line-height: 20px;
   }
   .side .banner {
     flex-wrap: wrap;

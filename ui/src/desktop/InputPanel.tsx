@@ -122,8 +122,8 @@ export function InputPanel(props: Props) {
         <MockBanner mock={mock} onOpen={props.onOpenMock} onGoLive={props.onGoLive} />
       ) : (
         <section className="onair">
-          <OnAir kind="program" input={vmix.inputs.find((i) => i.number === vmix.program)} />
-          <OnAir kind="preview" input={vmix.inputs.find((i) => i.number === vmix.preview)} />
+          <OnAir kind="program" input={vmix.inputs.find((i) => i.number === vmix.program)} pictures={anyPicture} />
+          <OnAir kind="preview" input={vmix.inputs.find((i) => i.number === vmix.preview)} pictures={anyPicture} />
         </section>
       )}
       {source === "missing" && hint === "show" && vmix.inputs.length > 0 && (
@@ -269,10 +269,19 @@ export function InputPanel(props: Props) {
   );
 }
 
-function OnAir({ kind, input }: { kind: "program" | "preview"; input?: Input }) {
+/** Chưa có ảnh nào thì chỉ hiện chữ, để không chừa một khung trống. */
+function OnAir({ kind, input, pictures }: { kind: "program" | "preview"; input?: Input; pictures: boolean }) {
   const Icon = kind === "program" ? ProgramIcon : PreviewIcon;
+  const KindIcon = input && GROUP_ICONS[input.group];
   return (
     <div className="onair-cell" data-tally={kind} title={t(`tally-${kind}-help`)}>
+      {pictures && (
+        <span className="onair-screen" title={t("onair-picture-help")}>
+          {/* Đổi input thì dựng ảnh mới, để không bao giờ thấy ảnh cũ dưới tên mới. */}
+          {input && <Thumb key={input.key} inputKey={input.key} className="onair-picture" fallback={KindIcon && <KindIcon aria-hidden />} />}
+          <small>{t("onair-picture")}</small>
+        </span>
+      )}
       <span className="onair-label">
         <Icon aria-hidden />
         {t(`tally-${kind}`)}
@@ -437,8 +446,9 @@ const Row = memo(
             </button>
           )}
           {input.tally !== "off" && (
-            <span className="tag" data-tally={input.tally}>
-              {t(`tally-${input.tally}`)}
+            <span className="tag" data-tally={input.tally} title={t(`tally-${input.tally}-help`)}>
+              {input.tally === "program" ? <ProgramIcon aria-hidden /> : <PreviewIcon aria-hidden />}
+              <span>{t(`tally-${input.tally}`)}</span>
             </span>
           )}
           {input.overlays.map((channel) => (

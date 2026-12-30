@@ -59,6 +59,10 @@ test("tally đổi theo vMix", async () => {
   await page.locator("li.row", { hasText: "Bảng tên" }).getByTitle("Overlay 2").waitFor();
   await call("Function=StartRecording");
   await page.locator(".statusbar").getByText("REC").waitFor();
+  // Input ở cuối danh sách lên sóng cũng không được làm cả trang cuộn, vì thanh phát sẽ trôi mất.
+  await call("Function=PreviewInput&Input=22");
+  await page.locator('li.row[data-tally="preview"]').last().waitFor();
+  assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]), [0, 0]);
   await shot("4-tally");
 });
 

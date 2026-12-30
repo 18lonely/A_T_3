@@ -1,6 +1,6 @@
 # Kế hoạch thiết kế lại giao diện RecMedia Director
 
-Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) đã làm; timeline và các bảng chưa đổi**.
+Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) và GĐ3 (timeline, Program/Preview, danh sách input) đã làm; các bảng PTZ, Replay, Mixer chưa đổi**.
 
 ## 1. Tóm tắt
 
@@ -240,6 +240,11 @@ Mỗi giai đoạn kết thúc với app chạy được, `npm test` đạt, và
 ### GĐ3 · Timeline, Program/Preview, danh sách input
 
 `Timeline.tsx`, `InputPanel.tsx`, `plan.css`.
+
+- [x] Ô Program và Preview có hình 16:9, viền tally 2 px, chữ *Ảnh tĩnh* ngay trên hình. Nhãn Program tô đặc, Preview thì không. Cửa sổ thấp hơn 700 px hoặc nhiều bảng xếp chồng thì chỉ còn chữ.
+- [x] Dấu cue đang chạy là tam giác của logo RecMedia (`RunningMark.tsx`).
+- [x] Nút lệnh cao 28 px thay vì 24, vì bấm là gửi ngay. Hàng tiêu đề còn một dòng.
+- [x] Danh sách input ở bảng hẹp: nhãn Program/Preview thành icon, nhường chỗ cho tên.
 
 **Xong khi:** `test:perf` không kém số gốc quá 10%; nhìn ảnh chụp đen trắng vẫn phân biệt được Program và Preview.
 

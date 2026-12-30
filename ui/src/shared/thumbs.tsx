@@ -80,9 +80,9 @@ export function CommandThumb({ item }: { item: CueItem }) {
 }
 
 /** Ảnh thu nhỏ của input. Chưa có ảnh thì hiện `fallback`. */
-export function Thumb({ inputKey, fallback = null }: { inputKey: string; fallback?: ReactNode }) {
+export function Thumb({ inputKey, className = "thumb", fallback = null }: { inputKey: string; className?: string; fallback?: ReactNode }) {
   const { backend } = useContext(Context)!;
   const revision = useThumbs((view) => view.revisions[inputKey]);
   if (revision === undefined) return fallback;
-  return <img className="thumb" alt="" loading="lazy" draggable={false} src={backend.thumbUrl(inputKey, revision)} />;
+  return <img className={className} alt="" loading="lazy" draggable={false} src={backend.thumbUrl(inputKey, revision)} />;
 }

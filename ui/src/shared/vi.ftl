@@ -96,6 +96,8 @@ overlay-on = Overlay { $channel }
 tally-program = Program
 tally-preview = Preview
 tally-none = Không có nguồn
+onair-picture = Ảnh tĩnh
+onair-picture-help = Ảnh thu nhỏ của input, không phải hình trực tiếp. Có thể cũ hơn hình thật.
 tally-program-help = Hình đang lên sóng
 tally-preview-help = Hình chuẩn bị lên sóng
 
@@ -337,6 +339,7 @@ status-ftb-help = Fade to Black đang bật, đầu ra là màu đen
 plan-col-position = VT
 plan-col-start = Bắt đầu
 plan-col-end = Kết thúc
+plan-col-clock = Giờ
 plan-col-length = Thời lượng
 plan-col-name = Cue
 plan-col-segment = Phân đoạn

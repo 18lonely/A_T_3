@@ -265,7 +265,7 @@ button.not-sending {
   grid-template-columns: var(--columns);
   gap: 12px;
   min-width: 700px;
-  padding: 10px 8px 10px 0;
+  padding: 8px 8px 8px 0;
   border-bottom: 1px solid var(--border);
 }
 li .cue {
@@ -280,8 +280,9 @@ li .cue[data-running] {
   background: color-mix(in srgb, var(--accent) 12%, var(--bg));
 }
 .cue .running {
-  color: var(--accent);
-  fill: currentColor;
+  width: 16px;
+  height: 18px;
+  fill: var(--accent);
 }
 li .cue:not([data-running]):hover {
   background: color-mix(in srgb, var(--cue) 3%, var(--surface));
@@ -312,7 +313,7 @@ li .cue[aria-current="true"]:not([data-running]) {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  height: 20px;
+  height: 28px;
   font-weight: 600;
 }
 .drag {
@@ -392,14 +393,25 @@ li .cue[aria-current="true"]:not([data-running]) {
   display: block;
 }
 .cue > .icon-button {
-  height: 24px;
+  height: 28px;
+}
+
+.cue-head > .cue-position {
+  height: 16px;
+}
+/* Mọi ô cùng căn theo giữa hàng nút đầu tiên. */
+[data-layout="table"] li .cue > :is(.cue-time, .cue-length, .cue-name, .cue-text) {
+  padding-top: 4px;
+}
+[data-layout="table"] .cue-segment > p {
+  padding-top: 4px;
 }
 
 /* Lệnh trong cue */
 .items {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 4px 8px;
   min-width: 0;
 }
 .break {
@@ -411,7 +423,8 @@ li .cue[aria-current="true"]:not([data-running]) {
   align-items: center;
   gap: 6px;
   max-width: min(260px, 100%);
-  height: 24px;
+  /* Bấm là gửi lệnh ngay, nên nút phải đủ cao để không bấm nhầm hàng. */
+  height: 28px;
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -1001,6 +1014,10 @@ li[data-over="below"]::after {
 [data-thumbs="large"] {
   --thumb-width: 128px;
   --thumb-height: 72px;
+}
+.timeline[data-thumbs="small"] {
+  --thumb-width: 46px;
+  --thumb-height: 26px;
 }
 .item:has(> .thumb) {
   padding-left: 0;

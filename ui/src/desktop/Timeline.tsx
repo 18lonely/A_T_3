@@ -31,6 +31,7 @@ import {
   WarningIcon,
 } from "../shared/icons";
 import { dragKind, dropped, landing, lowerHalf, startDrag } from "./dnd";
+import { RunningMark } from "../shared/RunningMark";
 import { Tally } from "../shared/tally";
 import { CommandThumb } from "../shared/thumbs";
 import { ContextMenu, Menu, MenuDelete } from "../shared/ui";
@@ -244,10 +245,7 @@ export const Timeline = memo(function Timeline({ view, layout, thumbs, selected,
       {count > 0 && (
         <div className="cue cue-head" aria-hidden>
           <span className="cue-position">{t("plan-col-position")}</span>
-          <span>
-            {t("plan-col-start")}
-            {layout === "table" && ` / ${t("plan-col-end")}`}
-          </span>
+          <span>{t(layout === "table" ? "plan-col-clock" : "plan-col-start")}</span>
           <span className="cue-length">{t("plan-col-length")}</span>
           <span>{plan.info.nameColumn || t("plan-col-name")}</span>
           <span>{t("plan-col-segment")}</span>
@@ -344,7 +342,7 @@ const Row = memo(function Row(props: RowProps) {
             title={locked ? t("cue-order-locked") : t("cue-drag", { position })}
             onDragStart={(event) => startDrag(event, "cue", cue.id)}
           >
-            {running ? <PlayIcon className="running" aria-label={t("cue-running")} role="img" aria-hidden={false} /> : <DragIcon aria-hidden />}
+            {running ? <RunningMark label={t("cue-running")} /> : <DragIcon aria-hidden />}
           </span>
           {position}
         </span>

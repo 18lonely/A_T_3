@@ -250,7 +250,8 @@ test("bảng rộng, ảnh to, nền sáng và lưu lại kế hoạch", async (
       }).length,
     );
     assert.equal(spills, 0, `bảng rộng ${width}`);
-    assert.equal((await input(1).boundingBox()).height, width === 900 ? 36 : 60);
+    // Danh sách nằm dưới ô hình 16:9 có chiều cao lẻ, nên số đo có thể lệch vài phần triệu px.
+    assert.equal(Math.round((await input(1).boundingBox()).height * 100) / 100, width === 900 ? 36 : 60);
     await shot(`d8-bang-${width}`);
   }
 });
