@@ -1,7 +1,7 @@
 ﻿<#
 Cài thử, chạy thử rồi gỡ bộ cài RecMedia Director, và ghi kết quả từng bước.
 
-  powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_0.2.0-beta_x64-setup.exe"
+  powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_0.3.0-beta_x64-setup.exe"
 
 Bộ cài phát hành cài cho cả máy, nên phải chạy trong PowerShell mở bằng Run as administrator.
 -Folder cài vào thư mục khác. -Keep để lại bản đã cài. -Identifier là mã định danh của bộ cài, chỉ đổi khi dựng bản thử riêng.

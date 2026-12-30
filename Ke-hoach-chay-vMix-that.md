@@ -84,7 +84,7 @@ Bản này vẫn khóa nên không gửi gì vào vMix.
 | A5 | Đổi nguồn Output 2, 3, 4 và External 2 trong vMix | App hiện đúng nguồn sau tối đa 5 giây | |
 | A6 | Mở `http://<máy vMix>:8088/api` bằng trình duyệt, lưu trang thành file | Gửi lại file này. **File có tên input và đường dẫn file, đừng đăng lên GitHub** | |
 
-### Phần B · Gửi lệnh, cần bản 0.2.0-beta
+### Phần B · Gửi lệnh, cần bản 0.2.0-beta trở lên
 
 | # | Làm | Phải thấy | Kết quả |
 |---|---|---|---|

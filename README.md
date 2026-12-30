@@ -21,8 +21,8 @@ Mỗi phần của chương trình là một **cue**, có thời lượng và c�
 > [!WARNING]
 > **Chưa dùng để phát sóng.**
 > - **Bản 0.1.0** chỉ để soạn kế hoạch và tập dượt: đọc được vMix thật nhưng không gửi lệnh.
-> - **Bản 0.2.0-beta** gửi được lệnh tới vMix 29 và 30, sau khi bạn cho phép từng máy tại app. Phần này mới được kiểm với vMix giả lập, nên chỉ thử bằng show riêng. Phiếu thử: [Ke-hoach-chay-vMix-that.md](Ke-hoach-chay-vMix-that.md).
-> - Camera VISCA và đèn tally thật vẫn bị khóa ở cả hai bản.
+> - **Từ bản 0.2.0-beta**, app gửi được lệnh tới vMix 29 và 30, sau khi bạn cho phép từng máy tại app. Phần này mới được kiểm với vMix giả lập, nên chỉ thử bằng show riêng. Phiếu thử: [Ke-hoach-chay-vMix-that.md](Ke-hoach-chay-vMix-that.md).
+> - Camera VISCA và đèn tally thật vẫn bị khóa ở mọi bản.
 
 ## Tính năng
 
