@@ -37,6 +37,24 @@ export class LevelStore {
   };
 }
 
+/**
+ * Báo khi một dải vào hoặc ra khỏi màn hình. Show 200 input có 800 thanh đồng hồ: cho chạy hết thì cuộn
+ * timeline bị giật, dù chỉ thấy được khoảng mười dải.
+ */
+const shown = new WeakMap<Element, (visible: boolean) => void>();
+let observer: IntersectionObserver | null = null;
+function watchVisible(element: Element, onChange: (visible: boolean) => void): () => void {
+  observer ??= new IntersectionObserver((entries) => {
+    for (const entry of entries) shown.get(entry.target)?.(entry.isIntersecting);
+  });
+  shown.set(element, onChange);
+  observer.observe(element);
+  return () => {
+    observer!.unobserve(element);
+    shown.delete(element);
+  };
+}
+
 export const LevelContext = createContext<LevelStore | null>(null);
 
 /** Đồng hồ mức hai kênh có vạch giữ đỉnh. Chỉ để nhìn, nên ẩn với trình đọc màn hình. */
@@ -73,8 +91,16 @@ export function Meter({ ids }: { ids: readonly string[] }) {
       if (falling) timer = setTimeout(draw, HOLD);
     };
     draw();
-    const stop = store.subscribe(draw);
+    let stop = () => {};
+    // Dải ngoài màn hình thì không dựng (`content-visibility`), nên theo dõi khung của cả dải.
+    const unwatch = watchVisible(box.current!.closest(".strip") ?? box.current!, (visible) => {
+      stop();
+      clearTimeout(timer);
+      stop = visible ? store.subscribe(draw) : () => {};
+      if (visible) draw();
+    });
     return () => {
+      unwatch();
       clearTimeout(timer);
       stop();
     };

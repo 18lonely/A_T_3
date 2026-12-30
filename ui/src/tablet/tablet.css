@@ -10,6 +10,7 @@
   --thumb-thick: 38px;
   --quick-height: 72px;
   --quick-label: 20px;
+  --mark-columns: 6;
   --angle-width: 96px;
   --angle-height: 60px;
   --spinner-height: 64px;
@@ -422,7 +423,7 @@ button.tile[data-live="true"] {
 .output-row select {
   font-size: var(--type-strong);
 }
-.strips h3 {
+:is(.strips, .switch-groups) h3 {
   font-size: var(--type-body);
   line-height: 20px;
 }
@@ -651,6 +652,9 @@ button.tile[data-live="true"] {
 
 /* Điện thoại: chín trang xếp hai hàng, thanh phát gọn lại. */
 @media (max-width: 600px) {
+  :root {
+    --mark-columns: 3;
+  }
   .pages {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));

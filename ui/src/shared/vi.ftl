@@ -1017,6 +1017,8 @@ log-outcome-notRecording = Chưa ghi replay
 ## Đầu ra
 
 output-title = Đầu ra
+output-group-record = Ghi và phát trực tiếp
+output-group-screen = Hình ra màn
 output-sources = Nguồn của các đầu ra
 output-is-off = Đang tắt
 output-recording-on = Bắt đầu ghi hình
@@ -1079,6 +1081,9 @@ panel-replay = Replay
 panel-replay-toggle = Bật/tắt bảng Replay
 replay-title = Replay nhanh
 replay-desk = Bàn replay
+replay-group-source = Kênh và góc camera
+replay-group-play = Tốc độ và tua
+replay-group-clip = Cắt đoạn và sự kiện
 replay-none = Show trong vMix không có input Replay. Thêm input Replay trong vMix để dùng bảng này.
 replay-needs-30 = Bàn replay đầy đủ cần vMix 30. Đang nối vMix { $version }.
 replay-failed = Lệnh replay chưa chạy được

@@ -134,6 +134,7 @@ export function ReplayDesk(props: { replay: ReplayState; setup: ReplaySetup; dis
     <div className="desk">
       <Screen replay={replay} setup={setup} />
 
+      <h4>{t("replay-group-source")}</h4>
       <div className="desk-row">
         <Segmented
           label={t("replay-channel")}
@@ -169,6 +170,7 @@ export function ReplayDesk(props: { replay: ReplayState; setup: ReplaySetup; dis
         ))}
       </section>
 
+      <h4>{t("replay-group-play")}</h4>
       <Speed speed={speed} disabled={disabled} send={send} />
 
       <div className="desk-row desk-transport">
@@ -188,7 +190,8 @@ export function ReplayDesk(props: { replay: ReplayState; setup: ReplaySetup; dis
       <Jog disabled={disabled} send={send} />
       <Shuttle disabled={disabled} send={send} />
 
-      <section className="desk-row" aria-label={t("replay-marks")}>
+      <h4>{t("replay-group-clip")}</h4>
+      <section className="desk-marks" aria-label={t("replay-marks")}>
         {press(t("replay-markin"), null, { cmd: "markin" }, "IN")}
         {press(t("replay-markout"), null, { cmd: "markout" }, "OUT")}
         {press(t("replay-markcancel"), null, { cmd: "markcancel" }, t("replay-markcancel-short"))}

@@ -102,16 +102,22 @@ export function OutputSwitches({ backend, vmix, disabled, onError }: Props) {
   );
   const streams = Array.from({ length: Math.max(3, vmix.streams.length) }, (_, index) => index + 1);
   return (
-    <section className="switches" aria-label={t("output-title")}>
-      {button("rec", "REC", { type: "recording" }, vmix.recording, "live", <RecordIcon aria-hidden />)}
-      {button("stream", "STREAM", { type: "streaming", stream: null }, vmix.streaming, "live", <StreamIcon aria-hidden />)}
-      {streams.map((stream) =>
-        button(`stream-${stream}`, `STREAM ${stream}`, { type: "streaming", stream }, vmix.streams[stream - 1] ?? false, "live"),
-      )}
-      {button("ftb", "FTB", { type: "fadeToBlack" }, vmix.fadeToBlack, "warn", <FadeToBlackIcon aria-hidden />)}
-      {button("ext", "EXT", { type: "external" }, vmix.external, "plain", <ExternalIcon aria-hidden />)}
-      {button("multi", "MULTICORDER", { type: "multiCorder" }, vmix.multiCorder, "live", <MultiCorderIcon aria-hidden />)}
-      {button("full", "FULLSCREEN", { type: "fullscreen" }, vmix.fullscreen, "plain", <FullscreenIcon aria-hidden />)}
+    <section className="switch-groups" aria-label={t("output-title")}>
+      <h3>{t("output-group-record")}</h3>
+      <div className="switches">
+        {button("rec", "REC", { type: "recording" }, vmix.recording, "live", <RecordIcon aria-hidden />)}
+        {button("stream", "STREAM", { type: "streaming", stream: null }, vmix.streaming, "live", <StreamIcon aria-hidden />)}
+        {button("multi", "MULTICORDER", { type: "multiCorder" }, vmix.multiCorder, "live", <MultiCorderIcon aria-hidden />)}
+        {streams.map((stream) =>
+          button(`stream-${stream}`, `STREAM ${stream}`, { type: "streaming", stream }, vmix.streams[stream - 1] ?? false, "live"),
+        )}
+      </div>
+      <h3>{t("output-group-screen")}</h3>
+      <div className="switches">
+        {button("ftb", "FTB", { type: "fadeToBlack" }, vmix.fadeToBlack, "warn", <FadeToBlackIcon aria-hidden />)}
+        {button("ext", "EXT", { type: "external" }, vmix.external, "plain", <ExternalIcon aria-hidden />)}
+        {button("full", "FULLSCREEN", { type: "fullscreen" }, vmix.fullscreen, "plain", <FullscreenIcon aria-hidden />)}
+      </div>
     </section>
   );
 }

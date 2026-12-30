@@ -70,7 +70,7 @@ const MixerStrip = memo(
           <Meter ids={strip.meters} />
         </div>
         <span className="strip-level">
-          {strip.level}
+          <b>{strip.level}</b>
           <small>{decibels(strip.level)} dB</small>
         </span>
         <button

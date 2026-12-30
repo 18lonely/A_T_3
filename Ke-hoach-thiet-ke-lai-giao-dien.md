@@ -1,6 +1,6 @@
 # Kế hoạch thiết kế lại giao diện RecMedia Director
 
-Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) và GĐ3 (timeline, Program/Preview, danh sách input) đã làm; các bảng PTZ, Replay, Mixer chưa đổi**.
+Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) và GĐ3 (timeline, Program/Preview, danh sách input) và GĐ4 (PTZ, Replay, Mixer, đầu ra) đã làm; hộp thoại chưa đổi**.
 
 ## 1. Tóm tắt
 
@@ -251,6 +251,12 @@ Mỗi giai đoạn kết thúc với app chạy được, `npm test` đạt, và
 ### GĐ4 · PTZ, Replay, Mixer, đầu ra
 
 `PtzCard.tsx`, `ReplayDesk.tsx`, `Mixer.tsx`, `Outputs.tsx`, `Fader.tsx`, `console.css`. Các file này dùng chung với máy tính bảng, nên kiểm cả hai nơi.
+
+- [x] Mixer: fader và đồng hồ mức cao 160 px (trước 132), mức và dB nằm hai hàng thẳng cột.
+- [x] Đầu ra chia hai nhóm: *Ghi và phát trực tiếp*, *Hình ra màn*. Đang ghi hoặc đang phát thì tô đỏ đặc như nhãn Program. Nhiều bảng xếp chồng thì phần này tự thu gọn, để fader Master không bị đẩy khỏi màn hình.
+- [x] PTZ: **DỪNG** một mình một hàng, rộng hết thẻ.
+- [x] Bàn replay chia ba nhóm: *Kênh và góc camera*, *Tốc độ và tua*, *Cắt đoạn và sự kiện*.
+- [x] Sửa cuộn timeline bị giật khi mở Mixer: đồng hồ mức của cả 200 input cùng chạy hiệu ứng, kể cả dải ngoài màn hình. Giờ chỉ dải đang thấy mới chạy. Khung hình chậm giảm từ khoảng 7% còn dưới 1%.
 
 **Xong khi:** các bài thử PTZ, mixer, replay đạt, gồm bài kiểm camera tự dừng khi mất điều khiển.
 

@@ -13,6 +13,7 @@ import {
   JoystickIcon,
   MockModeIcon,
   PinIcon,
+  StopIcon,
   StoreIcon,
   TallyLightIcon,
   WarningIcon,
@@ -313,11 +314,12 @@ export function PtzCard(props: {
           <button type="button" disabled={disabled} title={t("ptz-focusauto")} aria-label={t("ptz-focusauto")} onClick={() => void run({ cmd: "focusauto" }).catch(fail)}>
             AF
           </button>
-          <button type="button" className="ptz-stop" title={t("ptz-stop-help")} aria-label={t("ptz-stop")} disabled={disabled} onClick={() => void run({ cmd: "stop" }).catch(fail)}>
-            {t("ptz-stop")}
-          </button>
         </div>
       </div>
+      <button type="button" className="ptz-stop" title={t("ptz-stop-help")} aria-label={t("ptz-stop")} disabled={disabled} onClick={() => void run({ cmd: "stop" }).catch(fail)}>
+        <StopIcon aria-hidden />
+        {t("ptz-stop")}
+      </button>
       <label className="ptz-speed">
         <span>{t("ptz-speed")}</span>
         <input

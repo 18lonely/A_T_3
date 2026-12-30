@@ -68,6 +68,8 @@ test("mở bảng Mixer: có Master, bus đang dùng và mọi input có tiếng
 test("kéo fader: đi theo tay, gửi thưa, giá trị cuối luôn tới vMix", async () => {
   const thumb = slider("Master");
   const box = await thumb.boundingBox();
+  // Mở cả bảng vMix lẫn Mixer ở cửa sổ mặc định thì fader Master vẫn phải kéo được mà không cần cuộn.
+  assert.ok(box.y + 100 < (await page.evaluate(() => innerHeight)), `fader Master ở ${box.y}`);
   const x = box.x + box.width / 2;
   // Chạm vào giữa thanh rồi nhấc tay thì mức không nhảy.
   await page.mouse.click(x, box.y + box.height * 0.6);

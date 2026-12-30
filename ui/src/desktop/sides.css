@@ -126,6 +126,21 @@
   padding: 0 12px 12px;
   overflow-y: auto;
 }
+/* Nhiều bảng xếp chồng thì phần đầu ra thu gọn, để fader Master luôn nằm trong màn hình mà không phải cuộn.
+   Nút chỉ còn tên; đang bật thì tô nền, đang chờ bấm lần hai thì hiện câu nhắc. */
+@media (max-width: 1699px) {
+  .sides:not([data-count="1"]) .switch-groups h3,
+  .sides:not([data-count="1"]) .switches .switch:not([data-armed="true"]) small,
+  .sides:not([data-count="1"]) .switches .switch[data-armed="true"] b {
+    display: none;
+  }
+  .sides:not([data-count="1"]) .switches + h3 + .switches {
+    margin-top: 8px;
+  }
+  .sides:not([data-count="1"]) .switches .switch {
+    height: 32px;
+  }
+}
 .panel-note {
   padding-bottom: 8px;
 }
