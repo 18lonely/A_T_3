@@ -321,6 +321,124 @@ try {
     await invoke("stop");
     return `nối lại sau ${back} ms`;
   });
+  /** Các lần đọc liên tiếp tới khi kênh hiện đúng input. Đếm lần đọc thấy kênh trống. */
+  const swap = async (channel, wanted, act) => {
+    const start = performance.now();
+    await act();
+    for (let empty = 0; performance.now() - start < 3000; await wait(15)) {
+      const shown = (await now()).overlays[channel];
+      if (shown === wanted) return `${Math.round(performance.now() - start)} ms, trống ${empty} lần đọc`;
+      if (!shown) empty++;
+    }
+    throw new Error(`kênh ${channel} không thành ${wanted}, đang ${(await now()).overlays[channel]}`);
+  };
+  await step("B19", "GO sớm khi cue Chờ GO còn đang chạy, bấm đúp chỉ đi một cue", async () => {
+    await plan([
+      cue("1", 60, "waitGo", [command("CutDirect", A, {}, 5000), command("CutDirect", logo)]),
+      cue("2", 60, "waitGo", [command("CutDirect", nen)]),
+      cue("3", 60, "continue", [command("CutDirect", B)]),
+      cue("4", 1, "waitGo", [command("CutDirect", A)]),
+    ]);
+    const ids = (await invoke("plan")).plan.cues.map((cue) => cue.id);
+    await page.locator("li .cue").first().locator(".cue-time").click();
+    clear();
+    await page.keyboard.press("g");
+    await until("cue 1", async () => (await now()).program === Number(A.number));
+    await wait(1000);
+    const start = performance.now();
+    await page.locator(".go").dblclick();
+    await until("cue 2", async () => (await now()).program === Number(nen.number));
+    const took = Math.round(performance.now() - start);
+    await wait(6000);
+    assert.equal((await invoke("playback")).cue, ids[1], "bấm đúp nhảy hai cue");
+    assert.deepEqual(sent().filter((line) => line.includes(logo.key)), [], "lệnh của cue đã bỏ vẫn chạy");
+    await page.keyboard.press("g");
+    await until("cue 3", async () => (await now()).program === Number(B.number));
+    // Cue tự động tiếp tục: GO không làm gì.
+    await wait(500);
+    await page.keyboard.press("g");
+    await wait(800);
+    assert.equal((await invoke("playback")).cue, ids[2]);
+    await invoke("stop");
+    return `GO tới lúc vMix đổi hình ${took} ms, tính cả bấm đúp`;
+  });
+  await step("B20", "sửa cue trên bảng khi đang phát, vMix không nhận lệnh lạ", async () => {
+    await plan([cue("1", 60, "waitGo", [command("CutDirect", A)]), cue("2", 60, "waitGo", [command("CutDirect", nen)])]);
+    await invoke("play", { from: null });
+    await until("cue 1", async () => (await now()).program === Number(A.number));
+    clear();
+    const row = page.locator("li .cue").nth(1);
+    await row.locator(".cue-time").click();
+    await row.locator(".cue-length").click();
+    await page.keyboard.type("2:30");
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("gpw 123 c");
+    await page.keyboard.press("Enter");
+    await until("lưu", async () => { const { name, length } = (await invoke("plan")).plan.cues[1]; return name === "gpw 123 c" && length === 150; });
+    await wait(500);
+    assert.deepEqual(sent(), []);
+    assert.equal(await state(), "running");
+    await invoke("stop");
+  });
+  await step("B21", "overlay thêm: gõ tìm input, hai dòng chung kênh thay nhau, Dừng không tắt", async () => {
+    await plan([cue("1", 60, "waitGo", [command("CutDirect", A)])]);
+    await overlays([{ channel: 1, active: true, mode: "always", input: ref(logo) }]);
+    await page.getByTitle(/^Overlay chương trình/).click();
+    const panel = page.locator(".overlay-panel:popover-open");
+    const found = page.locator(".input-combo-list:popover-open [aria-selected=true]");
+    await panel.getByRole("button", { name: "Thêm overlay", exact: true }).focus();
+    clear();
+    for (const text of ["scoreboard", "nen"]) { await page.keyboard.type(text); await found.waitFor(); await page.keyboard.press("Enter"); await wait(200); }
+    const { extras } = (await invoke("plan")).plan.overlays;
+    assert.deepEqual(extras.map((extra) => extra.input.key), [score.key, nen.key]);
+    assert.deepEqual(sent(), [], "gõ để tìm mà vMix nhận lệnh");
+    const { channel } = extras[0];
+    const button = (index) => panel.locator(".extras > ul > li").nth(index).locator(".manual");
+    const got = [await swap(channel, Number(score.number), () => button(0).click())];
+    await wait(1200);
+    got.push(await swap(channel, Number(nen.number), () => button(1).click()));
+    await wait(1200);
+    await page.keyboard.press("Escape");
+    // Phát rồi dừng: logo của chương trình tắt, dòng thêm vẫn còn.
+    await invoke("play", { from: null });
+    await until("logo", async () => (await now()).overlays[1] === Number(logo.number));
+    await invoke("stop");
+    await until("logo tắt", async () => !(await now()).overlays[1]);
+    assert.equal((await now()).overlays[channel], Number(nen.number));
+    await invoke("show_overlay", { channel, input: null });
+    await until("tắt tay", async () => !(await now()).overlays[channel]);
+    return `kênh ${channel}: bật ${got[0]}; thay ${got[1]}`;
+  });
+  await step("B22", "overlay thêm và GO sớm qua HTTP API, như máy tính bảng và Companion", async () => {
+    await plan([cue("1", 60, "waitGo", [command("CutDirect", A)]), cue("2", 60, "waitGo", [command("CutDirect", B)])]);
+    const { plan: open } = await invoke("plan");
+    await invoke("edit_plan", { edit: { type: "setOverlays", overlays: { ...open.overlays, extras: [score, logo].map((input) => ({ channel: 3, input: ref(input) })) } } });
+    const [first, second] = (await invoke("plan")).plan.overlays.extras.map((extra) => extra.id);
+    await invoke("set_web_pin", { pin: "4826" });
+    await invoke("set_web", { settings: { enabled: true, lan: false, port: 24190 } });
+    const post = async (path, body) => {
+      const response = await fetch(`http://127.0.0.1:24190${path}`, { method: "POST", headers: { "X-DP-Pin": "4826", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      assert.equal(response.status, 200, await response.text());
+    };
+    const fire = (id) => () => post("/api/fire", { buttonId: `extra:${id}` });
+    const got = [await swap(3, Number(score.number), fire(first))];
+    await wait(1200);
+    got.push(await swap(3, Number(logo.number), fire(second)));
+    await wait(1200);
+    await fire(second)();
+    await until("tắt", async () => !(await now()).overlays[3]);
+    await post("/api/plan/cmd", { cmd: "go" });
+    await until("cue 1", async () => (await now()).program === Number(A.number));
+    await wait(500);
+    const held = (await invoke("playback")).cue;
+    await Promise.all([1, 2].map(() => post("/api/plan/cmd", { cmd: "go", held })));
+    await until("cue 2", async () => (await now()).program === Number(B.number));
+    await wait(500);
+    assert.equal(await state(), "running", "hai máy cùng bấm mà đi quá một cue");
+    await invoke("stop");
+    await invoke("set_web", { settings: { enabled: false, lan: false, port: 24190 } });
+    return `bật ${got[0]}; thay ${got[1]}`;
+  });
   await step("C1", "diễn tập dài: đủ loại cue, một lần rút mạng, một lần đóng cửa sổ", async () => {
     const minutes = Number(process.argv[3] ?? 60);
     await invoke("set_awake", { on: true });

@@ -1,6 +1,6 @@
 # Kế hoạch chạy với vMix thật
 
-Ngày lập: 29/12/2026. Trạng thái: **đã thử với vMix 30.0.0.44 thật ngày 30/12/2026 trên máy phát triển, bằng bản 1.0.0**. Kết quả ghi ở cột cuối của mục 5; chạy lại bằng `node tests/real-vmix.mjs`. A3, A4, A5 chưa bấm tay trong vMix, mới kiểm một phần bằng lệnh API: thang fader, REC, External, nguồn Output 2 đến 4 và Fullscreen. Chưa thấy MultiCorder và Fullscreen bật thật. Chưa thử vMix 29 và vMix ở máy khác. App vẫn khóa cho tới khi bạn cho phép từng máy.
+Ngày lập: 29/12/2026. Trạng thái: **đã thử với vMix 30.0.0.44 thật ngày 30/12/2026 trên máy phát triển, bằng bản 1.0.0**. Bản 2.0.0 chạy lại cùng ngày trên cùng máy: mọi mục tự động đạt, gồm bốn mục mới B19 đến B22, và diễn tập 6 phút. Kết quả ghi ở cột cuối của mục 5; chạy lại bằng `node tests/real-vmix.mjs`. A3, A4, A5 chưa bấm tay trong vMix, mới kiểm một phần bằng lệnh API: thang fader, REC, External, nguồn Output 2 đến 4 và Fullscreen. Chưa thấy MultiCorder và Fullscreen bật thật. Chưa thử vMix 29 và vMix ở máy khác. App vẫn khóa cho tới khi bạn cho phép từng máy.
 
 Phân công: phần mã và kiểm tra bằng vMix giả lập làm ở máy này. Phần thử với vMix thật do bạn làm trên máy khác, theo phiếu ở mục 5.
 
@@ -107,6 +107,10 @@ Bản này vẫn khóa nên không gửi gì vào vMix.
 | B16 | Rút mạng 30 giây khi đang phát, cắm lại | Đồng hồ vẫn đúng, **không gửi bù** lệnh cũ | Đạt. Rút 12 giây, nối lại sau khoảng 9 giây, không gửi bù |
 | B17 | Tắt vMix rồi mở lại khi app đang nối | Tự nối lại, không gửi lệnh lạ | **Chưa thử** với vMix thật |
 | B18 | Camera PTZ qua vMix: quay, thả tay, zoom, nét | Thả tay là dừng. Làm sau cùng, có người cạnh camera | **Chưa thử** |
+| B19 | Bấm đúp GO khi cue *Chờ GO* còn đang chạy | Sang cue kế ngay, chỉ đi một cue, lệnh chưa chạy của cue cũ bị bỏ. Cue *Tự động tiếp tục* không bị GO | Đạt (2.0.0). vMix đổi hình sau 96 ms, tính cả bấm đúp |
+| B20 | Sửa thời lượng và tên cue trên bảng khi đang phát, gõ cả chữ g, p, w | Lưu đúng, vMix không nhận lệnh nào, show vẫn chạy | Đạt (2.0.0) |
+| B21 | *Overlay thêm*: gõ tìm input, bật hai dòng chung kênh lần lượt, rồi Phát và Dừng | Dòng sau thay dòng trước, Dừng không tắt dòng đang bật | Đạt (2.0.0). Thay sau 39 ms, không thấy lần đọc nào trống overlay |
+| B22 | Bật overlay thêm và GO sớm qua HTTP API, hai máy cùng bấm GO | Như trên, hai máy cùng bấm chỉ đi một cue | Đạt (2.0.0). Mới gọi thẳng API, chưa dùng iPad hay Stream Deck thật |
 
 ### Phần C · Diễn tập
 
