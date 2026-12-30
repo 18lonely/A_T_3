@@ -161,7 +161,7 @@ test("tạm dừng giữ nguyên thời gian còn lại", async () => {
 });
 
 test("gõ chữ trong ô không chạy phím phát", async () => {
-  await page.locator("li .cue", { hasText: "Khách mời" }).locator(".cue-name").dblclick();
+  await page.locator("li .cue", { hasText: "Khách mời" }).locator(".cue-time").dblclick();
   const notes = dialog().getByLabel("Ghi chú", { exact: true });
   await notes.click();
   await notes.pressSequentially("pgw c PGW");
@@ -247,7 +247,7 @@ test("nối vMix chưa được phép thì chỉ tập dượt, không gửi l�
   await h.startSim("--no-push", "--as-real", "--version", "30.0.0.12");
   await connect();
   await bar().getByText("Khóa lệnh tới vMix này").waitFor();
-  await page.locator("li .cue", { hasText: "Hai" }).locator(".cue-name").click();
+  await page.locator("li .cue", { hasText: "Hai" }).locator(".cue-time").click();
   await press("p");
   await until(state, "holding");
   await shot("p12-khoa-vmix-that");
@@ -263,7 +263,7 @@ test("cho phép một vMix thật tại app, nhớ sau khi mở lại, khóa l�
   // Đang phát thì chưa mở khóa được, kể cả khi gọi thẳng vào lõi.
   const vmix = { host: "127.0.0.1", port: HTTP, version: 30 };
   const allow = (vmix) => invoke("allow_vmix", { vmix }).then(() => null, (error) => /playing|changed|unsupported/.exec(String(error))?.[0]);
-  await page.locator("li .cue", { hasText: "Hai" }).locator(".cue-name").click();
+  await page.locator("li .cue", { hasText: "Hai" }).locator(".cue-time").click();
   await press("p");
   await until(state, "holding");
   assert.equal(await locked().count(), 0);

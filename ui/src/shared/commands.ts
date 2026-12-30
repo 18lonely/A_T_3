@@ -224,7 +224,7 @@ export const emptyCue = (name: string): Cue => ({
   recording: "",
   notes: "",
   technicalNotes: "",
-  after: "continue",
+  after: "waitGo",
   items: [],
   overlays: [],
 });

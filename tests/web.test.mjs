@@ -215,6 +215,28 @@ test("hai máy cùng bấm GO chỉ đi một cue, đồng hồ hai máy và app
   await until(state, "idle");
 });
 
+test("cue Chờ GO đang chạy thì hai máy cùng bấm GO sớm cũng chỉ đi một cue", async () => {
+  const { plan } = await invoke("plan");
+  const lengthen = (length) => invoke("edit_plan", { edit: { type: "updateCue", cue: { ...plan.cues[0], length } } });
+  await lengthen(60);
+  await go(left).tap();
+  await until(state, "running");
+  await left.getByText("1/4 · Mở màn").waitFor();
+  await right.getByText("1/4 · Mở màn").waitFor();
+  await until(() => go(right).isEnabled(), true);
+  await left.waitForTimeout(350);
+  await Promise.all([go(left).tap(), go(right).tap()]);
+  await left.getByText("2/4 · Phỏng vấn khách mời").waitFor();
+  await left.waitForTimeout(200);
+  assert.equal((await invoke("playback")).cue, plan.cues[1].id);
+  await left.getByRole("button", { name: "Dừng", exact: true }).tap();
+  await until(state, "idle");
+  await lengthen(plan.cues[0].length);
+  // Máy thứ hai phải thấy đã dừng, và quá thời gian chống bấm đúp, thì GO kế tiếp mới là bắt đầu phát.
+  await right.locator('.transport[data-state="idle"]').waitFor();
+  await right.waitForTimeout(350);
+});
+
 test("đóng cửa sổ chính thì máy tính bảng vẫn điều khiển được show", async () => {
   await go(right).tap();
   await until(state, "holding");

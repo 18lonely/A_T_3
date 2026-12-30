@@ -65,8 +65,9 @@ pub enum Event {
     },
     Pause,
     Stop,
-    /// `held` là cue đang giữ mà người bấm nhìn thấy. Khác với cue đang giữ thật thì bỏ qua,
+    /// `held` là cue đang phát mà người bấm nhìn thấy. Khác với cue đang phát thật thì bỏ qua,
     /// để hai người cùng bấm chỉ đi một cue. Đang nghỉ thì bắt đầu phát từ cue `from`.
+    /// Cue Chờ GO còn đang chạy thì GO bỏ phần còn lại của nó và sang cue kế ngay.
     Go {
         held: Option<String>,
         from: Option<String>,
@@ -388,10 +389,16 @@ impl Engine {
                 self.play(from, now, world, out);
             }
             Some(run) => {
-                let waiting = run.phase != Phase::Running && run.paused.is_none();
+                let early = run.phase == Phase::Running;
+                let waits = !early
+                    || position(world.plan, &run.cue.id)
+                        .is_some_and(|i| world.plan.cues[i].after == AfterCue::WaitGo);
                 let same = held.is_none_or(|id| id == run.cue.id);
-                if waiting && same {
+                if waits && run.paused.is_none() && same {
                     self.last_go = Some(now);
+                    if early {
+                        out.push(Effect::CancelPending);
+                    }
                     self.leave(now, world, out);
                 }
             }

@@ -175,16 +175,48 @@ fn text_and_line_breaks_never_run() {
 fn waits_for_go_then_moves_on() {
     let mut s = stage(&[(5, WaitGo, &[None]), (5, Continue, &[None])]);
     s.play();
-    // Cue đang chạy, chưa giữ: GO không làm gì.
-    s.run(2000);
-    s.go(Some("1"));
-    assert_eq!(s.cue(), (State::Running, "1".into()));
-    s.run(60_000);
+    s.run(62_000);
     assert_eq!(s.cue(), (State::Holding, "1".into()));
     assert_eq!(s.status().remaining, None);
     s.go(Some("1"));
     assert_eq!(s.cue(), (State::Running, "2".into()));
     s.saw(&[(0, "1"), (0, "1a"), (62_000, "2"), (62_000, "2a")]);
+}
+
+#[test]
+fn go_leaves_a_waiting_cue_before_its_time() {
+    let mut s = stage(&[
+        (300, WaitGo, &[Some(5000), None]),
+        (300, WaitGo, &[]),
+        (10, Continue, &[]),
+        (10, LoopUntilGo, &[]),
+    ]);
+    s.play();
+    // Đang tạm dừng thì GO không làm gì.
+    s.run(1000);
+    s.send(Event::Pause);
+    s.go(Some("1"));
+    assert_eq!(s.cue(), (State::Paused, "1".into()));
+    s.play();
+    // Lệnh 1b chưa tới giờ thì bỏ luôn.
+    s.go(Some("1"));
+    s.saw(&[(0, "1"), (0, "1a"), (1000, "hủy"), (1000, "2")]);
+    assert_eq!(s.status().remaining, Some(300_000));
+    // Bấm đúp, và người thứ hai vẫn thấy cue 1.
+    s.run(200);
+    s.go(Some("2"));
+    s.run(200);
+    s.go(Some("1"));
+    assert_eq!(s.cue(), (State::Running, "2".into()));
+    s.go(Some("2"));
+    assert_eq!(s.cue(), (State::Running, "3".into()));
+    // Cue tự động tiếp tục, và vòng đầu của cue lặp, vẫn chạy hết giờ.
+    s.run(1000);
+    s.go(Some("3"));
+    assert_eq!(s.cue(), (State::Running, "3".into()));
+    s.run(9000);
+    s.go(Some("4"));
+    assert_eq!(s.cue(), (State::Running, "4".into()));
 }
 
 #[test]

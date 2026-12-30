@@ -275,7 +275,7 @@ impl Player {
         Ok(())
     }
 
-    /// `held` là cue đang giữ mà người bấm nhìn thấy (TC-12).
+    /// `held` là cue đang phát mà người bấm nhìn thấy (TC-12).
     pub fn go(&self, held: Option<String>, from: Option<String>) -> Result<(), PlayError> {
         self.0.ready()?;
         self.act(Event::Go { held, from });
@@ -460,21 +460,23 @@ impl Shared {
             inputs: inputs.as_ref(),
         };
         let was_playing = live.engine.playing();
-        let before = live.engine.status(self.now(), &world);
+        // Dùng một mốc giờ cho cả lần này, để thời gian còn lại chỉ khác khi có việc xảy ra.
+        let now = self.now();
+        let before = live.engine.status(now, &world);
         let was = before.state;
         let entry = match event {
             Event::Play { .. } if was == State::Paused => Some(Entry::Resume { source }),
             Event::Pause if matches!(was, State::Running | State::Looping) => {
                 Some(Entry::Pause { source })
             }
-            Event::Go { .. } if was != State::Running => Some(Entry::Go { source }),
+            Event::Go { .. } => Some(Entry::Go { source }),
             Event::Stop if was_playing => Some(Entry::Stop { source }),
             _ => None,
         };
-        let effects = live.engine.step(event, self.now(), &world);
+        let effects = live.engine.step(event, now, &world);
         // GO bấm đúp hoặc GO tới muộn không đổi gì thì không ghi.
         if let Some(entry) = entry
-            && live.engine.status(self.now(), &world) != before
+            && live.engine.status(now, &world) != before
         {
             self.journal.write(entry);
         }

@@ -7,7 +7,7 @@ import type { PlanView } from "../shared/bindings/PlanView";
 import type { ShowOverlay } from "../shared/bindings/ShowOverlay";
 import { itemIcon } from "../shared/commandIcons";
 import { itemLabel, waitsForInput } from "../shared/commands";
-import { dayClock, length } from "../shared/format";
+import { dayClock, length, parseLength } from "../shared/format";
 import { has, t } from "../shared/i18n";
 import { cueOverlayLabel, overlayWarning } from "../shared/overlays";
 import {
@@ -38,11 +38,18 @@ import { ContextMenu, Menu, MenuDelete } from "../shared/ui";
 
 export type ThumbSize = "small" | "medium" | "large";
 
+type CellName = "length" | "name" | "segment" | OptionalColumn | "notes" | "technicalNotes";
+type CellProblem = "editor-length-bad" | "edit-nameEmpty";
+export type CuePatch = Partial<Pick<Cue, CellName>>;
+
 export interface TimelineActions {
   select(id: string): void;
   edit(id: string): void;
   move(id: string, to: number): void;
   setAfter(cue: Cue, after: AfterCue): void;
+  patch(id: string, change: CuePatch): void;
+  /** Nói vì sao chữ vừa gõ vào ô không dùng được. */
+  reject(problem: CellProblem): void;
   insert(at: number): void;
   duplicate(cue: Cue, at: number): void;
   remove(cue: Cue): void;
@@ -55,6 +62,24 @@ export interface TimelineActions {
   run(item: CueItem): Promise<boolean>;
   editItem(cueId: string, itemId: string): void;
   setItems(cue: Cue, items: CueItem[]): void;
+}
+
+/** Độ dài tối đa, giống hộp thoại sửa cue. */
+const MAX_TEXT: Record<Exclude<CellName, "length">, number> = {
+  name: 100,
+  segment: 2000,
+  location: 500,
+  media: 500,
+  recording: 500,
+  notes: 2000,
+  technicalNotes: 2000,
+};
+
+/** Ô chữ nằm dưới chuột. Nút lệnh và nhãn overlay trong cột Phân đoạn không tính. */
+function cellAt(event: React.MouseEvent): CellName | undefined {
+  const target = event.target as HTMLElement;
+  if (target.closest(".item, .item-text")) return undefined;
+  return target.closest<HTMLElement>("[data-cell]")?.dataset.cell as CellName | undefined;
 }
 
 /** Bấm lại cùng một nút trong khoảng này là bấm đúp, không chạy hai lần. */
@@ -321,6 +346,40 @@ interface RowProps {
 const Row = memo(function Row(props: RowProps) {
   const { cue, index, last, start, end, selected, columns, known, locked, running, actions } = props;
   const position = index + 1;
+  const [editing, setEditing] = useState<CellName | null>(null);
+
+  /** Trả về lý do nếu chữ vừa gõ không dùng được. */
+  const save = (cell: CellName, text: string): CellProblem | null => {
+    if (cell === "length") {
+      const seconds = parseLength(text);
+      if (seconds === null) return "editor-length-bad";
+      if (seconds !== cue.length) actions.patch(cue.id, { length: seconds });
+      return null;
+    }
+    if (cell === "name" && text.trim() === "") return "edit-nameEmpty";
+    if (text !== cue[cell]) actions.patch(cue.id, { [cell]: text });
+    return null;
+  };
+  /** `step` là số ô cần đi tiếp, 0 là trở về dòng cue, `null` là người dùng đã bấm sang chỗ khác. */
+  const leave = (cell: CellName, step: number | null) => {
+    const cells: CellName[] = ["length", "name", "segment", ...(columns ? [...columns, "notes", "technicalNotes"] as const : [])];
+    const next = step ? cells[cells.indexOf(cell) + step] : undefined;
+    setEditing(next ?? null);
+    if (step !== null && !next) document.getElementById(`cue-${cue.id}`)?.focus({ preventScroll: true });
+  };
+  const input = (cell: CellName) =>
+    editing === cell && (
+      <CellInput
+        key={cell}
+        label={t(`plan-col-${cell}`)}
+        initial={cell === "length" ? length(cue.length) : cue[cell]}
+        max={cell === "length" ? 12 : MAX_TEXT[cell]}
+        multiline={cell !== "length" && cell !== "name"}
+        onSave={(text) => save(cell, text)}
+        onReject={actions.reject}
+        onLeave={(step) => leave(cell, step)}
+      />
+    );
   return (
     <>
       <div
@@ -332,8 +391,13 @@ const Row = memo(function Row(props: RowProps) {
         data-running={running ?? undefined}
         aria-label={`${position}. ${cue.name}`}
         style={{ "--cue": cue.color ? `var(--cue-${cue.color})` : "transparent" } as CSSProperties}
-        onClick={() => actions.select(cue.id)}
-        onDoubleClick={() => actions.edit(cue.id)}
+        // Lần bấm đầu chỉ chọn cue, để bấm chọn rồi nhấn G hay P không gõ nhầm chữ vào ô.
+        onClick={(event) => {
+          const cell = selected && cellAt(event);
+          if (cell) setEditing(cell);
+          actions.select(cue.id);
+        }}
+        onDoubleClick={(event) => !cellAt(event) && actions.edit(cue.id)}
       >
         <span className="cue-position">
           <span
@@ -352,21 +416,27 @@ const Row = memo(function Row(props: RowProps) {
             <Clock seconds={end} />
           </small>
         </span>
-        <span className="cue-length">{length(cue.length)}</span>
-        <span className="cue-name">{cue.name}</span>
-        <div className="cue-segment">
-          {cue.segment && <p>{cue.segment}</p>}
+        <span className="cue-length" data-cell="length">
+          {input("length") || length(cue.length)}
+        </span>
+        <span className="cue-name" data-cell="name">
+          {input("name") || cue.name}
+        </span>
+        <div className="cue-segment" data-cell="segment">
+          {input("segment") || (cue.segment && <p>{cue.segment}</p>)}
           <Items cue={cue} known={known} show={props.show} current={props.item} problems={props.problems} />
         </div>
         {columns?.map((column) => (
-          <span key={column} className="cue-text">
-            {cue[column]}
+          <span key={column} className="cue-text" data-cell={column}>
+            {input(column) || cue[column]}
           </span>
         ))}
         {columns && (
-          <span className="cue-text">
-            {cue.notes}
-            {cue.technicalNotes && <em>{cue.technicalNotes}</em>}
+          <span className="cue-text" data-cell="notes">
+            {input("notes") || cue.notes}
+            {(cue.technicalNotes || editing === "technicalNotes") && (
+              <em data-cell="technicalNotes">{input("technicalNotes") || cue.technicalNotes}</em>
+            )}
           </span>
         )}
         <Menu label={t("cue-menu", { position })} className="icon-button" trigger={<MoreIcon aria-hidden />}>
@@ -435,6 +505,62 @@ const Row = memo(function Row(props: RowProps) {
     </>
   );
 });
+
+/** Ô nhập ngay trên bảng. Enter hoặc bấm ra ngoài là lưu, Esc là hủy, Tab lưu rồi sang ô kế. */
+function CellInput(props: {
+  label: string;
+  initial: string;
+  max: number;
+  multiline: boolean;
+  onSave: (text: string) => CellProblem | null;
+  onReject: (problem: CellProblem) => void;
+  onLeave: (step: number | null) => void;
+}) {
+  const [text, setText] = useState(props.initial);
+  const [bad, setBad] = useState(false);
+  // Đóng ô bằng phím cũng làm ô mất con trỏ, nhưng chỉ được lưu một lần.
+  const closed = useRef(false);
+  const leave = (step: number | null) => {
+    if (closed.current) return;
+    const problem = props.onSave(text);
+    if (problem) {
+      props.onReject(problem);
+      setBad(true);
+      // Còn con trỏ trong ô thì để người dùng sửa tiếp. Đã bấm đi chỗ khác thì giữ giá trị cũ.
+      if (step !== null) return;
+    }
+    closed.current = true;
+    props.onLeave(step);
+  };
+  const field = {
+    className: "cell-input",
+    "aria-label": props.label,
+    "aria-invalid": bad,
+    autoFocus: true,
+    maxLength: props.max,
+    value: text,
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setText(event.target.value);
+      setBad(false);
+    },
+    onBlur: () => leave(null),
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === "Escape") {
+        closed.current = true;
+        props.onLeave(0);
+      } else if (event.key === "Tab") leave(event.shiftKey ? -1 : 1);
+      else if (event.key === "Enter" && !event.ctrlKey && !(props.multiline && event.shiftKey)) leave(0);
+      else return;
+      event.preventDefault();
+    },
+  };
+  return props.multiline ? (
+    <textarea rows={1} {...field} onFocus={(event) => event.target.setSelectionRange(text.length, text.length)} />
+  ) : (
+    <input {...field} onFocus={(event) => event.target.select()} />
+  );
+}
 
 function Clock({ seconds }: { seconds: number }) {
   return (

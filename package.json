@@ -13,7 +13,7 @@
     "build:debug": "cargo build -p vmix-sim -p device-sim && tauri build --debug --no-bundle",
     "build:manual": "node scripts/manual.mjs",
     "build:installer": "node scripts/installer.mjs",
-    "test:desktop": "node --test --test-concurrency=7 tests/desktop.test.mjs tests/play.test.mjs tests/overlay.test.mjs tests/command.test.mjs tests/control.test.mjs tests/log.test.mjs tests/outputs.test.mjs tests/web.test.mjs tests/tally.test.mjs tests/score.test.mjs tests/companion.test.mjs tests/ready.test.mjs && node --test --test-concurrency=1 tests/ptz.test.mjs tests/track.test.mjs tests/list.test.mjs tests/controls.test.mjs tests/mixer.test.mjs tests/mock.test.mjs tests/plan.test.mjs tests/replay.test.mjs tests/background.test.mjs",
+    "test:desktop": "node --test --test-concurrency=7 tests/desktop.test.mjs tests/play.test.mjs tests/overlay.test.mjs tests/command.test.mjs tests/control.test.mjs tests/log.test.mjs tests/outputs.test.mjs tests/web.test.mjs tests/tally.test.mjs tests/score.test.mjs tests/companion.test.mjs tests/ready.test.mjs && node --test --test-concurrency=1 tests/ptz.test.mjs tests/track.test.mjs tests/list.test.mjs tests/controls.test.mjs tests/mixer.test.mjs tests/mock.test.mjs tests/plan.test.mjs tests/inline.test.mjs tests/replay.test.mjs tests/background.test.mjs",
     "test:perf": "node tests/perf.mjs && node tests/perf-track.mjs"
   },
   "dependencies": {

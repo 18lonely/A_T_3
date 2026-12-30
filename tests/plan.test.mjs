@@ -24,12 +24,16 @@ const menu = async (position, item) => {
   await page.getByRole("button", { name: `Thao tác với cue ${position}`, exact: true }).click();
   await button(item).click();
 };
+/** Bấm Thêm cue rồi gõ thẳng vào bảng. */
 const addCue = async (name, length) => {
+  const count = await cues().count();
   await button("Thêm cue", page.locator(".toolbar")).click();
-  await dialog().getByLabel("Cue", { exact: true }).fill(name);
-  await dialog().getByLabel("Thời lượng").fill(length);
-  await button("Lưu", dialog()).click();
-  await dialog().waitFor({ state: "detached" });
+  await until(() => cues().count(), count + 1);
+  await cues().last().locator(".cue-length").click();
+  await page.keyboard.insertText(length);
+  await page.keyboard.press("Tab");
+  await page.keyboard.insertText(name);
+  await page.keyboard.press("Enter");
 };
 
 before(async () => {
@@ -57,10 +61,12 @@ test("tạo kế hoạch, thêm cue, tính giờ qua nửa đêm", async () => {
   await dialog().waitFor({ state: "detached" });
 
   await button("Thêm cue", page.locator(".toolbar")).click();
+  await until(names, ["Cue 1"]);
+  await menu(1, "Sửa cue");
   await dialog().getByLabel("Đồ họa").fill("Mở màn");
   await dialog().getByLabel("Thời lượng").fill("15'30");
   await see("Đọc là 15:30");
-  await dialog().getByLabel("Chờ GO").check();
+  assert.equal(await dialog().getByLabel("Chờ GO").isChecked(), true, "cue mới mặc định Chờ GO");
   await dialog().getByLabel("Ngọc lam").check();
   await dialog().getByLabel("Ghi chú", { exact: true }).fill("- Nhắc MC");
   await shot("p3-sua-cue");
@@ -71,7 +77,7 @@ test("tạo kế hoạch, thêm cue, tính giờ qua nửa đêm", async () => {
 });
 
 test("đóng trình sửa khi chưa lưu thì hỏi lại", async () => {
-  await page.locator(".cue-name", { hasText: "Mở màn" }).dblclick();
+  await cues().nth(0).locator(".cue-time").dblclick();
   await dialog().getByLabel("Đồ họa").fill("Sửa dở");
   await page.keyboard.press("Escape");
   await see("Bỏ các thay đổi?");
@@ -120,7 +126,7 @@ test("kéo input vào cue và soạn lệnh", async () => {
   await input.dragTo(cues().nth(2));
   await cues().nth(2).locator(".item", { hasText: "Cut: Phóng sự" }).waitFor();
 
-  await page.locator(".cue-name", { hasText: "Phỏng vấn" }).dblclick();
+  await cues().nth(2).locator(".cue-time").dblclick();
   await dialog().getByRole("tab", { name: "Lệnh (1)" }).click();
   await button("Thêm vào cue", dialog()).click();
   await see("Chọn một input để thêm lệnh này.");

@@ -74,7 +74,7 @@
 <dt>Thanh phát</dt><dd><b>Phát</b>, <b>GO</b>, <b>Dừng</b>, <b>Chờ</b>, <b>Lặp</b>, thời gian còn lại của cue kèm vạch tiến độ, và <b>CAT</b>, <b>OVL</b>, <b>Hẹn giờ</b>.</dd>
 <dt>Thanh bảng</dt><dd>Ở mép phải, bật tắt bốn bảng <b>vMix</b>, <b>PTZ</b>, <b>Replay</b>, <b>Mixer</b>. Cửa sổ hẹp thì thanh này nằm ngang phía trên timeline.</dd>
 <dt>Timeline</dt><dd>Các cue theo thứ tự, kèm giờ bắt đầu và kết thúc do app tự tính. Xem dạng <b>Bảng</b> hoặc <b>Danh sách</b>.</dd>
-<dt>Bảng vMix</dt><dd>Program, Preview và mọi input. Hình trong hai ô Program và Preview là <strong>ảnh tĩnh</strong>, có thể cũ hơn hình thật, nên hãy theo dõi hình trên màn hình của vMix. Cửa sổ thấp hoặc mở nhiều bảng xếp chồng thì hai ô chỉ hiện tên. Mỗi input có bốn nút: đưa vào Preview, Cut, phát lại từ đầu, phát hoặc tạm dừng.</dd>
+<dt>Bảng vMix</dt><dd>Preview bên trái, Program bên phải, rồi tới mọi input. Hình trong hai ô Preview và Program là <strong>ảnh tĩnh</strong>, có thể cũ hơn hình thật, nên hãy theo dõi hình trên màn hình của vMix. Cửa sổ thấp hoặc mở nhiều bảng xếp chồng thì hai ô chỉ hiện tên. Mỗi input có bốn nút: đưa vào Preview, Cut, phát lại từ đầu, phát hoặc tạm dừng.</dd>
 </dl>
 <p>Màu <span class="red">đỏ</span> là đang lên sóng hoặc đang chờ GO. Màu <span class="green">xanh lá</span> là đang ở Preview, hoặc nút GO đã sẵn sàng.</p>
 </section>
@@ -91,16 +91,19 @@
 </ul>
 <h3>Cue</h3>
 <ul>
-<li><b>Thêm cue</b> ở đầu timeline. Bấm đúp vào cue để sửa. Kéo tay cầm ở đầu dòng để đổi thứ tự.</li>
+<li>Bấm <b>Thêm cue</b> ở đầu timeline là có ngay một cue mới, dài 5 phút, đặt sẵn <b>Chờ GO</b>. Kéo tay cầm ở đầu dòng để đổi thứ tự.</li>
+<li><strong>Sửa ngay trên bảng</strong>: bấm lần đầu để chọn cue, bấm vào ô của cue đang chọn để gõ. Sửa được thời lượng, tên cue, phân đoạn, ghi chú và các cột đang hiện. <kbd>Enter</kbd> hoặc bấm ra ngoài để lưu, <kbd>Esc</kbd> để bỏ, <kbd>Tab</kbd> để lưu rồi sang ô kế, <kbd>Shift+Enter</kbd> để xuống dòng. Từ ô ghi chú, nhấn <kbd>Tab</kbd> để sang ghi chú kỹ thuật.</li>
+<li>Giờ bắt đầu và kết thúc do app tự tính từ thời lượng, nên không gõ vào được.</li>
+<li>Màu, overlay và lệnh nằm trong hộp sửa cue: chọn <b>Sửa cue</b> trong menu ba chấm, hoặc bấm đúp vào cột giờ.</li>
 <li>Menu ba chấm của cue có <b>Phát từ cue này</b>, <b>Chèn cue phía trước</b>, <b>Chèn cue phía sau</b>, <b>Nhân bản</b>, <b>Xóa cue</b>.</li>
-<li>Khi đang phát, không đổi được thứ tự, không thêm và không xóa được cue.</li>
+<li>Khi đang phát, không đổi được thứ tự, không thêm và không xóa được cue. Chữ và thời lượng thì vẫn sửa được.</li>
 </ul>
 <figure><img src="img/sua-cue.png" alt="Hộp sửa cue, tab Dữ liệu cơ bản"></figure>
 <p><b>Sau cue này</b> quyết định việc xảy ra khi hết giờ:</p>
 <table>
 <tr><th>Chọn</th><th>Hết giờ thì</th></tr>
 <tr><td><b>Tự động tiếp tục</b></td><td>Chạy ngay cue kế.</td></tr>
-<tr><td><b>Chờ GO</b></td><td>Dừng lại, hiện <b>CHỜ GO</b> màu đỏ, đợi bấm GO.</td></tr>
+<tr><td><b>Chờ GO</b></td><td>Dừng lại, hiện <b>CHỜ GO</b> màu đỏ, đợi bấm GO. Chưa hết giờ mà bấm GO thì sang cue kế ngay.</td></tr>
 <tr><td><b>Lặp đến khi GO</b></td><td>Chạy lại chính cue đó tới khi bấm GO.</td></tr>
 </table>
 <h3>Lệnh trong cue</h3>
@@ -133,6 +136,7 @@
 <li>Chọn cue muốn bắt đầu bằng cách bấm vào tên cue, rồi bấm <b>Phát</b> hoặc phím <kbd>P</kbd>.</li>
 <li>App chạy từng lệnh theo giờ, cue đang chạy có khung sáng.</li>
 <li>Tới chỗ chờ, thanh phát hiện <b>CHỜ GO</b> và nút GO chuyển xanh lá. Bấm <b>GO</b> hoặc phím <kbd>G</kbd> để sang cue kế.</li>
+<li>Cue đặt <b>Chờ GO</b> thì không cần đợi hết giờ: bấm <b>GO</b> lúc nào cũng được, các lệnh chưa chạy của cue đó bị bỏ. Cue đặt <b>Tự động tiếp tục</b> chạy hết giờ mới sang cue kế.</li>
 </ol>
 <figure><img src="img/cho-go.png" alt="Đang chờ GO: thanh phát hiện chữ CHỜ GO màu đỏ, nút GO màu xanh lá"></figure>
 <ul>

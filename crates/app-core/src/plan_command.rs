@@ -12,7 +12,7 @@ pub type EditPlan = Arc<dyn Fn(PlanEdit) -> Result<(), EditError> + Send + Sync>
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PlanCommand {
-    /// `held` là cue đang giữ mà người bấm nhìn thấy (TC-12), `from` là nơi bắt đầu khi nghỉ.
+    /// `held` là cue đang phát mà người bấm nhìn thấy (TC-12), `from` là nơi bắt đầu khi nghỉ.
     Go {
         held: Option<String>,
         from: Option<String>,

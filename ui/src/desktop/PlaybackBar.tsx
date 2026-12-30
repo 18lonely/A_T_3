@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { PlanBackend } from "../shared/backend";
 import type { Plan } from "../shared/bindings/Plan";
 import type { PlaybackView } from "../shared/bindings/PlaybackView";
-import { isPlaying, useCountdown, waitsForGo } from "../shared/countdown";
+import { goesEarly, isPlaying, useCountdown, waitsForGo } from "../shared/countdown";
 import { dayClock, length } from "../shared/format";
 import { t } from "../shared/i18n";
 import {
@@ -44,6 +44,7 @@ export function PlaybackBar(props: Props) {
   const waiting = waitsForGo(view);
   const index = plan.cues.findIndex((cue) => cue.id === view.cue);
   const cue = plan.cues[index];
+  const early = goesEarly(view, cue?.after);
   const next = plan.cues[index + 1] ?? (view.repeat ? plan.cues[0] : undefined);
   const from = plan.cues.findIndex((c) => c.id === selected);
   const seconds = useCountdown(view.remainingMs, state === "running" || state === "looping", view);
@@ -77,8 +78,8 @@ export function PlaybackBar(props: Props) {
           type="button"
           className="go"
           data-ready={waiting}
-          disabled={!canStart || state === "running" || state === "paused"}
-          title={blocked ?? t(waiting ? "play-go-help" : playing ? "play-go-running" : "play-go-idle")}
+          disabled={!canStart || (playing && !waiting && !early)}
+          title={blocked ?? t(waiting ? "play-go-help" : early ? "play-go-early" : playing ? "play-go-running" : "play-go-idle")}
           onClick={onGo}
         >
           <GoIcon aria-hidden />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { PlaybackView } from "../shared/bindings/PlaybackView";
 import type { Surface } from "../shared/bindings/Surface";
-import { isPlaying, useCountdown, waitsForGo } from "../shared/countdown";
+import { goesEarly, isPlaying, useCountdown, waitsForGo } from "../shared/countdown";
 import { clock, length } from "../shared/format";
 import { t } from "../shared/i18n";
 import { GoIcon, PauseIcon, PlayIcon, StopIcon, WaitGoIcon } from "../shared/icons";
@@ -21,6 +21,8 @@ export function Transport(props: {
   const seconds = useCountdown(playback.remainingMs, active, playback);
   const index = surface.cues.findIndex((cue) => cue.id === playback.cue);
   const cue = surface.cues[index];
+  const playing = isPlaying(playback);
+  const early = goesEarly(playback, cue?.after);
   const next = surface.cues[index + 1] ?? (playback.repeat ? surface.cues[0] : undefined);
   const run = (cmd: string, options?: { held?: string | null }) =>
     void backend.plan(cmd, options).catch((error) => onError(t("play-failed"), error));
@@ -35,14 +37,14 @@ export function Transport(props: {
         type="button"
         className="go"
         data-ready={waiting}
-        disabled={empty || state === "running" || state === "paused"}
-        // Gửi kèm cue đang giữ mà người bấm thấy, để hai máy cùng bấm chỉ đi một cue (TC-12).
-        onClick={(event) => event.detail < 2 && run("go", { held: waiting ? playback.cue : null })}
+        disabled={empty || (playing && !waiting && !early)}
+        // Gửi kèm cue đang phát mà người bấm thấy, để hai máy cùng bấm chỉ đi một cue (TC-12).
+        onClick={(event) => event.detail < 2 && run("go", { held: playing ? playback.cue : null })}
       >
         <GoIcon aria-hidden />
         GO
       </button>
-      <button type="button" disabled={!isPlaying(playback)} onClick={() => run("stop")}>
+      <button type="button" disabled={!playing} onClick={() => run("stop")}>
         <StopIcon aria-hidden />
         {t("play-stop")}
       </button>

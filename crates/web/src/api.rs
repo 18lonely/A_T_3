@@ -401,7 +401,7 @@ struct Command {
     cmd: String,
     #[serde(default)]
     value: Value,
-    /// Cue đang giữ mà người bấm nhìn thấy, để hai máy cùng bấm GO chỉ đi một cue (TC-12).
+    /// Cue đang phát mà người bấm nhìn thấy, để hai máy cùng bấm GO chỉ đi một cue (TC-12).
     #[serde(default)]
     held: Option<String>,
     /// Nơi bắt đầu khi đang nghỉ.

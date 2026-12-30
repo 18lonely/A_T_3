@@ -67,7 +67,7 @@ try {
   await shot("menu", page, { clip: { x: 0, y: 0, width: 460, height: 300 } });
   await page.keyboard.press("Escape");
 
-  await page.locator("li .cue").nth(1).dblclick();
+  await page.locator("li .cue").nth(1).locator(".cue-time").dblclick();
   await dialog().waitFor();
   await shot("sua-cue", dialog());
   await dialog().getByRole("tab", { name: /^Lệnh/ }).click();

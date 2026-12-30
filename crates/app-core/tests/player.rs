@@ -176,6 +176,34 @@ fn serde_json_event(line: &str) -> &str {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn go_before_time_is_logged_once_and_drops_the_rest() {
+    let dir = tempfile::tempdir().unwrap();
+    let sim = sim();
+    let Rig {
+        player,
+        connection: _keep,
+    } = rig(&sim, Some(dir.path())).await;
+    let items = vec![command("Cut", 2, Some(500)), command("Cut", 4, None)];
+    player.set_plan(Some(plan(vec![
+        (300, AfterCue::WaitGo, items),
+        (300, AfterCue::Continue, vec![command("Cut", 3, None)]),
+    ])));
+    player.play(None).unwrap();
+    sleep(Duration::from_millis(100)).await;
+    player.go(Some("1".into()), None).unwrap();
+    assert_eq!(player.view().cue.as_deref(), Some("2"));
+    sleep(Duration::from_millis(700)).await;
+    // Cue tự động tiếp tục: GO không làm gì và không ghi nhật ký.
+    player.go(Some("2".into()), None).unwrap();
+    assert_eq!(player.view().cue.as_deref(), Some("2"));
+    assert_eq!(sent(&sim), ["Cut&Input=#2", "Cut&Input=#3"]);
+    let file = std::fs::read_dir(dir.path()).unwrap().next().unwrap();
+    let log = std::fs::read_to_string(file.unwrap().path()).unwrap();
+    let events = log.lines().map(serde_json_event);
+    assert_eq!(events.filter(|event| *event == "go").count(), 1, "{log}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn command_leaves_within_30_ms_of_go() {
     let sim = sim();
     let Rig {

@@ -126,6 +126,7 @@ export const tauriBackend: PlanBackend = {
   closePlan: () => invoke("close_plan"),
   readModule: (path) => invoke("read_module", { path }),
   insertModule: (at) => invoke("insert_module", { at }),
+  plan: () => invoke("plan"),
   editPlan: (edit) => invoke("edit_plan", { edit }),
   undo: () => invoke("undo"),
   redo: () => invoke("redo"),

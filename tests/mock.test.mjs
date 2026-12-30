@@ -94,7 +94,7 @@ test("nút lệnh trong timeline có ảnh, lưu kèm trong file và bản HTML"
   await button("Bảng").click();
   await button("Nhỏ (S)").click();
 
-  await page.locator(".cue-name", { hasText: "Cam 1" }).dblclick();
+  await page.locator("li .cue", { hasText: "Cam 1" }).first().locator(".cue-time").dblclick();
   await dialog().getByRole("tab", { name: "Lệnh (1)" }).click();
   await page.locator(".command-name img.thumb").waitFor();
   await page.locator(".command-name").click();

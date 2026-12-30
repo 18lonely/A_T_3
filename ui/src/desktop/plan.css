@@ -362,6 +362,8 @@ li .cue[aria-current="true"]:not([data-running]) {
 }
 .timeline[data-layout="list"] .cue-segment {
   display: flex;
+  /* Chưa có chữ vẫn phải bấm vào được để gõ. */
+  min-height: 28px;
   gap: 12px;
   overflow: hidden;
 }
@@ -394,6 +396,50 @@ li .cue[aria-current="true"]:not([data-running]) {
 }
 .cue > .icon-button {
   height: 28px;
+}
+/* Cue đang chọn thì bấm vào ô chữ là sửa được ngay. */
+li .cue[aria-current="true"] [data-cell] {
+  cursor: text;
+}
+.cue-segment[data-cell] .items {
+  cursor: default;
+}
+/* Phủ ra ngoài lề ô, để chữ đứng yên khi chuyển sang sửa. */
+.cell-input {
+  display: block;
+  width: calc(100% + 10px);
+  margin: -4px -5px;
+  padding: 3px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: inherit;
+}
+textarea.cell-input {
+  /* Cao theo số dòng đang gõ. */
+  field-sizing: content;
+  resize: none;
+}
+.cell-input[aria-invalid="true"] {
+  border-color: var(--warning);
+}
+.cue-text em > .cell-input {
+  margin-block: 2px 0;
+}
+.cell-input + .items {
+  margin-top: 8px;
+}
+.cue-segment > .cell-input {
+  margin: 0;
+  width: 100%;
+}
+.timeline[data-layout="list"] .cue-segment > .cell-input {
+  flex: 0 0 45%;
+  width: auto;
+  max-height: 28px;
 }
 
 .cue-head > .cue-position {

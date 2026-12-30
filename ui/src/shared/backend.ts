@@ -190,6 +190,8 @@ export interface PlanBackend extends Backend, ScoreBackend {
   /** Nối kế hoạch con vừa đọc. Trả về mã cue đầu tiên của phần mới. */
   insertModule(at: number): Promise<string | null>;
   /** Trả về mã của cue vừa chèn. Ném `EditError`. */
+  /** Bản mới nhất trong lõi, có thể mới hơn bản `watchPlan` vừa gửi. */
+  plan(): Promise<PlanView>;
   editPlan(edit: PlanEdit): Promise<string | null>;
   /** Ném `EditError` khi đang phát và bước này đổi thứ tự cue. */
   undo(): Promise<void>;

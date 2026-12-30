@@ -26,7 +26,7 @@ Không có máy chủ đó thì app tự chụp bằng `SnapshotInput`, chỉ kh
 | Phím | Việc |
 |---|---|
 | `P` | Phát từ cue đang chọn, tạm dừng, phát tiếp |
-| `G` | GO: sang cue kế khi đang chờ, hoặc bắt đầu phát |
+| `G` | GO: sang cue kế khi đang chờ hoặc khi cue Chờ GO còn đang chạy, hoặc bắt đầu phát |
 | `W` | Bật, tắt Chờ GO cho cue đang chạy |
 | `1` đến `9`, `0` | Đưa input 1–10 lên Preview |
 | `F1` đến `F10` | Cut input 1–10 vào Program |
@@ -39,6 +39,7 @@ Không có máy chủ đó thì app tự chụp bằng `SnapshotInput`, chỉ kh
 Từ dòng `1` trở xuống là phím tắt vMix: tắt được ở menu *Tiện ích → Phím tắt…* trên thanh trên cùng, không chạy khi đang gõ hoặc khi mất kết nối.
 
 Bấm nút lệnh trên timeline là **gửi ngay**, bấm chuột phải để sửa, nhân bản, xóa. Muốn chọn cue thì bấm vào tên cue hoặc chỗ trống.
+Bấm vào ô chữ của cue **đang chọn** là sửa ngay trên bảng (`CellInput` trong `Timeline.tsx`). Mỗi ô là một bước hoàn tác. Lúc đang gõ, các phím tắt nhường ô nhập.
 Nút có khung đỏ nền đỏ nhạt là input của lệnh đang lên Program, khung xanh lá là đang ở Preview.
 
 Fade âm lượng, bus bật thêm khi input lên Program và tự đặt mọi video về đầu trước khi phát nằm trong *Thông tin*, mặc định đều tắt.
@@ -192,8 +193,8 @@ curl.exe -N "http://127.0.0.1:8570/api/events?pin=1234"
 
 | Đường dẫn | Nội dung gửi |
 |---|---|
-| `/api/fire` | `buttonId`: mã lệnh trong `/api/surface`, `ovl:1` đến `ovl:8`, `cat:Red`. `alt`: `restart` hoặc `playpause` |
-| `/api/plan/cmd` | `cmd`, `value`. Lệnh `go` nhận thêm `held` là mã cue đang giữ. `cue` nhận số cue từ 1 |
+| `/api/fire` | `buttonId`: mã lệnh trong `/api/surface`, `ovl:1` đến `ovl:8`, `extra:<mã>` cho dòng overlay thêm (mã ở `overlays.extras` của `/api/surface`), `cat:Red`. `alt`: `restart` hoặc `playpause` |
+| `/api/plan/cmd` | `cmd`, `value`. Lệnh `go` nhận thêm `held` là mã cue đang phát mà người bấm thấy; khác với cue đang phát thật thì bị bỏ qua. Không gửi `held` thì hai lần `go` cách nhau quá 300 ms sẽ đi hai cue nếu cue sau đặt Chờ GO, kể cả khi nó chưa hết giờ. `cue` nhận số cue từ 1 |
 | `/api/mixer/set` | `id`: `bus:M`, `input:<khóa>`, `group:<mã>`. Kèm `level` 0–100, `step` (tăng giảm so với mức hiện tại) hoặc `on` |
 | `/api/mixer/fn` | `fn`: `StartRecording`, `StopStreaming`, `FadeToBlackOn`, `SetOutput2`… Hàm ngoài danh sách cho phép bị từ chối |
 | `/api/replay/cmd` | `cmd`, `value`. Thêm `quick` với `{"camera":2,"seconds":10}` |
@@ -290,7 +291,7 @@ Thử RTSP và SRT với ffmpeg thật và hình H.264, vẫn chỉ trong máy n
 $env:FFMPEG = "C:\đường\dẫn\ffmpeg.exe"; node --test tests/ffmpeg.test.mjs
 ```
 
-`test:desktop` có hai phần. Các file `ptz`, `track`, `list`, `controls`, `mixer`, `mock`, `plan`, `replay`, `background` chạy lần lượt ở phần sau: chúng giữ hoặc kéo chuột, hay cần cửa sổ của mình đứng trước. Cửa sổ của file khác mở lên đúng lúc đó sẽ lấy mất focus, làm mất thao tác kéo và làm camera dừng (đúng BR-36). Viết thêm bài thử có giữ chuột thì đưa file đó vào phần này. Trong lúc chạy đừng dùng máy.
+`test:desktop` có hai phần. Các file `ptz`, `track`, `list`, `controls`, `mixer`, `mock`, `plan`, `inline`, `replay`, `background` chạy lần lượt ở phần sau: chúng giữ hoặc kéo chuột, hay cần cửa sổ của mình đứng trước. Cửa sổ của file khác mở lên đúng lúc đó sẽ lấy mất focus, làm mất thao tác kéo và làm camera dừng (đúng BR-36). Viết thêm bài thử có giữ chuột thì đưa file đó vào phần này. Trong lúc chạy đừng dùng máy.
 
 Chạy `cargo test` một mình, đừng dựng bộ cài hay chạy bài khác cùng lúc: các ca tự bám khuôn mặt đo thời gian thật, máy đói CPU thì app báo hình chậm và không lái, nên ca thử hỏng.
 

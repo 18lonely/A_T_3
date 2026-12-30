@@ -72,7 +72,7 @@ import {
   VmixIcon,
   WarningIcon,
 } from "../shared/icons";
-import { isPlaying, waitsForGo } from "../shared/countdown";
+import { goesEarly, isPlaying, waitsForGo } from "../shared/countdown";
 import { Logo } from "../shared/Logo";
 import { categoryLabel, refId } from "../shared/overlays";
 import { isFunctionKey, vmixKey } from "../shared/vmixKeys";
@@ -100,7 +100,7 @@ import { PtzPanel } from "./PtzPanel";
 import { ScoreDialog } from "./ScoreDialog";
 import { SettingsDialog, type SettingsTab } from "./SettingsDialog";
 import { StatusBar } from "./StatusBar";
-import { Timeline, type ThumbSize, type TimelineActions } from "./Timeline";
+import { Timeline, type CuePatch, type ThumbSize, type TimelineActions } from "./Timeline";
 import { LevelContext, LevelStore } from "../shared/levels";
 import { useMixerActions } from "../shared/Mixer";
 import { TallyContext, TallyStore } from "../shared/tally";
@@ -426,10 +426,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
       const count = latest.current.view?.plan?.cues.length ?? 0;
       const cue = emptyCue(t("cue-default-name", { number: count + 1 }));
       const { inserted } = await edit({ type: "insertCue", at, cue });
-      if (inserted) {
-        setSelected(inserted);
-        setDialog({ type: "cue", id: inserted });
-      }
+      if (inserted) setSelected(inserted);
     },
     [edit],
   );
@@ -456,6 +453,21 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
     [edit],
   );
 
+  const patches = useRef(Promise.resolve());
+  /**
+   * Sửa vài ô của một cue. Tab nhanh qua nhiều ô thì bản kế hoạch ở đây còn cũ, nên mỗi lần sửa
+   * đợi lần trước xong rồi đọc lại cue từ lõi, để không ghi đè ô vừa sửa.
+   */
+  const patchCue = useCallback(
+    (id: string, change: CuePatch) => {
+      patches.current = patches.current.catch(() => {}).then(async () => {
+        const cue = (await backend.plan()).plan?.cues.find((c) => c.id === id);
+        if (cue) await edit({ type: "updateCue", cue: { ...cue, ...change } });
+      });
+    },
+    [backend, edit],
+  );
+
   const actions = useMemo<TimelineActions>(
     () => ({
       select: setSelected,
@@ -468,6 +480,8 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
         void edit({ type: "moveCue", id, to });
       },
       setAfter: (cue, after) => void edit({ type: "setAfter", id: cue.id, after }),
+      patch: patchCue,
+      reject: (problem) => toast({ tone: "error", title: t("edit-failed"), body: t(problem) }),
       playFrom: (id) => {
         setSelected(id);
         start(backend.play(id));
@@ -497,7 +511,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
       },
       setItems: (cue, items) => void edit({ type: "updateCue", cue: { ...cue, items } }),
     }),
-    [addInput, backend, edit, insertCue, run, start, toast],
+    [addInput, backend, edit, insertCue, patchCue, run, start, toast],
   );
   const addToSelected = useCallback(
     (key: string) => {
@@ -573,8 +587,10 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
 
   const from = plan?.cues.some((cue) => cue.id === selected) ? selected : null;
   const go = () => {
-    if (!playback || playback.state === "running" || playback.state === "paused") return;
-    start(backend.go(waitsForGo(playback) ? playback.cue : null, from));
+    if (!playback) return;
+    const cue = plan?.cues.find((c) => c.id === playback.cue);
+    if (playing && !waitsForGo(playback) && !goesEarly(playback, cue?.after)) return;
+    start(backend.go(playing ? playback.cue : null, from));
   };
   const play = () => {
     if (playback?.state !== "holding") start(backend.play(playing ? null : from));

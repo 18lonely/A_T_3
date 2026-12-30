@@ -103,7 +103,7 @@ test("chọn overlay trong trình sửa cue, báo trước khi không hiện đ�
   await page.getByLabel("Bật kênh 1 khi phát").click();
   await until(() => page.getByLabel("Chế độ của kênh 1").inputValue(), "always");
   await press("Escape");
-  await page.locator("li .cue").nth(1).locator(".cue-name").dblclick();
+  await page.locator("li .cue").nth(1).locator(".cue-time").dblclick();
   await button("Thêm overlay", dialog()).click();
   await dialog().getByText("Input của kênh: Logo chương trình.png").waitFor({ state: "attached" });
   await dialog().getByLabel("Input của kênh 1").selectOption({ label: "14. Bảng tên · Khách mời" });

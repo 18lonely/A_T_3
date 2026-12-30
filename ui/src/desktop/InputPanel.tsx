@@ -109,8 +109,8 @@ export function InputPanel(props: Props) {
         <MockBanner mock={mock} onOpen={props.onOpenMock} onGoLive={props.onGoLive} />
       ) : (
         <section className="onair">
-          <OnAir kind="program" input={vmix.inputs.find((i) => i.number === vmix.program)} pictures={anyPicture} />
           <OnAir kind="preview" input={vmix.inputs.find((i) => i.number === vmix.preview)} pictures={anyPicture} />
+          <OnAir kind="program" input={vmix.inputs.find((i) => i.number === vmix.program)} pictures={anyPicture} />
         </section>
       )}
       {source === "missing" && hint === "show" && vmix.inputs.length > 0 && (
