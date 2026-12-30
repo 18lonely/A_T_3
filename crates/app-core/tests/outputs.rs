@@ -98,6 +98,22 @@ async fn a_slow_stream_start_does_not_hold_back_the_show() {
     assert_eq!(starts, 1);
 }
 
+/// vMix thật trả lời "completed" rồi chỉ mở hộp Recording Setup. Không được để người dùng tưởng đang ghi.
+#[tokio::test(flavor = "multi_thread")]
+async fn says_so_when_vmix_accepts_but_does_not_record() {
+    let rig = rig(SimOptions::default(), None).await;
+    rig.sim.change(|show| show.needs_setup = true);
+    let error = rig.player.set_switch(Switch::Recording, true).await;
+    assert_eq!(error.unwrap_err().outcome, Outcome::NotStarted);
+    assert!(!rig.player.is_on(Switch::Recording));
+    rig.sim.change(|show| show.needs_setup = false);
+    rig.player
+        .set_switch(Switch::Recording, true)
+        .await
+        .unwrap();
+    assert!(rig.player.is_on(Switch::Recording));
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn outputs_take_any_source() {
     let rig = rig(SimOptions::default(), None).await;
@@ -130,9 +146,11 @@ async fn outputs_take_any_source() {
                 .find(|o| o.kind == kind && o.number == number);
             output.map(|o| (o.source.as_str(), o.mix, o.input))
         };
-        of("output", 2) == Some(("MultiView", Some(0), None))
+        // External 2 của vMix 30 chính là Output 2, nên lệnh sau thắng.
+        of("output", 2) == Some(("Replay", None, None))
             && of("output", 4) == Some(("Mix", Some(3), None))
-            && of("fullscreen", 2) == Some(("Input", Some(0), Some(5)))
+            && of("fullscreen", 2) == Some(("Input", None, Some(5)))
+            && of("external", 2).is_none()
     })
     .await;
     assert!(at.elapsed() < Duration::from_secs(1));

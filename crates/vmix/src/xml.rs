@@ -378,6 +378,52 @@ mod tests {
         assert!(plain.inputs.iter().all(|i| i.items.is_empty()));
     }
 
+    /// Lấy từ vMix 30.0.0.44 bản Trial ngày 30/12/2026, chỉ đổi thư mục của file.
+    const REAL: &str = include_str!("../tests/data/vmix-30.0.0.44.xml");
+
+    #[test]
+    fn reads_a_real_vmix_30() {
+        let s = parse_state(REAL).unwrap();
+        assert_eq!(
+            (s.version.as_str(), s.edition.as_str(), s.simulated),
+            ("30.0.0.44", "Trial", false)
+        );
+        let kinds: Vec<_> = s.inputs.iter().map(|i| i.kind.as_str()).collect();
+        assert_eq!(
+            kinds,
+            [
+                "Video",
+                "Video",
+                "VideoList",
+                "Image",
+                "Image",
+                "Colour",
+                "GT",
+                "Xaml"
+            ]
+        );
+        let list = &s.inputs[2];
+        let names: Vec<_> = list.items.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!(names, ["clip-A.mp4", "clip-B.mp4", "clip-C.mp4"]);
+        assert_eq!((list.selected, list.volume), (Some(1), Some(100)));
+        assert_eq!(s.inputs[3].volume, None, "ảnh không có tiếng");
+        let fields = |index: usize| s.inputs[index].fields.iter().map(|f| f.name.as_str());
+        assert!(fields(6).any(|name| name == "Home Score.Text"));
+        assert!(fields(7).eq(["Headline", "Description"]));
+        let kinds: Vec<_> = s
+            .outputs
+            .iter()
+            .map(|o| (o.kind.as_str(), o.number))
+            .collect();
+        assert_eq!(kinds[..2], [("fullscreen", 1), ("fullscreen", 2)]);
+        assert_eq!(kinds.len(), 10, "không có External riêng");
+        assert_eq!(s.buses.len(), 1, "chỉ có Master khi chưa gán bus");
+        assert!(!s.recording, "thẻ recording có thêm thuộc tính filename1");
+        let hidden = crate::redact_state(REAL).unwrap();
+        assert!(!hidden.contains("Show") && !hidden.contains("clip-A"));
+        assert_eq!(parse_state(&hidden).unwrap().inputs.len(), 8);
+    }
+
     #[test]
     fn rejects_other_servers() {
         for body in ["", "<html></html>", "Not found", "<vmix>"] {

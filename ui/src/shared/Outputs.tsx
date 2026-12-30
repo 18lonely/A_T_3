@@ -133,6 +133,12 @@ const OUTPUTS: { id: OutputId; kind: string; number: number }[] = [
 const SOURCES = ["program", "preview", "multiView", "replay"] as const;
 const VMIX_SOURCES: Record<string, string> = { Output: "program", Preview: "preview", MultiView: "multiView", Replay: "replay" };
 
+/** vMix 30 không ghi External 2 riêng: `SetOutputExternal2` đổi chính `output` số 2. */
+export const findOutput = (vmix: VmixState, kind: string, number: number) =>
+  vmix.outputs.find((output) => output.kind === kind && output.number === number) ??
+  (kind === "external" ? vmix.outputs.find((output) => output.kind === "output" && output.number === number) : undefined);
+const shared = (vmix: VmixState, kind: string) => kind === "external" && !vmix.outputs.some((output) => output.kind === kind);
+
 /** Nguồn hiện tại viết thành giá trị của ô chọn, `null` khi vMix không cho biết. */
 export function sourceValue(output: OutputState | undefined, vmix: VmixState): string | null {
   if (!output) return null;
@@ -171,12 +177,12 @@ export function OutputSources({ backend, vmix, disabled, onError }: Props) {
         </span>
       </div>
       {OUTPUTS.map(({ id, kind, number }) => {
-        const state = vmix.outputs.find((output) => output.kind === kind && output.number === number);
         return (
           <SourceRow
             key={id}
             name={t(`output-${id}`)}
-            current={sourceValue(state, vmix)}
+            help={shared(vmix, kind) ? t("output-external2-help") : undefined}
+            current={sourceValue(findOutput(vmix, kind, number), vmix)}
             vmix={vmix}
             disabled={disabled}
             onApply={(value) => backend.setOutput(id, parseSource(value)).catch(onError)}
@@ -189,6 +195,7 @@ export function OutputSources({ backend, vmix, disabled, onError }: Props) {
 
 function SourceRow(props: {
   name: string;
+  help?: string;
   current: string | null;
   vmix: VmixState;
   disabled: boolean;
@@ -205,7 +212,7 @@ function SourceRow(props: {
         if (changed) void props.onApply(draft).then(() => setDraft(null));
       }}
     >
-      <span>{name}</span>
+      <span title={props.help}>{name}</span>
       <select
         aria-label={t("output-source", { name })}
         disabled={disabled}

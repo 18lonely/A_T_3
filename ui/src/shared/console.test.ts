@@ -5,7 +5,7 @@ import type { ConnectionView } from "./bindings/ConnectionView";
 import type { Input } from "./bindings/Input";
 import type { VmixState } from "./bindings/VmixState";
 import { decibels } from "./Fader";
-import { sourceValue } from "./Outputs";
+import { findOutput, sourceValue } from "./Outputs";
 import { cameraName, hasDesk, NO_REPLAY_SETUP, timecode } from "./replay";
 import { quickSeconds } from "./ReplayDesk";
 import { functionLabel } from "./commands";
@@ -69,6 +69,13 @@ describe("đầu ra", () => {
     expect(sourceValue({ ...output, source: "Input", input: 2 }, vmix)).toBe("input:k2");
     expect(sourceValue({ ...output, source: "Lạ" }, vmix)).toBeNull();
     expect(sourceValue(undefined, vmix)).toBeNull();
+  });
+  it("vMix 30 không ghi External 2 riêng, nguồn của nó là Output 2", () => {
+    const real = { ...vmix, outputs: [output, { ...output, kind: "fullscreen", source: "Preview" }] } as VmixState;
+    expect(findOutput(real, "external", 2)).toBe(output);
+    const own = { ...output, kind: "external" };
+    expect(findOutput({ ...real, outputs: [output, own] }, "external", 2)).toBe(own);
+    expect(findOutput(real, "output", 3)).toBeUndefined();
   });
   it("tên hàm gửi từ máy tính bảng, luồng tính từ 0", () => {
     expect(switchFunction({ type: "streaming", stream: 2 }, true)).toEqual({ fn: "StartStreaming", value: 1 });

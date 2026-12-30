@@ -7,7 +7,7 @@ use std::{collections::HashMap, time::Duration};
 
 use domain::{CueItem, InputRef, ItemBody};
 use serde::{Deserialize, Serialize};
-use tokio::time::Instant;
+use tokio::time::{Instant, sleep};
 use ts_rs::TS;
 use vmix::{Call, VmixState};
 
@@ -19,6 +19,13 @@ use crate::{
 /// vMix cần một lúc mới báo lại trạng thái mới. Trong lúc đó thì tin lệnh vừa gửi, để lần bấm
 /// thứ hai không làm ngược lại, nhất là FTB vì vMix chỉ có lệnh đảo.
 const SETTLE: Duration = Duration::from_secs(2);
+/// vMix trả lời "completed" ngay cả khi chưa hề ghi, ví dụ lúc nó chỉ mở hộp *Recording Setup*. Quá mức này
+/// mà trạng thái vẫn chưa bật thì phải báo, vì tưởng đang ghi mà không ghi là mất chương trình.
+/// vMix 30 thật bật ghi trong khoảng 0,2 đến 1,5 giây.
+const START_LIMIT: Duration = Duration::from_secs(5);
+/// Phát trực tiếp còn phải nối tới máy chủ.
+const STREAM_LIMIT: Duration = Duration::from_secs(12);
+const LOOK_EVERY: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(tag = "type", rename_all = "camelCase")]
@@ -51,6 +58,15 @@ impl Switch {
             Self::Fullscreen => vmix.fullscreen,
             Self::FadeToBlack => vmix.fade_to_black,
             Self::ReplayRecording => vmix.replay.as_ref().is_some_and(|r| r.recording),
+        }
+    }
+
+    /// Chờ bao lâu để thấy nó thật sự bật. `None` là không kiểm.
+    fn start_limit(self) -> Option<Duration> {
+        match self {
+            Self::Recording | Self::External | Self::MultiCorder => Some(START_LIMIT),
+            Self::Streaming { .. } => Some(STREAM_LIMIT),
+            Self::Fullscreen | Self::FadeToBlack | Self::ReplayRecording => None,
         }
     }
 
@@ -165,8 +181,30 @@ impl Player {
             // Có thể đã chạy. Giữ dự đoán tới khi vMix báo lại, và không bao giờ tự gửi lại.
         } else if report.outcome != Outcome::Done {
             shared.live().expected.0.remove(&switch);
+        } else if on && let Some(limit) = switch.start_limit() {
+            self.wait_started(switch, limit).await?;
         }
         finished(report)
+    }
+
+    /// Lệnh bật đã được nhận. Chờ tới khi vMix báo đang bật thật.
+    async fn wait_started(&self, switch: Switch, limit: Duration) -> Result<(), Problem> {
+        let started = Instant::now();
+        loop {
+            // Mất kết nối, hoặc người khác vừa tắt: không còn gì để kết luận.
+            let stopped = self.0.live().expected.get(switch) == Some(false);
+            if stopped || self.0.gate.open().is_err() {
+                return Ok(());
+            }
+            if self.0.gate.vmix(|vmix| switch.is_on(vmix)) != Some(false) {
+                return Ok(());
+            }
+            if started.elapsed() > limit {
+                self.0.live().expected.0.remove(&switch);
+                return Err(Outcome::NotStarted.into());
+            }
+            sleep(LOOK_EVERY).await;
+        }
     }
 
     /// Chọn nguồn cho một đầu ra (FR-43).

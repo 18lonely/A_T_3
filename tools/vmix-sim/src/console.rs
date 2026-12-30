@@ -100,13 +100,17 @@ pub struct Output {
     pub input: usize,
 }
 
+/// Theo vMix 30.0.0.44: tám đầu ra, hai fullscreen, không có External riêng.
 pub fn outputs() -> Vec<Output> {
     [
         ("", "output", 1),
         ("Output2", "output", 2),
         ("Output3", "output", 3),
         ("Output4", "output", 4),
-        ("OutputExternal2", "external", 2),
+        ("Output5", "output", 5),
+        ("Output6", "output", 6),
+        ("Output7", "output", 7),
+        ("Output8", "output", 8),
         ("OutputFullscreen", "fullscreen", 1),
         ("OutputFullscreen2", "fullscreen", 2),
     ]
@@ -124,15 +128,18 @@ pub fn outputs() -> Vec<Output> {
 
 impl Output {
     pub fn xml(&self) -> String {
-        let ndi = if self.number == 1 && self.kind == "output" {
-            "True"
-        } else {
-            "False"
+        // vMix chỉ ghi thuộc tính nào đang có ý nghĩa.
+        let mut extra = match self.source.as_str() {
+            "Mix" => format!(" mix=\"{}\"", self.mix),
+            "Input" => format!(" inputNumber=\"{}\"", self.input),
+            _ => String::new(),
         };
+        if self.number == 1 && self.kind == "output" {
+            extra.push_str(" ndi=\"True\"");
+        }
         format!(
-            "<output type=\"{}\" number=\"{}\" source=\"{}\" mix=\"{}\" inputNumber=\"{}\" \
-             ndi=\"{ndi}\" omt=\"False\" srt=\"False\"/>",
-            self.kind, self.number, self.source, self.mix, self.input
+            "<output type=\"{}\" number=\"{}\" source=\"{}\"{extra} />",
+            self.kind, self.number, self.source
         )
     }
 }

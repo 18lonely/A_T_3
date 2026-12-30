@@ -112,8 +112,10 @@ pub struct Show {
     pub ptz: BTreeMap<String, Ptz>,
     /// Những người trong trường quay ảo.
     pub people: Vec<stage::Person>,
-    /// Đang fade thì bỏ qua `SetVolume`, để thử trường hợp xấu nhất.
+    /// Đang fade thì bỏ qua `SetVolume`, như vMix 30.0.0.44 thật.
     pub stubborn_fades: bool,
+    /// Nhận lệnh ghi mà không ghi, như vMix mới cài còn chờ người bấm OK ở *Recording Setup*.
+    pub needs_setup: bool,
     started: Instant,
     /// Có tự nhận là giả lập hay không. Tắt đi để đóng vai vMix thật.
     pub marked: bool,
@@ -220,7 +222,8 @@ impl Show {
             replay: Replay::default(),
             ptz: BTreeMap::new(),
             people: vec![stage::Person::new(0.0, 0.0)],
-            stubborn_fades: false,
+            stubborn_fades: true,
+            needs_setup: false,
             started: Instant::now(),
         };
         for (kind, title, duration_ms, muted) in inputs {
@@ -487,6 +490,11 @@ impl Show {
         source: Option<&str>,
         mix: Option<&str>,
     ) -> Result<(), String> {
+        // vMix 30 đổi chính Output 2 khi nhận lệnh cho External 2.
+        let name = match name {
+            "OutputExternal2" => "Output2",
+            name => name,
+        };
         let output = self.outputs.iter_mut().find(|o| o.name == name);
         let output = output.ok_or("Không có đầu ra này")?;
         let source = source.unwrap_or_default();
@@ -581,6 +589,9 @@ impl Show {
     }
 
     fn set_flag(&mut self, name: &str, on: bool) -> Result<(), String> {
+        if self.needs_setup && on && matches!(name, "Recording" | "MultiCorder") {
+            return Ok(());
+        }
         *self.flags.get_mut(name).ok_or("Hàm chưa hỗ trợ")? = on;
         Ok(())
     }

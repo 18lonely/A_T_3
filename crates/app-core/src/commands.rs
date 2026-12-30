@@ -160,6 +160,8 @@ pub enum Outcome {
     Rejected,
     /// Đã gửi nhưng không có trả lời, nên không biết đã chạy hay chưa (BR-38).
     Unknown,
+    /// vMix báo xong mà không bật. vMix mới cài làm vậy khi còn chờ người dùng xác nhận cài đặt ghi hình.
+    NotStarted,
     /// Mất kết nối, lệnh chưa tới được máy kia.
     NotSent,
     /// Quá giờ của lệnh nên bỏ, không gửi bù.
