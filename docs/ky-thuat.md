@@ -12,7 +12,7 @@ overlay hai cấp, chuyển danh mục vMix (CAT), bấm nút lệnh để chạ
 màn hình nhật ký và Cài đặt, ảnh và thời lượng từng mục của Video List, chạy tiếp ở khay hệ thống khi đóng cửa sổ,
 mixer và nhóm âm lượng, điều khiển đầu ra, replay nhanh và bàn replay, HTTP API, trang điều khiển cho máy tính bảng,
 camera PTZ, đầu ra tally, MIDI và joystick, bảng tỷ số 28 môn, ticker, cấu hình Companion cho Stream Deck, và camera PTZ tự bám khuôn mặt.
-Phần gửi lệnh tới vMix thật đang chờ thử, theo phiếu ở [Ke-hoach-chay-vMix-that.md](../Ke-hoach-chay-vMix-that.md). Chưa thử với camera, thiết bị tally, bàn MIDI, joystick, Companion hay Stream Deck thật nào.
+Phần gửi lệnh đã thử với vMix 30.0.0.44 thật ngày 30/12/2026, kết quả ở [Ke-hoach-chay-vMix-that.md](../Ke-hoach-chay-vMix-that.md). Chưa thử với vMix 29. Chưa thử với camera, thiết bị tally, bàn MIDI, joystick, Companion hay Stream Deck thật nào.
 
 **App chỉ gửi lệnh tới vMix giả lập trên chính máy này, hoặc tới vMix thật mà người dùng đã cho phép tại app.** Chưa cho phép thì đồng hồ vẫn chạy để tập dượt, nhưng không lệnh nào được gửi.
 Chốt duy nhất là `Gate` trong `crates/app-core/src/commands.rs`. Quyền gồm địa chỉ, cổng và số phiên bản chính (chỉ 29 và 30), lưu ở `allowed_vmix` trong `settings.toml` và được tính lại mỗi lần trạng thái kết nối đổi (`Publish` trong `connection.rs`). Chỉ cửa sổ app mở được, không mở được khi đang phát. Khi đã cho phép, thanh dưới cùng luôn hiện *Gửi lệnh tới vMix thật*.
@@ -246,7 +246,7 @@ Mở `http://127.0.0.1:8088/_requests` để xem app đã gửi những yêu c�
 ## Bộ cài và tài liệu người dùng
 
 ```powershell
-npm run build:installer    # target\release\bundle\nsis\RecMedia Director_0.3.0-beta_x64-setup.exe
+npm run build:installer    # target\release\bundle\nsis\RecMedia Director_1.0.0_x64-setup.exe
 ```
 
 Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng app và bộ cài. Icon app và hình trong bộ cài vẽ bằng `node scripts/icons.mjs`, chỉ cần chạy lại khi đổi logo. Lần đầu trên máy mới, Tauri tải NSIS từ GitHub.
@@ -261,7 +261,7 @@ Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng
 Thử cài, chạy, cài đè, gỡ (PowerShell mở bằng Run as administrator, máy chưa cài app và chưa có dữ liệu của app):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_0.3.0-beta_x64-setup.exe"
+powershell -ExecutionPolicy Bypass -File tests\install-check.ps1 -Installer "target\release\bundle\nsis\RecMedia Director_1.0.0_x64-setup.exe"
 ```
 
 Tài liệu người dùng viết ở `docs/huong-dan.html`, ảnh ở `docs/img`. `npm run build:manual` gộp thành một file `docs/huong-dan-su-dung.html`, mở được từ *Kế hoạch → Hướng dẫn sử dụng*.
@@ -275,6 +275,13 @@ npm test                   # tìm kiếm, định dạng, đủ chuỗi tiếng 
 npm run build:debug        # EXE debug, cần trước lệnh dưới
 npm run test:desktop       # app thật trong WebView2; cần cổng 8099 trống nên phải tắt vMix. Phần máy tính bảng dùng Edge
 npm run test:perf          # đo với 500 cue, 5000 lệnh, 200 input, và CPU khi tự bám
+```
+
+Thử với **vMix thật** đang mở trên máy này, chỉ trên show thử (thấy input lạ thì dừng ngay). Danh sách input mẫu nằm ở đầu file:
+
+```powershell
+node tests/real-vmix.mjs          # phiếu thử phần A và B, khoảng 1,5 phút
+node tests/real-vmix.mjs C1 60    # diễn tập 60 phút
 ```
 
 Thử RTSP và SRT với ffmpeg thật và hình H.264, vẫn chỉ trong máy này. Dự án không kèm ffmpeg nên phải chỉ đường dẫn:

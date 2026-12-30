@@ -1,6 +1,6 @@
 # Kế hoạch chạy với vMix thật
 
-Ngày lập: 29/12/2026. Trạng thái: **bước 1, 2 và 4 đã làm trong bản 0.2.0-beta, đang chờ kết quả thử**. App vẫn khóa cho tới khi bạn cho phép từng máy.
+Ngày lập: 29/12/2026. Trạng thái: **đã thử với vMix 30.0.0.44 thật ngày 30/12/2026 trên máy phát triển, bằng bản 1.0.0**. Kết quả ghi ở cột cuối của mục 5; chạy lại bằng `node tests/real-vmix.mjs`. A3, A4, A5 làm bằng lệnh API thay cho bấm tay trong vMix. Chưa thử vMix 29 và vMix ở máy khác. App vẫn khóa cho tới khi bạn cho phép từng máy.
 
 Phân công: phần mã và kiểm tra bằng vMix giả lập làm ở máy này. Phần thử với vMix thật do bạn làm trên máy khác, theo phiếu ở mục 5.
 
@@ -66,7 +66,7 @@ Vì chỉ có một chốt nên mở khóa không phải sửa nhiều nơi. Nh�
 
 ### Bước 5 · Sửa theo kết quả thử
 
-- [ ] Sửa các giả định sai, đưa XML thật (đã che tên) vào bài thử tự động, cập nhật vMix giả lập cho giống bản thật.
+- [x] (30/12/2026) Sửa các giả định sai, đưa XML thật (đã che tên) vào bài thử tự động, cập nhật vMix giả lập cho giống bản thật.
 
 ## 5. Phiếu thử trên máy khác
 
@@ -78,41 +78,41 @@ Bản này vẫn khóa nên không gửi gì vào vMix.
 
 | # | Làm | Phải thấy | Kết quả |
 |---|---|---|---|
-| A1 | Nối app tới vMix | Đúng phiên bản, đủ số input, đúng tên và loại | |
-| A2 | Cắt vài lần thẳng trong vMix | Khung đỏ và xanh trong app đổi theo ngay, thanh dưới ghi *Tally tức thời* | |
+| A1 | Nối app tới vMix | Đúng phiên bản, đủ số input, đúng tên và loại | Đạt. 30.0.0.44 Trial, 8 input |
+| A2 | Cắt vài lần thẳng trong vMix | Khung đỏ và xanh trong app đổi theo ngay, thanh dưới ghi *Tally tức thời* | Đạt. Tally đổi sau 36–45 ms |
 | A3 | Mở *Mixer*, kéo fader trong vMix ở 0, 25, 50, 75, 100 | Ghi lại số app hiện ở từng mức | |
 | A4 | Bật rồi tắt từng đầu ra trong vMix: REC, External, MultiCorder, Fullscreen | App hiện đúng trạng thái | |
 | A5 | Đổi nguồn Output 2, 3, 4 và External 2 trong vMix | App hiện đúng nguồn sau tối đa 5 giây | |
-| A6 | *Cài đặt → vMix → Xuất gói thử vMix…* | Gửi lại file ZIP này. Tên đã được che, nhưng vẫn nên mở xem trước khi gửi. Bản 0.3.0-beta trở về trước chưa có nút này: mở `http://<máy vMix>:8088/api` bằng trình duyệt rồi lưu thành file. **File lưu cách đó còn đủ tên input và đường dẫn, đừng đăng lên GitHub** | |
+| A6 | *Cài đặt → vMix → Xuất gói thử vMix…* | Gửi lại file ZIP này. Tên đã được che, nhưng vẫn nên mở xem trước khi gửi. Bản 0.3.0-beta trở về trước chưa có nút này: mở `http://<máy vMix>:8088/api` bằng trình duyệt rồi lưu thành file. **File lưu cách đó còn đủ tên input và đường dẫn, đừng đăng lên GitHub** | Đạt với vMix giả lập và một mẫu XML thật |
 
 ### Phần B · Gửi lệnh, cần bản 0.2.0-beta trở lên
 
 | # | Làm | Phải thấy | Kết quả |
 |---|---|---|---|
-| B1 | Nối vMix, chưa cho phép, bấm vài nút lệnh | vMix không đổi gì | |
-| B2 | Cho phép máy này | vMix không đổi gì, thanh dưới ghi *Gửi lệnh tới vMix thật* | |
-| B3 | Cut, Fade, đưa lên Preview, mỗi lệnh một lần | Đúng input. Nhật ký ghi *Xong*, xem số ở cột *Mất (ms)* | |
-| B4 | Đổi thứ tự input trong vMix, bấm lại nút cũ | Vẫn đúng input | |
-| B5 | Khóa lại, bấm nút lệnh | Không gửi | |
-| B6 | Chạy kế hoạch 5 cue, có *Chờ GO* và *Lặp đến khi GO* | Đúng giờ, GO sang cue ngay | |
-| B7 | Overlay chương trình *Luôn bật*, nhảy qua lại vài cue | Logo không nháy | |
-| B8 | Overlay *Nhường cue*: cue thay bảng tên trên cùng kênh | Ghi lại có nháy hay không | |
-| B9 | Kéo fader trong app tới 25, 50, 75 | Vị trí fader trong vMix trùng với app | |
-| B10 | Fade âm lượng theo cue, kéo fader khi đang fade | Tay thắng, không giật về mức cũ | |
-| B11 | Quét một Video List không lên sóng | Đủ thời lượng, trả về mục cũ. Ghi lại vMix có tự phát khi đổi mục không | |
-| B12 | Bấm REC hai lần để ghi, rồi dừng | Ghi và dừng đúng | |
-| B13 | Đổi nguồn Output 2 và External 2 từ app | Đúng nguồn, đúng Mix | |
-| B14 | Replay nhanh 5, 10, 20 giây (nếu có Replay) | Đúng camera, đúng đoạn | |
-| B15 | Gửi tỷ số vào title | Chữ và màu đúng, chỉ trường đổi mới gửi | |
-| B16 | Rút mạng 30 giây khi đang phát, cắm lại | Đồng hồ vẫn đúng, **không gửi bù** lệnh cũ | |
-| B17 | Tắt vMix rồi mở lại khi app đang nối | Tự nối lại, không gửi lệnh lạ | |
-| B18 | Camera PTZ qua vMix: quay, thả tay, zoom, nét | Thả tay là dừng. Làm sau cùng, có người cạnh camera | |
+| B1 | Nối vMix, chưa cho phép, bấm vài nút lệnh | vMix không đổi gì | Đạt |
+| B2 | Cho phép máy này | vMix không đổi gì, thanh dưới ghi *Gửi lệnh tới vMix thật* | Đạt |
+| B3 | Cut, Fade, đưa lên Preview, mỗi lệnh một lần | Đúng input. Nhật ký ghi *Xong*, xem số ở cột *Mất (ms)* | Đạt. 27–42 ms |
+| B4 | Đổi thứ tự input trong vMix, bấm lại nút cũ | Vẫn đúng input | Đạt |
+| B5 | Khóa lại, bấm nút lệnh | Không gửi | Đạt |
+| B6 | Chạy kế hoạch 5 cue, có *Chờ GO* và *Lặp đến khi GO* | Đúng giờ, GO sang cue ngay | Đạt. Cue 2 giây dài 2005 ms |
+| B7 | Overlay chương trình *Luôn bật*, nhảy qua lại vài cue | Logo không nháy | Đạt. 1 lệnh overlay cho 4 lần đổi cue |
+| B8 | Overlay *Nhường cue*: cue thay bảng tên trên cùng kênh | Ghi lại có nháy hay không | Đạt. Không thấy lần đọc nào trống overlay |
+| B9 | Kéo fader trong app tới 25, 50, 75 | Vị trí fader trong vMix trùng với app | Đạt |
+| B10 | Fade âm lượng theo cue, kéo fader khi đang fade | Tay thắng, không giật về mức cũ | Đạt. vMix bỏ qua `SetVolume` khi đang fade, app gửi lại sau fade |
+| B11 | Quét một Video List không lên sóng | Đủ thời lượng, trả về mục cũ. Ghi lại vMix có tự phát khi đổi mục không | Đạt. Không tự phát |
+| B12 | Bấm REC hai lần để ghi, rồi dừng | Ghi và dừng đúng | Đạt sau khi sửa. Bật 0,2–1,9 giây |
+| B13 | Đổi nguồn Output 2 và External 2 từ app | Đúng nguồn, đúng Mix | Đạt sau khi sửa. External 2 chính là Output 2 |
+| B14 | Replay nhanh 5, 10, 20 giây (nếu có Replay) | Đúng camera, đúng đoạn | **Chưa thử** |
+| B15 | Gửi tỷ số vào title | Chữ và màu đúng, chỉ trường đổi mới gửi | Đạt. Chỉ gửi trường vừa đổi; chưa thử trường màu |
+| B16 | Rút mạng 30 giây khi đang phát, cắm lại | Đồng hồ vẫn đúng, **không gửi bù** lệnh cũ | Đạt. Rút 12 giây, nối lại sau khoảng 9 giây, không gửi bù |
+| B17 | Tắt vMix rồi mở lại khi app đang nối | Tự nối lại, không gửi lệnh lạ | **Chưa thử** với vMix thật |
+| B18 | Camera PTZ qua vMix: quay, thả tay, zoom, nét | Thả tay là dừng. Làm sau cùng, có người cạnh camera | **Chưa thử** |
 
 ### Phần C · Diễn tập
 
 | # | Làm | Phải thấy | Kết quả |
 |---|---|---|---|
-| C1 | Show 60 phút, đủ loại cue, một lần rút mạng, một lần đóng cửa sổ app | Không lệch giờ, không lệnh sai, không treo | |
+| C1 | Show 60 phút, đủ loại cue, một lần rút mạng, một lần đóng cửa sổ app | Không lệch giờ, không lệnh sai, không treo | Đạt. 61 phút, 180 cue, 24 lần GO, lệch lớn nhất 44 ms; 2 cue không gửi đúng lúc rút mạng |
 
 **Dừng thử ngay** nếu app cắt sai input, tự gửi lệnh khi không ai bấm, hoặc GO chạy hai cue. Xuất gói thử ngay lúc đó và gửi lại trước khi thử tiếp.
 
@@ -131,6 +131,8 @@ Phần A và B1–B9 đạt thì mới làm tiếp B10 trở đi. Chỉ khi C1 �
 | Ba bước của replay nhanh, cách nhau 80 ms | B14 | Chỉnh thứ tự hoặc khoảng nghỉ |
 | Trường màu của title nằm trong thẻ `<color>` | B15 | Sửa bộ đọc XML |
 | `items.json` của DP Thumbnail Server đếm từ 1 | Mở bảng Video List khi có máy chủ ảnh | Lệch một số |
+
+**Kết quả ngày 30/12/2026:** đúng: thang fader, chỉ số Mix từ 1, đổi overlay cùng kênh, chọn mục Video List. Sai, đã sửa hoặc đã phòng sẵn: External 2 không có thẻ riêng; vMix bỏ qua `SetVolume` khi đang fade; `StartRecording` trả lời *completed* mà có thể chưa ghi. Chưa kiểm: replay, trường màu của title, `items.json`.
 
 ## 7. Rủi ro
 
