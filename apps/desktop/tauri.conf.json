@@ -47,6 +47,8 @@
         "installMode": "perMachine",
         "languages": ["Vietnamese"],
         "installerIcon": "icons/icon.ico",
+        "headerImage": "icons/installer-header.bmp",
+        "sidebarImage": "icons/installer-side.bmp",
         "installerHooks": "windows/hooks.nsh"
       }
     }

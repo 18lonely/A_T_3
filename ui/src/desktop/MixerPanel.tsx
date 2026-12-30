@@ -153,7 +153,7 @@ function GroupDialog(props: {
         }}
       >
         <Field label={t("mixer-group-name")}>
-          <input autoFocus maxLength={50} placeholder={t("mixer-group-name-example")} value={name} onChange={(event) => setName(event.target.value)} />
+          <input data-focus maxLength={50} placeholder={t("mixer-group-name-example")} value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
         <Field label={t("mixer-group-members", { count: members.length })}>
           <input placeholder={t("command-input-search")} value={query} onChange={(event) => setQuery(event.target.value)} />

@@ -771,7 +771,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             <SettingsIcon aria-hidden />
           </IconButton>
           <IconButton label={t(`theme-to-${nextTheme}`)} onClick={() => changeTheme(nextTheme)}>
-            {theme === "dark" ? <LightThemeIcon aria-hidden /> : <DarkThemeIcon aria-hidden />}
+            {theme === "dark" ? <LightThemeIcon className="swap" aria-hidden /> : <DarkThemeIcon className="swap" aria-hidden />}
           </IconButton>
           <Menu label={t("utilities")} className="icon-button" trigger={<MoreIcon aria-hidden />}>
             <button type="button" aria-pressed={awake} onClick={() => void toggleAwake()}>
@@ -981,7 +981,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
                   />
                 </>
               ) : (
-                <ConnectScreen view={connection} backend={backend} onOpenMock={() => void openMock()} />
+                <ConnectScreen view={connection} backend={backend} quiet={!plan} onOpenMock={() => void openMock()} />
               )}
             </aside>
             )}

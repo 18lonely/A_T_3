@@ -10,19 +10,16 @@ import { duration } from "../shared/format";
 import { t } from "../shared/i18n";
 import {
   AddIcon,
-  AudioGroupIcon,
-  CameraGroupIcon,
   ClearIcon,
   CutIcon,
   DoneIcon,
-  GraphicsGroupIcon,
+  GROUP_ICONS,
   GroupIcon,
   MockModeIcon,
   MoreIcon,
   MutedIcon,
   NoPictureIcon,
   OverlayIcon,
-  OtherGroupIcon,
   PauseIcon,
   PlayIcon,
   PreviewIcon,
@@ -32,10 +29,8 @@ import {
   RewindAllIcon,
   SaveIcon,
   SearchIcon,
-  SlidesGroupIcon,
   StopIcon,
   UnmutedIcon,
-  VideoGroupIcon,
 } from "../shared/icons";
 import { GROUPS, filterInputs, isClip, kindLabel, remaining } from "../shared/inputs";
 import { startDrag } from "./dnd";
@@ -45,14 +40,6 @@ import { Thumb, useAnyThumb, useThumbCount, useThumbSource } from "../shared/thu
 import type { ThumbSize } from "./Timeline";
 import { IconButton, Menu, useStored, useTwoStep } from "../shared/ui";
 
-const GROUP_ICONS = {
-  camera: CameraGroupIcon,
-  video: VideoGroupIcon,
-  slides: SlidesGroupIcon,
-  graphics: GraphicsGroupIcon,
-  audio: AudioGroupIcon,
-  other: OtherGroupIcon,
-};
 const STATE_ICONS = { running: PlayIcon, paused: PauseIcon, completed: StopIcon };
 
 export const THUMB_SIZES: ThumbSize[] = ["small", "medium", "large"];

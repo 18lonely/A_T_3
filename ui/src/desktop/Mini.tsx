@@ -5,6 +5,7 @@ import { dayClock, length } from "../shared/format";
 import { t } from "../shared/i18n";
 import { WaitGoIcon, WarningIcon, WindowIcon } from "../shared/icons";
 import { useCountdown } from "../shared/countdown";
+import { RunningMark } from "../shared/RunningMark";
 
 /** Ô trạng thái nằm trên cùng khi cửa sổ chính đang đóng, để luôn thấy app còn chạy (FR-30). */
 export function Mini({ backend }: { backend: PlanBackend }) {
@@ -23,11 +24,13 @@ function Status({ backend, view }: { backend: PlanBackend; view: BackgroundView 
   const title = t(`background-title-${waiting ? "waiting" : state}`);
   return (
     <main className="mini" data-state={state} aria-label={t("background-mini")} data-tauri-drag-region>
+      <img className="mini-logo" src="/logo.svg" alt="RecMedia" data-tauri-drag-region />
       <span className="mini-time" role="timer" data-tauri-drag-region>
         {state === "holding" ? <WaitGoIcon aria-hidden /> : left !== null && (ticking || waiting || state === "paused") ? length(left) : "–"}
       </span>
       <span className="mini-text" data-tauri-drag-region>
         <b data-tauri-drag-region>
+          {ticking && <RunningMark label={t("cue-running")} />}
           {title}
           {sending !== "on" && state !== "idle" && (
             <WarningIcon role="img" aria-label={t(`sending-${sending}`)} aria-hidden={false} />

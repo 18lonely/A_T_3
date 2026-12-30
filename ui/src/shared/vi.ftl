@@ -613,6 +613,7 @@ command-add-break = Dòng ngắt
 command-function = Lệnh
 command-input = Input
 command-input-search = Tìm input
+command-input-no-match = Không có input nào khớp.
 command-input-none = Chưa nối vMix, nên chỉ chọn được input đã có trong kế hoạch.
 command-label = Chữ trên nút
 command-label-example = Để trống sẽ lấy tên input
@@ -1232,6 +1233,7 @@ web-error-other-help = Thử chọn cổng khác hoặc mở lại app.
 
 page-cue = Cue
 page-quick = Replay nhanh
+page-quick-short = Nhanh
 page-replay = REPLAY
 page-ctrl = CTRL
 page-ovl = OVL

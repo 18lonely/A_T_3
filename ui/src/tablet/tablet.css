@@ -76,7 +76,7 @@ button:active:not(:disabled) {
   z-index: 20;
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   width: min(440px, 100vw - 32px);
   padding: 24px;
   border: 1px solid var(--warning);
@@ -142,14 +142,15 @@ button:active:not(:disabled) {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 8px;
 }
+/* Cùng cỡ với đếm ngược trên app: đọc được từ xa. */
 .now-time {
   flex: none;
-  font-size: var(--type-figure);
-  line-height: 36px;
+  font-size: var(--type-count);
+  line-height: 44px;
   font-weight: 600;
 }
 .now-cue {
@@ -193,7 +194,7 @@ button:active:not(:disabled) {
   display: flex;
   flex: none;
   gap: 4px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -205,6 +206,9 @@ button:active:not(:disabled) {
 .pages button:not(.icon-button) {
   flex: 1;
   justify-content: center;
+}
+.page-short {
+  display: none;
 }
 .pages button[aria-current="page"] {
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
@@ -227,14 +231,15 @@ button:active:not(:disabled) {
 /* Trang Cue */
 .cues {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
+/* Số cột là mức nhiều nhất trên một hàng. Hàng nào ít nút hơn thì các nút giãn ra cho kín bề ngang. */
 .cue-block {
   --cue: var(--border);
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 0 0 0 10px;
+  padding: 0 0 0 12px;
   border-left: 4px solid var(--cue);
   border-radius: 4px;
   scroll-margin: 12px;
@@ -244,9 +249,9 @@ button:active:not(:disabled) {
 }
 .cue-block header {
   display: flex;
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .cue-block header b {
@@ -266,6 +271,15 @@ button:active:not(:disabled) {
   flex: none;
   height: 44px;
   margin-left: auto;
+}
+.cue-block .running {
+  flex: none;
+  width: 18px;
+  height: 20px;
+  fill: var(--accent);
+}
+.cue-block[data-running="holding"] .running {
+  fill: var(--program-text);
 }
 .cue-block[data-running] header span,
 .cue-block[data-running] header b {
@@ -287,7 +301,7 @@ button:active:not(:disabled) {
   grid-column: auto;
   flex-wrap: wrap;
   align-content: center;
-  gap: 2px 8px;
+  gap: 4px 8px;
   padding: 4px 8px;
   border-left: 4px solid var(--cue);
 }
@@ -296,6 +310,8 @@ button:active:not(:disabled) {
 }
 .fire {
   position: relative;
+  /* Bớt nửa pixel để làm tròn không đẩy nút cuối xuống hàng. */
+  flex: 1 1 calc((100% - (var(--columns) - 1) * 8px) / var(--columns) - 0.5px);
   flex-direction: column;
   justify-content: center;
   gap: 4px;
@@ -304,7 +320,7 @@ button:active:not(:disabled) {
   padding: 8px;
   overflow: hidden;
   font-size: var(--type-body);
-  line-height: 19px;
+  line-height: 20px;
   white-space: normal;
 }
 .cues[data-colors="on"] .fire {
@@ -321,11 +337,11 @@ button:active:not(:disabled) {
 .fire span .lucide {
   width: 16px;
   height: 16px;
-  margin-right: 5px;
+  margin-right: 4px;
   vertical-align: -2px;
 }
 .fire .thumb {
-  width: min(100%, 150px);
+  width: min(100%, 176px);
   aspect-ratio: 16 / 9;
   height: auto;
 }
@@ -375,13 +391,13 @@ button:active:not(:disabled) {
   justify-content: center;
   gap: 4px;
   height: 120px;
-  padding: 10px;
+  padding: 12px;
   overflow: hidden;
   white-space: normal;
 }
 .tile b {
   font-size: var(--type-figure);
-  line-height: 30px;
+  line-height: 32px;
 }
 .tile span {
   display: -webkit-box;
@@ -428,7 +444,7 @@ button.tile[data-live="true"] {
   line-height: 20px;
 }
 .strips ul {
-  gap: 10px;
+  gap: 12px;
 }
 .strip-name {
   height: 36px;
@@ -464,16 +480,13 @@ button.tile[data-live="true"] {
   min-width: 160px;
 }
 .quick li {
-  gap: 10px;
+  gap: 12px;
 }
 .quick-name {
   font-size: var(--type-strong);
 }
 .desk {
-  gap: 14px;
-}
-.desk-row {
-  gap: 8px;
+  gap: 12px;
 }
 .screen-row {
   height: 32px;
@@ -512,7 +525,7 @@ button.tile[data-live="true"] {
 .sign-in form {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   width: min(340px, 100%);
 }
 .sign-in .wordmark {
@@ -530,7 +543,7 @@ button.tile[data-live="true"] {
 }
 .pin {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   height: 32px;
   align-items: center;
 }
@@ -547,7 +560,7 @@ button.tile[data-live="true"] {
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 12px;
   width: 100%;
 }
 .keypad button {
@@ -556,7 +569,7 @@ button.tile[data-live="true"] {
   font-size: var(--type-title);
 }
 .keypad .keypad-side {
-  padding: 0 6px;
+  padding: 0 8px;
   font-size: var(--type-body);
 }
 
@@ -627,7 +640,7 @@ button.tile[data-live="true"] {
 }
 .score-page {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   max-width: 900px;
   margin: 0 auto;
 }
@@ -666,22 +679,32 @@ button.tile[data-live="true"] {
     min-width: 0;
     height: 46px;
     padding: 0 2px;
-    /* Năm mục một hàng trên điện thoại hẹp: cỡ 12 thì "Replay nhanh" không vừa. */
-    font-size: 11px;
     white-space: nowrap;
+  }
+  .pages button:has(.page-short) > span:not(.page-short) {
+    display: none;
+  }
+  .page-short {
+    display: inline;
   }
   .transport {
     gap: 6px;
     padding: 6px 8px;
   }
   .transport > button {
+    /* Tỷ lệ cố định, không theo chữ: "Phát" đổi thành "Tạm dừng" mà GO vẫn đứng yên. */
+    flex: 1 1 0;
     min-width: 44px;
     height: 46px;
-    padding: 0 8px;
+    gap: 4px;
+    padding: 0 4px;
     font-size: var(--type-body);
   }
+  .transport > button:first-child {
+    flex-grow: 1.4;
+  }
   .transport .go {
-    min-width: 84px;
+    min-width: 0;
     font-size: var(--type-strong);
   }
   .now-time {

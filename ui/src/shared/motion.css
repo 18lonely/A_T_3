@@ -1,0 +1,131 @@
+/* Chuyển động báo rằng app đã nhận lệnh, không bao giờ bắt người dùng chờ. Nạp sau cùng.
+   Không đặt chuyển động lên: khung tally, ô Program và Preview, chữ số đếm ngược, nút GO, hàng cue, nút bắn lệnh,
+   nút đầu ra. Những thứ đó báo trạng thái thật nên phải đổi ngay. */
+
+/* Chỉ những nút nằm trong khung, menu và hộp thoại. Nút giữ để quay camera thì không: nút co lại dưới tay
+   đang giữ có thể bị hiểu là đã thả. */
+:is(.topbar, .panel-toggles, .menu, .panel, .modal, .toast, .welcome, .connect, .sign-in, .pages, .page-tools)
+  button:not(.press-hold, .ptz-stop, .ptz-home, .armed, [data-on="true"]) {
+  transition:
+    scale var(--press-time) var(--ease-press),
+    background-color var(--color-time) ease,
+    border-color var(--color-time) ease,
+    color var(--color-time) ease;
+}
+:is(.topbar, .panel-toggles, .modal, .panel, .toast, .welcome, .connect, .sign-in, .page-tools)
+  button:not(.press-hold, .ptz-stop, .ptz-home, [role="tab"]):active:not(:disabled) {
+  scale: var(--press-scale);
+}
+/* Nút co lại nhưng vùng bấm giữ nguyên, để bấm sát mép vẫn ăn. */
+:is(.topbar, .panel-toggles, .modal, .panel, .toast, .welcome, .connect, .sign-in, .page-tools)
+  button:not(.press-hold, .ptz-stop, .ptz-home, [role="tab"]):active:not(:disabled)::after {
+  position: absolute;
+  inset: -2%;
+  content: "";
+}
+
+/* Vạch chọn trượt sang mục mới. Trình duyệt chưa có neo CSS thì vạch đổi chỗ ngay như cũ. */
+@supports (anchor-scope: --chosen) {
+  .tabs,
+  .segmented {
+    anchor-scope: --chosen;
+  }
+  .tabs {
+    position: relative;
+  }
+  .modal-body > .tabs {
+    position: sticky;
+  }
+  .segmented {
+    position: relative;
+  }
+  .tabs button[aria-selected="true"],
+  .segmented button[aria-pressed="true"] {
+    anchor-name: --chosen;
+  }
+  .tabs button[aria-selected="true"] {
+    border-bottom-color: transparent;
+  }
+  .segmented button[aria-pressed="true"] {
+    border-color: var(--border);
+  }
+  .tabs::after,
+  .segmented:has(> [aria-pressed="true"])::after {
+    position: absolute;
+    position-anchor: --chosen;
+    right: anchor(right);
+    left: anchor(left);
+    pointer-events: none;
+    transition:
+      left var(--slide-time) var(--ease-slide),
+      right var(--slide-time) var(--ease-slide);
+    content: "";
+  }
+  .tabs::after {
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .segmented::after {
+    top: anchor(top);
+    bottom: anchor(bottom);
+    z-index: 2;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+  }
+}
+
+/* Mở menu và bảng nhỏ. Đóng thì biến mất ngay. */
+:is(.menu, .panel):popover-open {
+  transform-origin: top;
+  transition:
+    opacity var(--open-time) var(--ease-open),
+    scale var(--open-time) var(--ease-open);
+  @starting-style {
+    opacity: 0;
+    scale: var(--menu-scale);
+  }
+}
+.context-menu:popover-open {
+  transform-origin: top left;
+}
+:is(.modal, .sheet)[open] {
+  transition:
+    opacity var(--open-time) var(--ease-open),
+    translate var(--open-time) var(--ease-open);
+  @starting-style {
+    opacity: 0;
+    translate: 0 var(--dialog-shift);
+  }
+}
+.toast {
+  transition:
+    opacity var(--open-time) var(--ease-open),
+    scale var(--toast-time) var(--ease-toast);
+  @starting-style {
+    opacity: 0;
+    scale: var(--toast-scale);
+  }
+}
+
+/* Icon Phát và Tạm dừng, sáng và tối: hình mới hiện dần vào chỗ hình cũ. */
+.lucide.swap {
+  animation: swap 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    scale: var(--menu-scale);
+  }
+}
+
+/* Máy bật giảm chuyển động: bỏ co giãn và trượt, giữ mờ dần. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+    --menu-scale: 1;
+    --toast-scale: 1;
+    --dialog-shift: 0px;
+    --slide-time: 0s;
+  }
+}

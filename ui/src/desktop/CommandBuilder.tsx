@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { CueItem } from "../shared/bindings/CueItem";
 import type { FunctionGroup } from "../shared/bindings/FunctionGroup";
 import type { HttpMethod } from "../shared/bindings/HttpMethod";
@@ -27,10 +27,10 @@ import {
 } from "../shared/commands";
 import { duration, fold, length, parseLength } from "../shared/format";
 import { t } from "../shared/i18n";
-import { AddIcon, DoneIcon, ManualIcon } from "../shared/icons";
+import { AddIcon, DoneIcon, GROUP_ICONS, ManualIcon } from "../shared/icons";
 import { kindLabel } from "../shared/inputs";
 import { categoryLabel, COLOR_CATEGORIES, CUSTOM_CATEGORIES, inputOptions, refId } from "../shared/overlays";
-import { Thumb } from "../shared/thumbs";
+import { Thumb, useAnyThumb } from "../shared/thumbs";
 import { Field, Tabs } from "../shared/ui";
 
 const GROUPS: FunctionGroup[] = [
@@ -411,6 +411,9 @@ function InputPicker(props: {
   onChange: (ref: InputRef, source: Input | null) => void;
 }) {
   const { value, inputs, used, onChange } = props;
+  const id = useId();
+  const list = useRef<HTMLUListElement>(null);
+  const pictures = useAnyThumb();
   const [query, setQuery] = useState("");
   const options = useMemo(() => inputOptions(value, inputs, used), [inputs, used, value]);
   const words = fold(query).split(/\s+/).filter(Boolean);
@@ -418,6 +421,26 @@ function InputPicker(props: {
     const text = fold(`${ref.title} ${kindLabel(ref.kind)}`);
     return words.every((word) => text.includes(word) || String(ref.number) === word);
   });
+  const at = value ? found.findIndex((ref) => refId(ref) === refId(value)) : -1;
+  const pick = (ref: InputRef) => onChange(ref, (inputs && findInput(inputs, ref)) ?? null);
+
+  // Cuộn trong danh sách thôi. `scrollIntoView` sẽ kéo theo cả hộp thoại.
+  useLayoutEffect(() => {
+    const box = list.current!;
+    const row = box.children[at] as HTMLElement | undefined;
+    if (!row) return;
+    const top = row.offsetTop;
+    if (top < box.scrollTop) box.scrollTop = top - 4;
+    else if (top + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + row.offsetHeight - box.clientHeight + 4;
+  }, [at]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const next = { ArrowDown: at + 1, ArrowUp: at < 0 ? 0 : at - 1, Home: 0, End: found.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const ref = found[Math.max(0, Math.min(next, found.length - 1))];
+    if (ref) pick(ref);
+  };
 
   return (
     <div className="field">
@@ -432,25 +455,33 @@ function InputPicker(props: {
           // Enter ở ô tìm chọn kết quả đầu, không gửi cả biểu mẫu.
           if (e.key !== "Enter") return;
           e.preventDefault();
-          if (found[0]) onChange(found[0], (inputs && findInput(inputs, found[0])) ?? null);
+          if (found[0]) pick(found[0]);
         }}
       />
-      <select
-        size={6}
+      <ul
+        ref={list}
+        className="input-list"
+        role="listbox"
+        tabIndex={0}
+        data-pictures={pictures}
         aria-label={t("command-input")}
-        value={value ? refId(value) : ""}
-        onChange={(e) => {
-          const ref = options.find((option) => refId(option) === e.target.value);
-          if (ref) onChange(ref, (inputs && findInput(inputs, ref)) ?? null);
-        }}
+        aria-activedescendant={at < 0 ? undefined : `${id}-${at}`}
+        onKeyDown={onKeyDown}
       >
-        {found.map((ref) => (
-          <option key={refId(ref)} value={refId(ref)}>
-            {ref.number}. {ref.title}
-          </option>
-        ))}
-      </select>
-      {value && <Thumb inputKey={value.key} />}
+        {found.map((ref, index) => {
+          const Icon = GROUP_ICONS[(inputs && findInput(inputs, ref))?.group ?? "other"];
+          return (
+            <li key={refId(ref)} id={`${id}-${index}`} role="option" aria-selected={index === at} title={ref.title} onClick={() => pick(ref)}>
+              <span className="input-picture">
+                <Thumb inputKey={ref.key} fallback={<Icon aria-hidden />} />
+              </span>
+              <b>{ref.number}</b>
+              <span>{ref.title}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {found.length === 0 && options.length > 0 && <small>{t("command-input-no-match")}</small>}
       {!inputs && <small>{t("command-input-none")}</small>}
     </div>
   );

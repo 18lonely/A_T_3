@@ -21,7 +21,7 @@ use crate::{Core, console, devices, plan};
 
 const MAIN: &str = "main";
 const MINI: &str = "mini";
-const MINI_SIZE: (f64, f64) = (380.0, 92.0);
+const MINI_SIZE: (f64, f64) = (420.0, 92.0);
 /// Khoảng cách từ ô trạng thái tới mép màn hình.
 const MARGIN: f64 = 16.0;
 
@@ -213,8 +213,8 @@ fn open_mini(app: &AppHandle, corner: Option<PhysicalPosition<i32>>) -> tauri::R
     let core = app.state::<Core>();
     let theme = core.settings.lock().unwrap().get().theme;
     let background = match theme {
-        Theme::Dark => Color(0x17, 0x18, 0x1b, 255),
-        Theme::Light => Color(0xf7, 0xf7, 0xf8, 255),
+        Theme::Dark => Color(0x0f, 0x10, 0x12, 255),
+        Theme::Light => Color(0xec, 0xed, 0xee, 255),
     };
     let title = mini_title(&core.player.background());
     let mini = WebviewWindowBuilder::new(app, MINI, WebviewUrl::App("index.html".into()))

@@ -6,7 +6,13 @@ import { minute } from "../shared/format";
 import { t } from "../shared/i18n";
 import { BusyIcon, ConnectIcon, MockModeIcon, RefreshIcon, VmixIcon, WarningIcon } from "../shared/icons";
 
-export function ConnectScreen(props: { view: ConnectionView; backend: Backend; onOpenMock: () => void }) {
+export function ConnectScreen(props: {
+  view: ConnectionView;
+  backend: Backend;
+  /** Màn chào đang có nút chính của nó rồi, nên nút ở đây lùi thành nút phụ. */
+  quiet: boolean;
+  onOpenMock: () => void;
+}) {
   const { view, backend } = props;
   const [host, setHost] = useState(view.host);
   const [port, setPort] = useState("8088");
@@ -74,7 +80,7 @@ export function ConnectScreen(props: { view: ConnectionView; backend: Backend; o
         </div>
       )}
       <div className="actions">
-        <button className="primary" disabled={busy}>
+        <button className={props.quiet ? undefined : "primary"} disabled={busy}>
           {busy ? <BusyIcon aria-hidden /> : <ConnectIcon aria-hidden />}
           {busy ? t("phase-connecting", { host: view.host }) : t("connect-submit")}
         </button>

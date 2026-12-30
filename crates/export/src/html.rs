@@ -7,6 +7,8 @@ use thumbs::Thumbs;
 use crate::text::{after_label, clock, facts, item_label, name_column, overlay_labels, t};
 
 const STYLE: &str = include_str!("print.css");
+/// Logo chữ cho nền trắng, cùng file với giao diện.
+const BRAND: &[u8] = include_bytes!("../../../ui/src/shared/brand/brand-light.png");
 /// Ba phần của Roboto đủ cho tiếng Việt, khoảng 100 KB.
 const FONTS: [(&[u8], &str); 3] = [
     (
@@ -141,7 +143,8 @@ pub fn html(plan: &Plan, thumbs: &Thumbs) -> String {
     }
     let _ = writeln!(
         out,
-        "</tbody>\n</table>\n<footer>{}</footer>\n</html>",
+        "</tbody>\n</table>\n<footer><img alt=\"RecMedia\" src=\"data:image/png;base64,{}\">{}</footer>\n</html>",
+        BASE64_STANDARD.encode(BRAND),
         t("export-printed")
     );
     out
@@ -249,7 +252,7 @@ fn hex(color: CueColor) -> &'static str {
         CueColor::GrayLight => "#b6bfca",
         CueColor::Gray => "#7f8a99",
         CueColor::GrayDark => "#4b5563",
-        CueColor::Contrast => "#161b22",
+        CueColor::Contrast => "#17181b",
     }
 }
 

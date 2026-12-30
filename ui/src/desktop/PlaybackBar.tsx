@@ -56,7 +56,7 @@ export function PlaybackBar(props: Props) {
       <div className="transport">
         {active ? (
           <button type="button" className="play" title={t("play-pause-help")} onClick={() => void backend.pause()}>
-            <PauseIcon aria-hidden />
+            <PauseIcon className="swap" aria-hidden />
             {t("play-pause")}
             <kbd>P</kbd>
           </button>
@@ -68,7 +68,7 @@ export function PlaybackBar(props: Props) {
             title={blocked ?? (state === "idle" ? t("play-from", { number: Math.max(from, 0) + 1 }) : undefined)}
             onClick={onPlay}
           >
-            <PlayIcon aria-hidden />
+            <PlayIcon className="swap" aria-hidden />
             {t(state === "paused" ? "play-resume" : "play-start")}
             <kbd>P</kbd>
           </button>

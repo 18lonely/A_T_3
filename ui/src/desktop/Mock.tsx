@@ -34,7 +34,7 @@ export function MockWithoutPicturesDialog({ onSave, onClose }: { onSave: () => v
         <button type="button" onClick={onClose}>
           {t("action-cancel")}
         </button>
-        <button type="button" className="primary" autoFocus onClick={onSave}>
+        <button type="button" className="primary" data-focus onClick={onSave}>
           {t("mock-no-pictures-save")}
         </button>
       </div>

@@ -263,7 +263,7 @@ export function CueOverlays(
   const replace = (index: number, change: Partial<CueOverlay>) =>
     onChange(value.map((overlay, at) => (at === index ? { ...overlay, ...change } : overlay)));
   return (
-    <fieldset className="field span-3 cue-overlays">
+    <fieldset className="field cue-overlays">
       <legend>{t("cue-overlays")}</legend>
       {value.map((overlay, index) => {
         const assigned = overlays.channels.find((o) => o.channel === overlay.channel);

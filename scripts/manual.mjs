@@ -48,43 +48,46 @@ const contents = [...body.matchAll(/<section id="([^"]+)">\s*<h2>(.*?)<\/h2>/g)]
 const css = `
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
-body{margin:0;font:16px/1.6 Roboto,sans-serif;color:#1b2430;background:#fff}
+body{margin:0;font:16px/1.6 Roboto,sans-serif;color:#17181b;background:#fff}
 .page{display:grid;grid-template-columns:260px minmax(0,780px);gap:56px;max-width:1160px;margin:0 auto;padding:32px 24px 96px}
 nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:16px 0;font-size:15px}
 nav ol{list-style:none;margin:0;padding:0}
-nav a{display:block;padding:5px 0;color:#3b4757;text-decoration:none}
-nav a:hover{color:#0b7285;text-decoration:underline}
-header h1{font-size:34px;line-height:1.2;margin:8px 0 4px}
-header p{margin:0;color:#5a6675}
-h2{font-size:25px;line-height:1.3;margin:56px 0 12px;padding-top:20px;border-top:1px solid #dde3ea}
+nav a{display:block;padding:4px 0;color:#4a4c54;text-decoration:none}
+nav a:hover{color:#17181b;text-decoration:underline}
+header img{display:block;width:200px;height:auto}
+header h1{font-size:34px;line-height:1.2;margin:24px 0 4px}
+header p{margin:0;color:#5f626b}
+h2{font-size:25px;line-height:1.3;margin:56px 0 12px;padding-top:20px;border-top:1px solid #d3d5da}
 h3{font-size:18px;margin:28px 0 8px}
 p,ul,ol,dl,table{margin:0 0 14px}
 li{margin:5px 0}
-a{color:#0b7285}
-em{font-style:normal;color:#3b4757;background:#f0f3f6;border-radius:4px;padding:1px 5px}
-code{font:14px/1.4 Consolas,monospace;background:#f0f3f6;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
-kbd{font:500 13px/1.4 Roboto,sans-serif;border:1px solid #c3ccd6;border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+a{color:inherit;text-decoration-color:#7c7f88;text-underline-offset:3px}
+a:hover{text-decoration-color:currentcolor}
+em{font-style:normal;color:#4a4c54;background:#ecedee;border-radius:4px;padding:1px 5px}
+code{font:14px/1.4 Consolas,monospace;background:#ecedee;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+kbd{font:500 13px/1.4 Roboto,sans-serif;border:1px solid #7c7f88;border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
 b{font-weight:600}
-.red{color:#c92a2a;font-weight:600}.green{color:#1b7a3d;font-weight:600}
+.red{color:#b91c1c;font-weight:600}.green{color:#166534;font-weight:600}
 figure{margin:18px 0 22px}
-figure img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid #cfd6de}
+figure img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid #d3d5da}
 figure.half img{max-width:min(100%,460px)}
-figcaption{font-size:14px;color:#5a6675;margin-top:6px}
-.note{background:#eef6f8;border-radius:8px;padding:12px 16px;margin:16px 0}
+figcaption{font-size:14px;color:#5f626b;margin-top:6px}
+.note{background:#f1f1f3;border-radius:8px;padding:12px 16px;margin:16px 0}
 .note.warn{background:#fff4e0}
 .note>:last-child{margin-bottom:0}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid #dde3ea}
-th{font-weight:600;color:#5a6675}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid #d3d5da}
+th{font-weight:600;color:#5f626b}
 td:first-child{min-width:150px}
 dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0}
 .check{list-style:none;padding:0}
 .check li{padding-left:30px;position:relative;margin:9px 0}
-.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:1.75px solid #5a6675;border-radius:4px}
+.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:1.75px solid #5f626b;border-radius:4px}
 @media(max-width:900px){.page{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 16px 64px}nav{position:static;max-height:none}}
 @media print{.page{display:block;max-width:none;padding:0}nav a{color:inherit}h2{break-after:avoid}h3{break-after:avoid}figure,tr,.note{break-inside:avoid}figure img{max-height:15cm;width:auto}}
 @page{margin:18mm 16mm}
 `;
+const logo = read("ui/src/shared/brand/brand-light.png").toString("base64");
 const html = `<!doctype html>
 <html lang="vi">
 <head>
@@ -97,7 +100,7 @@ const html = `<!doctype html>
 <div class="page">
 <nav aria-label="Mục lục"><ol>${contents.join("")}</ol></nav>
 <main>
-<header><h1>Hướng dẫn sử dụng RecMedia Director</h1><p>Phiên bản ${version}</p></header>
+<header><img alt="RecMedia" width="471" height="88" src="data:image/png;base64,${logo}"><h1>Hướng dẫn sử dụng RecMedia Director</h1><p>Phiên bản ${version}</p></header>
 ${body}
 </main>
 </div>

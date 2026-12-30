@@ -73,7 +73,7 @@ export function InfoDialog(props: {
         <section>
           <h3>{t("info-basic")}</h3>
           <Field label={t("info-name")} className="span-2">
-            <input autoFocus maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
+            <input data-focus maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label={t("info-show")} className="span-2">
             <input maxLength={500} value={info.show} onChange={(e) => set({ show: e.target.value })} />
@@ -226,7 +226,7 @@ export function InfoDialog(props: {
             <button type="button" onClick={props.onClose}>
               {t("editor-discard")}
             </button>
-            <button type="button" className="primary" autoFocus onClick={() => setAsking(false)}>
+            <button type="button" className="primary" data-focus onClick={() => setAsking(false)}>
               {t("editor-keep")}
             </button>
           </div>

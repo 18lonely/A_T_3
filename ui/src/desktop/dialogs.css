@@ -30,12 +30,12 @@
 .scanning {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .scan-blocked {
   display: flex;
   flex-basis: 100%;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--type-label);
   line-height: 16px;
 }
@@ -97,7 +97,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: min(620px, 100vh - 210px);
+  height: min(620px, 100vh - 200px);
 }
 .log .tabs {
   margin: 0;
@@ -133,7 +133,8 @@
 }
 .log-rows table {
   width: 100%;
-  min-width: 640px;
+  /* Dưới mức này thì cuộn ngang, không ép chữ. */
+  min-width: 720px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -150,10 +151,11 @@
   text-align: left;
 }
 .log-rows :is(th, td) {
-  padding: 0 10px;
+  padding: 0 12px;
 }
 .log-rows td {
-  height: 30px;
+  height: 32px;
+  font-size: var(--type-small);
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   text-overflow: ellipsis;
@@ -162,10 +164,13 @@
 .log-rows tr:last-child td {
   border-bottom: 0;
 }
+.log-rows tbody tr:hover td {
+  background: var(--surface-hover);
+}
 .log-rows td .lucide {
   width: 14px;
   height: 14px;
-  margin-right: 6px;
+  margin-right: 8px;
   color: var(--warning);
   vertical-align: -2px;
 }
@@ -232,8 +237,13 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   min-height: 380px;
+}
+/* Mỗi mục một hàng, ngăn bằng đường kẻ. */
+.setting + .setting {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 .settings-saved {
   margin-right: auto;
@@ -307,8 +317,8 @@
   justify-content: start;
 }
 .thumb-form > button {
-  height: 34px;
-  margin-top: 22px;
+  /* Thẳng hàng với ô nhập, dưới nhãn của nó. */
+  margin-top: 20px;
 }
 .log-folder {
   font: inherit;
@@ -353,12 +363,13 @@
 .mini {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   height: 100vh;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
-  background: var(--surface);
+  /* Đỏ của logo chỉ đủ rõ trên nền tối nhất. */
+  background: var(--bg);
   cursor: default;
   user-select: none;
 }
@@ -370,6 +381,18 @@
 }
 .mini[data-state="idle"] {
   border-left-color: var(--border);
+}
+.mini-logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.mini .running {
+  width: 12px;
+  height: 14px;
+  margin-right: 8px;
+  fill: var(--accent);
+  vertical-align: -2px;
 }
 .mini-time {
   flex: none;
@@ -405,7 +428,7 @@
 .mini-text b .lucide {
   width: 14px;
   height: 14px;
-  margin-left: 6px;
+  margin-left: 8px;
   color: var(--warning);
   vertical-align: -2px;
 }
@@ -430,7 +453,7 @@
 /* Xuất Companion */
 .companion {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .companion-columns {
   display: grid;
@@ -441,11 +464,11 @@
 .companion-preview {
   display: grid;
   align-content: start;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 .companion-pin {
-  gap: 6px;
+  gap: 8px;
 }
 .companion-pin .field {
   margin-top: 4px;
@@ -495,7 +518,7 @@
 }
 .deck .deck-knob {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   justify-items: center;
   aspect-ratio: auto;
   grid-row: auto;

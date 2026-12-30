@@ -42,7 +42,7 @@ export function ModuleDialog(props: {
             </b>
           }
         >
-          <select autoFocus value={at} onChange={(event) => setAt(Number(event.target.value))}>
+          <select data-focus value={at} onChange={(event) => setAt(Number(event.target.value))}>
             <option value={0}>{t("module-at-start")}</option>
             {cues.map((cue, index) => (
               <option key={cue.id} value={index + 1}>

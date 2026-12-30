@@ -213,7 +213,7 @@ button.sources-toggle:hover {
 .replay-setup fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -231,7 +231,7 @@ button.sources-toggle:hover {
 .web-status ul {
   display: grid;
   gap: 8px;
-  margin: 10px 0;
+  margin: 12px 0;
   list-style: none;
 }
 .web-status li {
@@ -285,7 +285,7 @@ button.sources-toggle:hover {
 /* Khai báo thiết bị: camera, quy tắc tally, phép gán */
 .device-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   list-style: none;
 }
 .device-list > li {
@@ -293,7 +293,7 @@ button.sources-toggle:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
@@ -363,7 +363,7 @@ button.sources-toggle:hover {
 .camera-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 16px;
+  gap: 16px;
   align-items: start;
 }
 .camera-form .span-2 {
@@ -392,7 +392,7 @@ button.sources-toggle:hover {
 }
 .camera-track {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -442,8 +442,8 @@ button.sources-toggle:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  min-height: 34px;
+  gap: 8px 16px;
+  min-height: 32px;
 }
 .learn b {
   font-weight: 600;
@@ -451,7 +451,7 @@ button.sources-toggle:hover {
 .action-list {
   max-height: 230px;
   margin-top: 8px;
-  padding: 0 10px 10px;
+  padding: 0 12px 12px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -459,13 +459,13 @@ button.sources-toggle:hover {
 .action-list > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .action-list h4 {
   position: sticky;
   top: 0;
   flex-basis: 100%;
-  padding: 10px 0 4px;
+  padding: 12px 0 4px;
   background: var(--raised);
   color: var(--text-muted);
   font-size: var(--type-label);

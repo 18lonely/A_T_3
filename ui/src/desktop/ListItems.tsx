@@ -4,7 +4,7 @@ import type { ScanError } from "../shared/bindings/ScanError";
 import type { ScanView } from "../shared/bindings/ScanView";
 import { duration } from "../shared/format";
 import { t } from "../shared/i18n";
-import { AddIcon, BusyIcon, DoneIcon, DurationIcon, MoreIcon, StopIcon, VideoGroupIcon, WarningIcon } from "../shared/icons";
+import { AddIcon, BusyIcon, DoneIcon, DurationIcon, GROUP_ICONS, MoreIcon, StopIcon, WarningIcon } from "../shared/icons";
 import { itemId, startDrag } from "./dnd";
 import { Thumb } from "../shared/thumbs";
 import { IconButton, Menu } from "../shared/ui";
@@ -83,7 +83,7 @@ export const ListItems = memo(function ListItems({ input, scanning, pictures, on
               <span className="number">{number}</span>
               {pictures && (
                 <span className="picture">
-                  <Thumb inputKey={item.key} fallback={<VideoGroupIcon aria-hidden />} />
+                  <Thumb inputKey={item.key} fallback={<GROUP_ICONS.video aria-hidden />} />
                 </span>
               )}
               <span className="name" title={item.enabled ? item.name : `${item.name}\n${t("list-item-disabled")}`}>

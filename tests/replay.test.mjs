@@ -93,6 +93,8 @@ test("phím , . / và Esc, theo phím vật lý, nhường ô nhập và hộp t
   await button("Kế hoạch").click();
   await page.keyboard.press("Escape");
   await button("Thông tin").click();
+  // Hộp mở ra với con trỏ trong ô tên. Rời ô đó để kiểm riêng việc hộp thoại chặn phím tắt.
+  await button("Đóng", dialog()).focus();
   await page.keyboard.press("Period");
   await button("Hủy", dialog()).click();
   await nothingSent();

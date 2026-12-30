@@ -561,13 +561,16 @@ li[data-over="below"]::after {
 
 /* Hộp thoại */
 .modal {
+  /* Lề hai bên, dùng chung cho đầu, thân, chân và hàng nút cuối biểu mẫu. */
+  --inset: 24px;
   width: min(480px, 100vw - 32px);
   max-height: calc(100vh - 32px);
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--raised);
   color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
 }
 .modal[open] {
   display: flex;
@@ -577,25 +580,25 @@ li[data-over="below"]::after {
   width: min(960px, 100vw - 32px);
 }
 .modal::backdrop {
-  background: rgb(4 6 10 / 0.6);
+  background: rgb(0 0 0 / 0.6);
 }
 .modal > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 12px 0 20px;
+  padding: 16px 16px 8px var(--inset);
 }
 .modal h2 {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--type-strong);
-  line-height: 24px;
+  font-size: var(--type-title);
+  line-height: 28px;
   font-weight: 600;
   text-overflow: ellipsis;
 }
 .modal h2 .muted {
-  margin-left: 6px;
+  margin-left: 4px;
   font-weight: 400;
 }
 .modal h3 {
@@ -607,8 +610,12 @@ li[data-over="below"]::after {
   position: relative;
   flex: 1;
   min-height: 0;
-  padding: 12px 20px 20px;
+  padding: 8px var(--inset) var(--inset);
   overflow: auto;
+}
+/* Hàng nút cuối biểu mẫu tự có lề dưới. Hộp hỏi lại nằm trong hộp này thì không tính. */
+.modal-body:has(.dialog-actions):not(:has(dialog)) {
+  padding-bottom: 0;
 }
 .modal > footer,
 .dialog-actions {
@@ -618,14 +625,34 @@ li[data-over="below"]::after {
   gap: 8px;
 }
 .modal > footer {
-  padding: 12px 20px;
+  padding: 12px var(--inset);
   border-top: 1px solid var(--border);
 }
 .modal > footer .warn {
   margin-right: auto;
 }
+/* Luôn nằm ở đáy hộp thoại, dù biểu mẫu phía trên dài tới đâu. */
 .dialog-actions {
-  margin-top: 20px;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 24px calc(var(--inset) * -1) 0;
+  padding: 12px var(--inset);
+  border-top: 1px solid var(--border);
+  background: var(--raised);
+}
+/* Cửa sổ thấp: bớt phần khung để dành chỗ cho nội dung. */
+@media (max-height: 600px) {
+  .modal {
+    max-height: calc(100vh - 16px);
+  }
+  .modal > header {
+    padding-block: 8px 4px;
+  }
+  .modal > footer,
+  .dialog-actions {
+    padding-block: 8px;
+  }
 }
 
 /* Tab */
@@ -634,6 +661,15 @@ li[data-over="below"]::after {
   gap: 4px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
+}
+/* Tab của hộp thoại đứng yên khi nội dung cuộn. */
+.modal-body > .tabs {
+  position: sticky;
+  /* Mốc dính tính từ lề trong của phần cuộn, nên phải trừ lề đó đi. */
+  top: -8px;
+  z-index: 2;
+  margin-top: -8px;
+  background: var(--raised);
 }
 .tabs button {
   height: 36px;
@@ -658,7 +694,7 @@ li[data-over="below"]::after {
   border: 0;
 }
 .field > :is(label, span, legend):first-child {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   padding: 0;
   font-size: var(--type-label);
   line-height: 16px;
@@ -676,30 +712,17 @@ li[data-over="below"]::after {
 .modal :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
   width: 100%;
   min-width: 0;
-  height: 34px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 8px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
 }
 .modal textarea {
   height: auto;
-  min-height: 34px;
-  padding-block: 7px;
+  min-height: 32px;
+  padding-block: 6px;
   resize: vertical;
-}
-.modal select[size] {
-  height: 148px;
-  margin-top: 6px;
-  padding: 4px;
-}
-.modal select[size] option:checked {
-  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
-  color: var(--text);
-}
-.modal select[size] option {
-  padding: 3px 6px;
-  border-radius: 4px;
 }
 .modal [aria-invalid="true"] {
   border-color: var(--warning) !important;
@@ -730,7 +753,7 @@ li[data-over="below"]::after {
   border: 0;
 }
 .schedule legend {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   padding: 0;
   font-size: var(--type-label);
   line-height: 16px;
@@ -738,33 +761,52 @@ li[data-over="below"]::after {
 }
 
 /* Trình sửa cue */
+/* Trái: cue chạy thế nào. Phải: ghi chép cho ê-kíp. */
 .editor-basic {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.editor-column {
+  display: grid;
   gap: 16px;
+  min-width: 0;
+}
+.editor-column + .editor-column {
+  align-self: stretch;
+  align-content: start;
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+.editor-length,
+.editor-pair {
+  display: grid;
+  gap: 16px;
+}
+.editor-length {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.editor-pair {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .span-2 {
   grid-column: span 2;
 }
-.span-3 {
-  grid-column: 1 / -1;
-}
 .length-hint {
   display: flex;
-  grid-column: 1 / -1;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  margin-top: -8px;
+  height: 32px;
+  /* Thẳng hàng với ô thời lượng, dưới nhãn của nó. */
+  margin-top: 20px;
   color: var(--text-muted);
 }
-.length-hint button {
-  height: 26px;
-}
+/* 17 màu thành hai hàng đều nhau. */
 .swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(9, 28px);
+  gap: 8px;
 }
 .swatches input {
   width: 28px;
@@ -809,7 +851,7 @@ li[data-over="below"]::after {
   background: color-mix(in srgb, var(--accent) 10%, var(--raised));
 }
 .commands li .icon-button {
-  width: 26px;
+  width: 28px;
   height: 28px;
 }
 .commands .drag {
@@ -846,6 +888,11 @@ li[data-over="below"]::after {
   padding-left: 24px;
   border-left: 1px solid var(--border);
 }
+/* Thẳng hàng với tiêu đề bên trái, vốn cao bằng nút cạnh nó. */
+.builder > h3 {
+  margin-top: 0;
+  line-height: 32px;
+}
 .builder .tabs {
   margin: 0;
 }
@@ -869,10 +916,79 @@ li[data-over="below"]::after {
   font-size: var(--type-small);
   overflow-wrap: anywhere;
 }
+/* Nút thêm lệnh luôn thấy được, không phải cuộn xuống tìm. */
 .builder-actions {
+  position: sticky;
+  bottom: calc(var(--inset) * -1);
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-bottom: calc(var(--inset) * -1);
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  background: var(--raised);
+}
+/* Danh sách chọn input, mỗi dòng có ảnh nếu có. */
+.input-list {
+  position: relative;
+  height: 184px;
+  margin-top: 8px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--field);
+  list-style: none;
+}
+.input-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 4px;
+  cursor: default;
+}
+.input-list li > b {
+  min-width: 20px;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: right;
+}
+.input-list li > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.input-list li:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--field));
+}
+.input-list li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--field));
+}
+.input-list li[aria-selected="true"] > b {
+  color: inherit;
+}
+.input-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--text-muted);
+}
+.input-list[data-pictures="true"] .input-picture {
+  --thumb-width: 48px;
+  --thumb-height: 27px;
+  width: 48px;
+  height: 27px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--raised);
+}
+.input-list > .muted {
+  padding: 8px;
 }
 
 /* Thông tin chương trình */
@@ -995,7 +1111,11 @@ li[data-over="below"]::after {
   .info {
     grid-template-columns: minmax(0, 1fr);
   }
-  .builder {
+  .editor-basic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .builder,
+  .editor-column + .editor-column {
     padding: 16px 0 0;
     border-top: 1px solid var(--border);
     border-left: 0;
@@ -1124,12 +1244,6 @@ li[data-over="below"]::after {
   height: 24px;
   border-radius: 3px;
 }
-.field > .thumb {
-  width: 160px;
-  height: 90px;
-  margin-top: 8px;
-  border-radius: 4px;
-}
 .thumb-hint {
   margin: 12px 0 0;
 }
@@ -1181,12 +1295,12 @@ li[data-over="below"]::after {
   padding: 0 12px;
 }
 .connect-mock {
-  margin-top: 28px;
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: 1px solid var(--border);
 }
 .connect-mock button {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 /* Cue chờ input và nối kế hoạch con */

@@ -16,7 +16,7 @@ export function CreateDialog({ onCreate, onClose }: { onCreate: (name: string) =
       >
         <Field label={t("create-name")}>
           <input
-            autoFocus
+            data-focus
             maxLength={200}
             placeholder={t("create-name-example")}
             value={name}
@@ -52,7 +52,7 @@ export function UnsavedDialog(props: {
         <button type="button" onClick={props.onDiscard}>
           {t("unsaved-discard")}
         </button>
-        <button type="button" className="primary" autoFocus onClick={props.onSave}>
+        <button type="button" className="primary" data-focus onClick={props.onSave}>
           {t("unsaved-save")}
         </button>
       </div>
@@ -74,7 +74,7 @@ export function ImportDialog(props: { file: string; report: ImportReport; onClos
         <ImportNotes report={report} />
       )}
       <div className="dialog-actions">
-        <button type="button" className="primary" autoFocus onClick={props.onClose}>
+        <button type="button" className="primary" data-focus onClick={props.onClose}>
           {t("action-close")}
         </button>
       </div>

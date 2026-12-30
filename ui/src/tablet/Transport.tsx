@@ -28,7 +28,7 @@ export function Transport(props: {
   return (
     <header className="transport" data-state={state}>
       <button type="button" disabled={empty || state === "holding"} onClick={() => run(active ? "pause" : "play")}>
-        {active ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
+        {active ? <PauseIcon className="swap" aria-hidden /> : <PlayIcon className="swap" aria-hidden />}
         {t(active ? "play-pause" : state === "paused" ? "play-resume" : "play-start")}
       </button>
       <button

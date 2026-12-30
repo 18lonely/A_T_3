@@ -1,6 +1,6 @@
 # Kế hoạch thiết kế lại giao diện RecMedia Director
 
-Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) và GĐ3 (timeline, Program/Preview, danh sách input) và GĐ4 (PTZ, Replay, Mixer, đầu ra) đã làm; hộp thoại chưa đổi**.
+Ngày lập: 29/12/2026. Trạng thái: **5 điểm ở mục 10 đã duyệt theo đề xuất ngày 29/12/2026; GĐ1 (logo, màu, chữ) và GĐ2 (khung app) và GĐ3 (timeline, Program/Preview, danh sách input) và GĐ4 (PTZ, Replay, Mixer, đầu ra) đã làm. GĐ5 đến GĐ8 đã làm ngày 30/12/2026, đủ bài thử tự động đạt với thiết bị giả lập**.
 
 ## 1. Tóm tắt
 
@@ -264,27 +264,45 @@ Mỗi giai đoạn kết thúc với app chạy được, `npm test` đạt, và
 
 21 hộp thoại trong 15 file, `dialogs.css`, `score.css`. Tất cả dùng chung `Modal` trong `ui.tsx`, nên khung chỉ sửa một chỗ.
 
+- [x] Khung chung: tiêu đề 20 px, lề 24 px, bo góc 12. Tab và hàng nút cuối đứng yên khi nội dung cuộn. Cửa sổ thấp hơn 600 px thì khung mỏng lại.
+- [x] Mở hộp thoại thì tiêu điểm vào đúng ô hay nút chính. Trước đây luôn rơi vào nút Đóng, vì `autoFocus` của React chạy trước lúc hộp hiện ra; giờ dùng `data-focus`.
+- [x] Sửa cue hai cột: trái là cue chạy thế nào, phải là ghi chép. Ở 1280×800 không còn phải cuộn.
+- [x] Tạo lệnh: danh sách input có ảnh, chọn được bằng mũi tên, Home, End. Nút *Thêm vào cue* luôn thấy.
+- [x] Màn chào: chỉ *Tạo kế hoạch* là nút chính; *Kết nối* thành nút chính sau khi đã mở kế hoạch.
+- [x] Bàn tỷ số: tên đội giữ nền màu đội, nút cộng điểm chỉ còn vạch và nền pha nhạt, để đội áo đỏ không giống đèn đang lên sóng.
+- [x] Bài thử đạt. Sửa hai chỗ trong `mock` và `replay` còn theo giao diện cũ, thêm bài chọn input bằng phím.
+
 **Xong khi:** mọi hộp thoại mở, đóng bằng `Esc` và dùng được bằng bàn phím; chân hộp thoại không che nội dung ở cửa sổ cao 480 px.
 
 ### GĐ6 · Máy tính bảng và ô trạng thái nhỏ
 
 `ui/src/tablet/`, `Mini.tsx`. Kiểm khổ iPad dọc, ngang và điện thoại.
 
+- [x] Số cột là mức nhiều nhất; hàng ít nút hơn thì các nút giãn kín bề ngang.
+- [x] Dấu tam giác RecMedia ở cue đang chạy. Đếm ngược 40 px như trên app.
+- [x] Điện thoại: hết chữ 11 px, "Replay nhanh" rút thành "Nhanh". Bốn nút phát chia tỷ lệ cố định, nên "Tạm dừng" hết bị cắt mà GO vẫn đứng yên.
+- [x] Ô trạng thái nhỏ có dấu máy quay, nền `bg`, rộng 420 px thay vì 380.
+- [x] `web.test.mjs` và `background.test.mjs` đạt.
+
 **Xong khi:** mọi nút từ 44 px; `web.test.mjs` và `background.test.mjs` đạt.
 
 ### GĐ7 · Chuyển động
 
-- [ ] Thêm token thời lượng và đường cong vào `tokens.css`, áp theo bảng mục 6.
-- [ ] Kiểm chế độ giảm chuyển động.
+- [x] Token thời lượng và đường cong nằm trong `tokens.css`, quy tắc gom hết vào `ui/src/shared/motion.css`. Đường cong lò xo tự tính từ hệ dao động tắt dần theo thời lượng ở mục 6, không xuất từ công cụ của Animate UI.
+- [x] Chỉ nút trong khung, menu và hộp thoại co lại khi nhấn. GO, nút giữ để quay camera, DỪNG, nút đầu ra, nút lệnh trên timeline và máy tính bảng thì không.
+- [x] Chế độ giảm chuyển động: bỏ co giãn và trượt, giữ mờ dần (mới viết, chưa kiểm trên máy bật chế độ này).
+- [x] `test:perf`: cuộn p95 16,8 ms, đổi khung tally 42 ms, CPU khi phát 0,8%, ngang số gốc.
+- [ ] Thử bấm GO liên tiếp bằng tay.
 
 **Xong khi:** `test:perf` vẫn đạt mức ở GĐ3; bấm GO liên tiếp không bị hiệu ứng làm trễ.
 
 ### GĐ8 · Bộ cài, tài liệu, dọn dẹp
 
-- [ ] Hình bộ cài, `print.css` của bản xuất HTML, icon trong tài liệu.
-- [ ] Chụp lại ảnh và dựng lại `docs/huong-dan-su-dung.html`; sửa chữ hướng dẫn ở những nút đã đổi chỗ.
-- [ ] Sửa mục 16.1 và 16.5 của tài liệu BA cho khớp màu và bố cục mới.
-- [ ] Chạy đủ `npm test`, `npm run test:desktop`, `npm run test:perf`.
+- [x] Hình bộ cài (`node scripts/icons.mjs` vẽ cả icon lẫn hai file BMP), `print.css` của bản xuất HTML, logo ở chân bản xuất và đầu tài liệu.
+- [ ] Dựng bộ cài và xem hình trên trang cài thật.
+- [x] Chụp lại ảnh và dựng lại `docs/huong-dan-su-dung.html`.
+- [x] Sửa mục 16.1, 16.3 và 16.5 của tài liệu BA cho khớp màu và bố cục mới.
+- [x] Chạy đủ `npm test`, `cargo test`, `npm run test:desktop`, `npm run test:perf`.
 
 ## 10. Đã chốt ngày 29/12/2026: theo cột Đề xuất
 

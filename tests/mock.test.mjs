@@ -98,7 +98,15 @@ test("nút lệnh trong timeline có ảnh, lưu kèm trong file và bản HTML"
   await dialog().getByRole("tab", { name: "Lệnh (1)" }).click();
   await page.locator(".command-name img.thumb").waitFor();
   await page.locator(".command-name").click();
-  await page.locator("dialog .field > img.thumb").waitFor();
+  const chosen = page.locator('dialog .input-list [aria-selected="true"]');
+  await chosen.locator("img.thumb").waitFor();
+  const list = dialog().getByRole("listbox", { name: "Input" });
+  await list.press("End");
+  await list.press("Home");
+  await list.press("ArrowDown");
+  await until(() => chosen.locator("b").innerText(), "2");
+  await list.press("ArrowUp");
+  await until(() => chosen.locator("b").innerText(), "1");
   await shot("m7-trinh-sua");
   await button("Hủy", dialog().locator("> footer")).click();
 

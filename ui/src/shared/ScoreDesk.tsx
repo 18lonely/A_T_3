@@ -233,7 +233,7 @@ function PointButtons({ view, side, disabled, send }: { view: ScoreView; side: S
   // Pickleball: bên đỡ thắng pha bóng thì không có điểm, chỉ lấy được lượt giao.
   const rally = view.rules.sideOut;
   return (
-    <div className="score-points" style={{ "--team": view.teams[index].color, "--ink": inkOn(view.teams[index].color) } as React.CSSProperties}>
+    <div className="score-points" style={{ "--team": view.teams[index].color } as React.CSSProperties}>
       {view.values.map((value) => (
         <button key={value} type="button" className="score-plus" disabled={disabled} aria-label={t(rally ? "score-rally" : "score-add", { value, team: name })} onClick={() => send({ cmd: "add", side, value })}>
           +{value}

@@ -129,13 +129,15 @@ export function App({ backend }: { backend: TabletBackend }) {
         </TallyContext>
         <nav className="pages">
           {PAGES.map(({ id, Icon }) => (
-            <button key={id} type="button" aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}>
+            <button key={id} type="button" aria-label={t(`page-${id}`)} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}>
               <Icon aria-hidden />
-              {t(`page-${id}`)}
+              <span>{t(`page-${id}`)}</span>
+              {/* Điện thoại hẹp không đủ chỗ cho tên đầy đủ ở cỡ chữ đọc được. */}
+              {id === "quick" && <span className="page-short">{t("page-quick-short")}</span>}
             </button>
           ))}
           <IconButton label={t(`theme-to-${nextTheme}`)} onClick={() => setTheme(nextTheme)}>
-            {theme === "dark" ? <LightThemeIcon aria-hidden /> : <DarkThemeIcon aria-hidden />}
+            {theme === "dark" ? <LightThemeIcon className="swap" aria-hidden /> : <DarkThemeIcon className="swap" aria-hidden />}
           </IconButton>
         </nav>
       </div>

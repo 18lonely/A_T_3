@@ -116,109 +116,117 @@ export function CueEditor({ cue, item, position, info, overlays, inputs, used, o
           void save();
         }}
       >
-        <Field label={info.nameColumn || t("plan-col-name")} className="span-2">
-          <input
-            autoFocus
-            maxLength={100}
-            value={draft.name}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => set({ name: e.target.value })}
-          />
-        </Field>
-        <Field
-          label={t("plan-col-length")}
-          help={
-            seconds === null ? (
-              <span className="warn">{t("editor-length-bad")}</span>
-            ) : lengthText.trim() === length(seconds) ? (
-              t("editor-length-help")
-            ) : (
-              t("editor-length-read", { value: length(seconds) })
-            )
-          }
-        >
-          <input
-            aria-invalid={seconds === null}
-            value={lengthText}
-            onChange={(e) => setLengthText(e.target.value)}
-            onBlur={() => seconds !== null && setLengthText(length(seconds))}
-          />
-        </Field>
-        {fromCommands !== null && fromCommands !== seconds && (
-          <p className="length-hint">
-            {t("editor-length-commands", { value: length(fromCommands) })}
-            <button type="button" onClick={() => setLengthText(length(fromCommands))}>
-              {t("editor-length-use")}
-            </button>
-          </p>
-        )}
-        <fieldset className="field span-3">
-          <legend>{t("plan-col-after")}</legend>
-          <div className="choice">
-            {AFTER.map(({ value, Icon }) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="after"
-                  checked={draft.after === value}
-                  onChange={() => set({ after: value })}
-                />
-                <Icon aria-hidden />
-                {t(`after-${value}`)}
-              </label>
-            ))}
+        <div className="editor-column">
+          <Field label={info.nameColumn || t("plan-col-name")}>
+            <input
+              data-focus
+              maxLength={100}
+              value={draft.name}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => set({ name: e.target.value })}
+            />
+          </Field>
+          <div className="editor-length">
+            <Field
+              label={t("plan-col-length")}
+              help={
+                seconds === null ? (
+                  <span className="warn">{t("editor-length-bad")}</span>
+                ) : lengthText.trim() === length(seconds) ? (
+                  t("editor-length-help")
+                ) : (
+                  t("editor-length-read", { value: length(seconds) })
+                )
+              }
+            >
+              <input
+                aria-invalid={seconds === null}
+                value={lengthText}
+                onChange={(e) => setLengthText(e.target.value)}
+                onBlur={() => seconds !== null && setLengthText(length(seconds))}
+              />
+            </Field>
+            {fromCommands !== null && fromCommands !== seconds && (
+              <p className="length-hint">
+                {t("editor-length-commands", { value: length(fromCommands) })}
+                <button type="button" onClick={() => setLengthText(length(fromCommands))}>
+                  {t("editor-length-use")}
+                </button>
+              </p>
+            )}
           </div>
-        </fieldset>
-        <CueOverlays
-          value={draft.overlays}
-          overlays={overlays}
-          inputs={inputs}
-          used={used}
-          onChange={(overlays) => set({ overlays })}
-        />
-        <fieldset className="field span-3">
-          <legend>{t("editor-color")}</legend>
-          <div className="swatches">
-            {[null, ...COLORS].map((color) => {
-              const label = color ? t(`color-${color}`) : t("editor-color-none");
-              return (
-                <input
-                  key={label}
-                  type="radio"
-                  name="color"
-                  title={label}
-                  aria-label={label}
-                  checked={draft.color === color}
-                  style={{ "--cue": color ? `var(--cue-${color})` : "transparent" } as React.CSSProperties}
-                  onChange={() => set({ color })}
-                />
-              );
-            })}
-          </div>
-        </fieldset>
-        <Field label={t("plan-col-segment")} className="span-3">
-          <textarea rows={2} maxLength={2000} value={draft.segment} onChange={(e) => set({ segment: e.target.value })} />
-        </Field>
-        <Field label={t("plan-col-location")}>
-          <input maxLength={500} value={draft.location} onChange={(e) => set({ location: e.target.value })} />
-        </Field>
-        <Field label={t("plan-col-media")}>
-          <textarea rows={1} maxLength={500} value={draft.media} onChange={(e) => set({ media: e.target.value })} />
-        </Field>
-        <Field label={t("plan-col-recording")}>
-          <input maxLength={500} value={draft.recording} onChange={(e) => set({ recording: e.target.value })} />
-        </Field>
-        <Field label={t("plan-col-notes")} className="span-3">
-          <textarea rows={2} maxLength={2000} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
-        </Field>
-        <Field label={t("plan-col-technicalNotes")} className="span-3">
-          <textarea
-            rows={2}
-            maxLength={2000}
-            value={draft.technicalNotes}
-            onChange={(e) => set({ technicalNotes: e.target.value })}
+          <fieldset className="field">
+            <legend>{t("plan-col-after")}</legend>
+            <div className="choice">
+              {AFTER.map(({ value, Icon }) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="after"
+                    checked={draft.after === value}
+                    onChange={() => set({ after: value })}
+                  />
+                  <Icon aria-hidden />
+                  {t(`after-${value}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <CueOverlays
+            value={draft.overlays}
+            overlays={overlays}
+            inputs={inputs}
+            used={used}
+            onChange={(overlays) => set({ overlays })}
           />
-        </Field>
+          <fieldset className="field">
+            <legend>{t("editor-color")}</legend>
+            <div className="swatches">
+              {[null, ...COLORS].map((color) => {
+                const label = color ? t(`color-${color}`) : t("editor-color-none");
+                return (
+                  <input
+                    key={label}
+                    type="radio"
+                    name="color"
+                    title={label}
+                    aria-label={label}
+                    checked={draft.color === color}
+                    style={{ "--cue": color ? `var(--cue-${color})` : "transparent" } as React.CSSProperties}
+                    onChange={() => set({ color })}
+                  />
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+        <div className="editor-column">
+          <Field label={t("plan-col-segment")}>
+            <textarea rows={2} maxLength={2000} value={draft.segment} onChange={(e) => set({ segment: e.target.value })} />
+          </Field>
+          <div className="editor-pair">
+            <Field label={t("plan-col-location")}>
+              <input maxLength={500} value={draft.location} onChange={(e) => set({ location: e.target.value })} />
+            </Field>
+            <Field label={t("plan-col-recording")}>
+              <input maxLength={500} value={draft.recording} onChange={(e) => set({ recording: e.target.value })} />
+            </Field>
+          </div>
+          <Field label={t("plan-col-media")}>
+            <textarea rows={1} maxLength={500} value={draft.media} onChange={(e) => set({ media: e.target.value })} />
+          </Field>
+          <Field label={t("plan-col-notes")}>
+            <textarea rows={3} maxLength={2000} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
+          </Field>
+          <Field label={t("plan-col-technicalNotes")}>
+            <textarea
+              rows={3}
+              maxLength={2000}
+              value={draft.technicalNotes}
+              onChange={(e) => set({ technicalNotes: e.target.value })}
+            />
+          </Field>
+        </div>
         {/* Enter trong một ô sẽ lưu cue. */}
         <button hidden />
       </form>
@@ -241,7 +249,7 @@ export function CueEditor({ cue, item, position, info, overlays, inputs, used, o
             <button type="button" onClick={onClose}>
               {t("editor-discard")}
             </button>
-            <button type="button" className="primary" autoFocus onClick={() => setAsking(false)}>
+            <button type="button" className="primary" data-focus onClick={() => setAsking(false)}>
               {t("editor-keep")}
             </button>
           </div>

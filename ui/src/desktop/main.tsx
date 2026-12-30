@@ -10,6 +10,7 @@ import "./styles.css";
 import "./plan.css";
 import "./dialogs.css";
 import "./sides.css";
+import "../shared/motion.css";
 import { setCatalog } from "../shared/commands";
 import { App } from "./App";
 import { tauriBackend } from "./backend";

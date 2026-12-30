@@ -249,7 +249,7 @@ Mở `http://127.0.0.1:8088/_requests` để xem app đã gửi những yêu c�
 npm run build:installer    # target\release\bundle\nsis\RecMedia Director_0.2.0-beta_x64-setup.exe
 ```
 
-Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng app và bộ cài. Lần đầu trên máy mới, Tauri tải NSIS từ GitHub.
+Lệnh này gom giấy phép thư viện, dựng tài liệu, rồi mới dựng app và bộ cài. Icon app và hình trong bộ cài vẽ bằng `node scripts/icons.mjs`, chỉ cần chạy lại khi đổi logo. Lần đầu trên máy mới, Tauri tải NSIS từ GitHub.
 
 * **Chưa ký số.** Có chứng chỉ thì thêm `bundle.windows.signCommand` trong `apps/desktop/tauri.conf.json`.
 * Cài cho cả máy vào `C:\Program Files\RecMedia Director`, chỉ có tiếng Việt. Máy thiếu WebView2 thì bộ cài tự tải từ Microsoft.
@@ -408,7 +408,7 @@ Các crate khác trong mục 15.3 của đặc tả được thêm khi bắt đ�
 
 - Chuỗi giao diện nằm trong `ui/src/shared/vi.ftl`, không viết thẳng trong mã.
 - Icon lấy từ `ui/src/shared/icons.ts`, đặt tên theo chức năng.
-- Đỏ và xanh lá chỉ dùng cho tally, dải Chờ GO, và đỏ cho đang ghi, đang phát trực tiếp. Màu cue do người dùng chọn và màu danh mục vMix là ngoại lệ. Đồng hồ mức dùng xanh ngọc và vàng.
+- Đỏ và xanh lá chỉ dùng cho tally, dải Chờ GO, và đỏ cho đang ghi, đang phát trực tiếp. Màu cue do người dùng chọn và màu danh mục vMix là ngoại lệ. Đồng hồ mức dùng trắng xám và vàng. Chuyển động nằm hết trong `ui/src/shared/motion.css`: không đặt lên khung tally, Program và Preview, chữ số đếm ngược, nút GO và hàng cue.
 - `volume` trong XML là biên độ, `SetVolume` nhận vị trí fader. Chỉ đổi thang ở `fader` (`crates/vmix/src/xml.rs`). Từ đó trở đi mọi nơi dùng vị trí fader 0–100. Không dùng số trong sự kiện `ACTS`, vì tài liệu không nêu thang: thấy âm lượng đổi thì đọc lại XML.
 - Kéo fader đi qua `Faders` (`crates/app-core/src/faders.rs`), không vào hàng lệnh. Muốn tự đổi âm lượng ở nơi khác thì phải hỏi `held` và `touched_since` trước, để không giành với tay người dùng.
 - Đầu ra và replay có hàng lệnh riêng (`Lane`), để vMix trả lời chậm cũng không giữ chân lệnh cắt hình.

@@ -5,6 +5,7 @@ import "../shared/console.css";
 import "../shared/graphic.css";
 import "../shared/score.css";
 import "./tablet.css";
+import "../shared/motion.css";
 import { ThumbProvider } from "../shared/thumbs";
 import { App } from "./App";
 import { httpBackend } from "./backend";

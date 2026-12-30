@@ -8,6 +8,7 @@ import { itemLabel, waitsForInput } from "../shared/commands";
 import { length } from "../shared/format";
 import { t } from "../shared/i18n";
 import { ClearIcon, PlayIcon, RestartIcon, SettingsIcon } from "../shared/icons";
+import { RunningMark } from "../shared/RunningMark";
 import { Tally } from "../shared/tally";
 import { CommandThumb } from "../shared/thumbs";
 import { IconButton, Segmented, useStored, useTwoStep } from "../shared/ui";
@@ -132,6 +133,7 @@ const CueButtons = memo(function CueButtons(props: {
       style={cue.color ? ({ "--cue": `var(--cue-${cue.color})` } as CSSProperties) : undefined}
     >
       <header>
+        {state && <RunningMark label={t("cue-running")} />}
         <b>{number}</b>
         <span>{cue.name}</span>
         <small>

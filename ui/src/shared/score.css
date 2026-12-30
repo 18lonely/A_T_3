@@ -12,8 +12,8 @@
 }
 :is(.score-desk, .score-setup, .ticker-desk) :is(input:not([type="checkbox"]), select) {
   min-width: 0;
-  height: var(--control, 34px);
-  padding: 0 10px;
+  height: var(--control, 32px);
+  padding: 0 8px;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--field);
@@ -34,7 +34,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface);
 }
 .score-team {
@@ -52,7 +52,7 @@
   gap: 8px;
   width: 100%;
   min-height: 36px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   background: var(--team);
   color: var(--ink);
   font-size: var(--type-body);
@@ -72,14 +72,14 @@
   background: currentcolor;
 }
 .score-team strong {
-  padding: 8px 0 2px;
+  padding: 12px 0 4px;
   font-size: 64px;
   line-height: 68px;
   font-weight: 600;
 }
 .score-team small {
   min-height: 24px;
-  padding: 0 8px 6px;
+  padding: 0 8px 8px;
   color: var(--text-muted);
   font-size: var(--type-small);
   line-height: 18px;
@@ -90,7 +90,7 @@
   flex-wrap: wrap;
   grid-column: 1 / -1;
   justify-content: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
   padding: 8px 12px;
   border-top: 1px solid var(--border);
 }
@@ -101,7 +101,7 @@
   color: var(--text-muted);
 }
 .score-continue {
-  height: calc(var(--control, 34px) + 8px);
+  height: calc(var(--control, 32px) + 8px);
   font-size: var(--type-strong);
 }
 
@@ -175,9 +175,11 @@
   height: auto;
   min-height: 76px;
   padding: 8px;
-  border-color: var(--team);
-  background: var(--team);
-  color: var(--ink);
+  /* Màu đội là vạch và nền pha nhạt: vẫn biết nút của đội nào, mà nền đỏ của đội không giống đèn đang lên sóng. */
+  border-color: color-mix(in srgb, var(--team) 60%, var(--edge));
+  border-top: 4px solid var(--team);
+  background: color-mix(in srgb, var(--team) 16%, var(--button));
+  color: var(--text);
   font-size: var(--type-figure);
   line-height: 34px;
   font-weight: 600;
@@ -185,11 +187,11 @@
 }
 .score-points .score-plus:hover:not(:disabled),
 .score-points .score-plus:active:not(:disabled) {
-  background: color-mix(in srgb, var(--team) 84%, var(--ink));
+  background: color-mix(in srgb, var(--team) 30%, var(--button));
 }
 .score-plus small {
   font-size: var(--type-label);
-  line-height: 15px;
+  line-height: 16px;
   font-weight: 500;
 }
 .score-minus {
@@ -223,7 +225,7 @@
 }
 .score-counters > div button {
   flex: none;
-  width: calc(var(--control, 34px) + 4px);
+  width: calc(var(--control, 32px) + 4px);
   padding: 0;
   font-size: var(--type-strong);
 }
@@ -246,14 +248,14 @@
   gap: 8px;
 }
 .score-throws button {
-  height: calc(var(--control, 34px) + 8px);
+  height: calc(var(--control, 32px) + 8px);
   font-size: var(--type-strong);
   font-weight: 600;
 }
 .score-darts,
 .score-cards {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .score-darts p {
   font-size: var(--type-strong);
@@ -275,7 +277,7 @@
 /* Khai báo */
 .score-setup section {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 :is(.score-setup, .ticker-desk) h3 {
@@ -293,7 +295,7 @@
 .score-setup fieldset {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px 64px;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   margin: 0;
   padding: 12px;
@@ -301,7 +303,7 @@
   border-radius: 8px;
 }
 .score-setup legend {
-  padding: 0 6px;
+  padding: 0 4px;
   font-weight: 600;
 }
 .score-setup label:not(.check),
@@ -328,7 +330,7 @@
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .score-logo img {
   width: 44px;
@@ -350,7 +352,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--control, 34px);
+  min-height: var(--control, 32px);
 }
 .score-setup .segmented,
 .ticker-desk .segmented {
@@ -379,7 +381,7 @@
 .score-map {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px 14px;
+  gap: 12px 16px;
 }
 .score-map label {
   display: grid;
@@ -402,10 +404,10 @@
 }
 .score-address {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 .score-address code {
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg);
@@ -438,9 +440,9 @@
 .ticker-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  min-height: calc(var(--control, 34px) + 8px);
+  min-height: calc(var(--control, 32px) + 8px);
   padding: 4px 8px 4px 12px;
 }
 .ticker-list li + li {
@@ -471,14 +473,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 12px 20px;
+  gap: 12px 16px;
 }
 .ticker-options label {
   min-width: 140px;
 }
 .ticker-title {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 @media (max-width: 560px) {
   .ticker-list li {

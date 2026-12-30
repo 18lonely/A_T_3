@@ -94,10 +94,10 @@ export function ContextMenu(props: { x: number; y: number; label: string; onClos
   useLayoutEffect(() => {
     const element = panel.current!;
     element.showPopover();
-    const box = element.getBoundingClientRect();
+    // Không dùng getBoundingClientRect: lúc này menu còn đang lớn dần, đo sẽ ra nhỏ hơn thật.
     setPlace({
-      left: Math.max(4, Math.min(x, window.innerWidth - box.width - 4)),
-      top: Math.max(4, Math.min(y, window.innerHeight - box.height - 4)),
+      left: Math.max(4, Math.min(x, window.innerWidth - element.offsetWidth - 4)),
+      top: Math.max(4, Math.min(y, window.innerHeight - element.offsetHeight - 4)),
     });
     element.querySelector<HTMLElement>("button")?.focus();
   }, [x, y]);
@@ -166,7 +166,10 @@ export function MenuDelete({ label, onDelete }: { label: string; onDelete: () =>
   );
 }
 
-/** Hộp thoại. `onClose` được hỏi trước, nên người gọi có thể giữ hộp mở. */
+/**
+ * Hộp thoại. `onClose` được hỏi trước, nên người gọi có thể giữ hộp mở.
+ * Ô hay nút nhận tiêu điểm lúc mở thì đánh dấu `data-focus`.
+ */
 export function Modal(props: {
   title: ReactNode;
   wide?: boolean;
@@ -179,6 +182,8 @@ export function Modal(props: {
   useEffect(() => {
     const element = dialog.current!;
     element.showModal();
+    // `autoFocus` của React chạy trước khi hộp hiện ra nên không có tác dụng, và nút Đóng sẽ nhận tiêu điểm.
+    element.querySelector<HTMLElement>("[data-focus]")?.focus();
     return () => element.close();
   }, []);
 

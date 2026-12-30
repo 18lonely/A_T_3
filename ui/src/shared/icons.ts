@@ -94,12 +94,6 @@ export {
 
 // Nhóm input
 export {
-  Video as CameraGroupIcon,
-  Film as VideoGroupIcon,
-  Image as SlidesGroupIcon,
-  Captions as GraphicsGroupIcon,
-  AudioLines as AudioGroupIcon,
-  Shapes as OtherGroupIcon,
 } from "lucide-react";
 
 // Thiết bị, điều khiển từ xa
@@ -148,7 +142,17 @@ export {
 } from "lucide-react";
 
 // Ba kiểu chuyển cảnh không có hình hợp nghĩa trong Lucide, vẽ theo cùng lưới 24 và cùng nét.
-import { createLucideIcon } from "lucide-react";
+import { AudioLines, Captions, createLucideIcon, Film, Image, Shapes, Video } from "lucide-react";
+
+/** Icon của từng nhóm input. */
+export const GROUP_ICONS = {
+  camera: Video,
+  video: Film,
+  slides: Image,
+  graphics: Captions,
+  audio: AudioLines,
+  other: Shapes,
+};
 
 /** Nút phát quay ngược lại, cho phát lùi. */
 export const PlayBackwardIcon = createLucideIcon("play-backward", [
