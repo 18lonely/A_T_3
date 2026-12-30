@@ -1,6 +1,6 @@
 # Kế hoạch chạy với vMix thật
 
-Ngày lập: 29/12/2026. Trạng thái: **đã thử với vMix 30.0.0.44 thật ngày 30/12/2026 trên máy phát triển, bằng bản 1.0.0**. Kết quả ghi ở cột cuối của mục 5; chạy lại bằng `node tests/real-vmix.mjs`. A3, A4, A5 làm bằng lệnh API thay cho bấm tay trong vMix. Chưa thử vMix 29 và vMix ở máy khác. App vẫn khóa cho tới khi bạn cho phép từng máy.
+Ngày lập: 29/12/2026. Trạng thái: **đã thử với vMix 30.0.0.44 thật ngày 30/12/2026 trên máy phát triển, bằng bản 1.0.0**. Kết quả ghi ở cột cuối của mục 5; chạy lại bằng `node tests/real-vmix.mjs`. A3, A4, A5 chưa bấm tay trong vMix, mới kiểm một phần bằng lệnh API: thang fader, REC, External, nguồn Output 2 đến 4 và Fullscreen. Chưa thấy MultiCorder và Fullscreen bật thật. Chưa thử vMix 29 và vMix ở máy khác. App vẫn khóa cho tới khi bạn cho phép từng máy.
 
 Phân công: phần mã và kiểm tra bằng vMix giả lập làm ở máy này. Phần thử với vMix thật do bạn làm trên máy khác, theo phiếu ở mục 5.
 
