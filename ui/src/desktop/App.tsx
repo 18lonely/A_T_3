@@ -289,6 +289,8 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
   }, [mixerProblem, toast]);
   const toggleOverlay = (channel: number) =>
     void byHand(backend.toggleOverlay(channel), t("overlay-toggle-failed", { channel }));
+  const showOverlay = (channel: number, input: InputRef | null) =>
+    void byHand(backend.showOverlay(channel, input), t("overlay-toggle-failed", { channel }));
   const rewind = () =>
     void backend.rewindVideos().then(
       (count) => toast({ tone: "info", title: t("rewind-done", { count }) }),
@@ -529,6 +531,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
     const refs = new Map<string, InputRef>();
     const add = (ref: InputRef | null) => ref && refs.set(refId(ref), ref);
     for (const overlay of plan?.overlays.channels ?? []) add(overlay.input);
+    for (const overlay of plan?.overlays.extras ?? []) add(overlay.input);
     for (const cue of plan?.cues ?? []) {
       for (const overlay of cue.overlays) add(overlay.input);
       for (const item of cue.items) if (item.type === "vmix") add(item.input);
@@ -868,6 +871,7 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             known={known}
             onChange={(overlays) => void edit({ type: "setOverlays", overlays })}
             onToggle={toggleOverlay}
+            onShow={showOverlay}
           />
         </PlaybackBar>
       )}

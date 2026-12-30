@@ -359,6 +359,7 @@ fn main() {
             companion::companion_preview,
             companion::export_companion,
             play::toggle_overlay,
+            play::show_overlay,
             play::select_category,
             plan::plan,
             plan::catalog,

@@ -200,7 +200,7 @@ curl.exe -N "http://127.0.0.1:8570/api/events?pin=1234"
 | `/api/replay/cmd` | `cmd`, `value`. Thêm `quick` với `{"camera":2,"seconds":10}` |
 | `/api/score`, `/api/score/cmd` | Tỷ số. `cmd`: `add` `set` `foul` `timeout` `next` `undo` `clock`… kèm `side` là `home` hoặc `away`. `/api/score/sports` là danh mục môn |
 | `/api/ticker`, `/api/ticker/cmd` | Ticker. `cmd`: `add` `edit` `shift` `show` `remove` `score` `mode` |
-| `/api/plan/img/{tên}.png` | Ảnh nút 144×144: `go` `play` `current` `next` `remaining` `rec` `stream` `cam` `ovl1`…`ovl8`. `?warn=` là số giây đổi đỏ |
+| `/api/plan/img/{tên}.png` | Ảnh nút 144×144: `go` `play` `current` `next` `remaining` `rec` `stream` `cam` `ovl1`…`ovl8` `extra-<mã>`. `?warn=` là số giây đổi đỏ |
 | `/api/ptz` | Trạng thái mọi camera. `/api/ptz/cameras` là danh sách gọn, `/api/ptz/vmix` là các input khai báo được làm camera |
 | `/api/ptz/cmd` | `camera` (để trống là camera đang chọn), `cmd`, `value`. Xem dưới bảng |
 | `/api/ptz/favs` | GET: preset của `camera`. POST: `number`, thêm `store: true` để lưu, `create: true` để cho vMix tạo input ảo |
@@ -441,6 +441,7 @@ Các crate khác trong mục 15.3 của đặc tả được thêm khi bắt đ�
 - Thêm hành động cho MIDI và joystick: thêm dòng trong `crates/control-input/src/action.rs`, phần chạy trong `controls.rs`, và chuỗi `do-<nhóm>-<tên>`.
 - Địa chỉ mạng của camera chỉ có trong `ptz_setup`, dùng trong app. `PtzView` gửi cho cả máy tính bảng nên không có địa chỉ.
 - Số đưa vào chuỗi tiếng Việt được tự chấm phần nghìn. Cổng mạng phải truyền dạng chữ.
+- *Overlay thêm* (`ShowOverlays::extras`) chỉ để bật tay qua `Player::show_overlay`; bộ phát và phím `Ctrl+Shift+1..8` không dùng danh sách này. Nhiều dòng chung một kênh được. Máy tính bảng và Companion gọi từng dòng bằng mã `extra:<mã>`, nên thêm bớt dòng khác không làm nút trỏ nhầm; dòng đã xóa trả 404. Trong file Companion chỉ 24 dòng đầu có ảnh đổi màu theo vMix.
 - Kênh overlay phải hiện gì chỉ quyết định ở `Plan::overlay_during` (`crates/domain/src/overlay.rs`). Bộ phát so với những gì đã gửi rồi chỉ gửi phần khác.
 - Fade âm lượng nằm ở `Sender::take` (`crates/app-core/src/commands.rs`). Chỉ lệnh đặt âm lượng được tự gửi lại, lệnh chuyển cảnh thì không bao giờ.
 - Định tuyến bus nằm ở `Sender::route`, chạy sau khi chuyển cảnh và sau fade. Chỉ gửi `AudioBusOn`, không gỡ bus nào, không tự gửi lại.

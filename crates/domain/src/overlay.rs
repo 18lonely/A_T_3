@@ -1,11 +1,11 @@
 //! Overlay hai cấp (BR-23, BR-24) và nhãn danh mục vMix.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::{Cue, InputRef, Plan};
+use crate::{Cue, InputRef, Plan, new_id};
 
 /// vMix có 8 kênh overlay, đánh số từ 1.
 pub const OVERLAY_CHANNELS: usize = 8;
@@ -19,6 +19,8 @@ pub struct ShowOverlays {
     /// App tự bật tắt overlay theo cue. Tắt đi thì app không đụng tới overlay nào.
     pub auto: bool,
     pub channels: Vec<ShowOverlay>,
+    /// Gán sẵn thêm để bật tay. Nhiều dòng chung một kênh được, và bộ phát không đụng tới.
+    pub extras: Vec<ExtraOverlay>,
 }
 
 impl Default for ShowOverlays {
@@ -26,8 +28,20 @@ impl Default for ShowOverlays {
         Self {
             auto: true,
             channels: Vec::new(),
+            extras: Vec::new(),
         }
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ExtraOverlay {
+    /// Nút trên máy tính bảng và Stream Deck gọi dòng này bằng mã, nên thêm bớt dòng khác không
+    /// làm nút trỏ nhầm input. Trống thì lõi cấp mã mới.
+    #[serde(default)]
+    pub id: String,
+    pub channel: u8,
+    pub input: InputRef,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -97,9 +111,26 @@ impl Plan {
     }
 }
 
+pub(crate) fn is_channel(channel: u8) -> bool {
+    (1..=OVERLAY_CHANNELS as u8).contains(&channel)
+}
+
+/// Bỏ kênh không có thật, và cấp mã cho dòng mới hoặc dòng trùng mã.
+pub(crate) fn tidy_extras(mut list: Vec<ExtraOverlay>) -> Vec<ExtraOverlay> {
+    list.retain(|o| is_channel(o.channel));
+    let mut seen = HashSet::new();
+    for extra in &mut list {
+        if extra.id.is_empty() || !seen.insert(extra.id.clone()) {
+            extra.id = new_id();
+            seen.insert(extra.id.clone());
+        }
+    }
+    list
+}
+
 /// Bỏ kênh không có thật và kênh lặp lại, xếp theo số kênh.
 pub(crate) fn tidy<T>(mut list: Vec<T>, channel: impl Fn(&T) -> u8) -> Vec<T> {
-    list.retain(|o| (1..=OVERLAY_CHANNELS as u8).contains(&channel(o)));
+    list.retain(|o| is_channel(channel(o)));
     list.sort_by_key(|o| channel(o));
     list.dedup_by_key(|o| channel(o));
     list
@@ -187,6 +218,7 @@ mod tests {
         let overlays = ShowOverlays {
             auto: true,
             channels: [9, 3, 0, 1, 3].map(overlay).into(),
+            ..Default::default()
         };
         let plan = plan.apply(PlanEdit::SetOverlays { overlays }).unwrap();
         let channels: Vec<_> = plan.overlays.channels.iter().map(|o| o.channel).collect();
@@ -205,9 +237,41 @@ mod tests {
     }
 
     #[test]
+    fn extras_share_channels_and_never_play_by_themselves() {
+        let extra = |channel, key: &str| ExtraOverlay {
+            id: key.into(),
+            channel,
+            input: input(key),
+        };
+        let overlays = ShowOverlays {
+            extras: vec![extra(3, "b"), extra(9, "x"), extra(3, "a"), extra(0, "y")],
+            ..Default::default()
+        };
+        let plan = Plan::new("Thử")
+            .apply(PlanEdit::SetOverlays { overlays })
+            .unwrap();
+        // Giữ đúng thứ tự người dùng thêm, chỉ bỏ kênh không có thật.
+        assert_eq!(plan.overlays.extras, [extra(3, "b"), extra(3, "a")]);
+        // Dòng mới chưa có mã, và dòng trùng mã, đều được cấp mã riêng. Dòng cũ giữ mã.
+        let mut overlays = plan.overlays.clone();
+        overlays.extras.push(extra(3, "b"));
+        overlays.extras.push(extra(3, ""));
+        let more = plan.apply(PlanEdit::SetOverlays { overlays }).unwrap();
+        let ids: Vec<_> = more.overlays.extras.iter().map(|o| &o.id).collect();
+        assert_eq!(ids[..2], ["b", "a"]);
+        assert!(!ids[3].is_empty());
+        assert_eq!(ids.iter().collect::<HashSet<_>>().len(), 4);
+        assert_eq!(plan.input_keys().collect::<Vec<_>>(), ["b", "a"]);
+        assert!(plan.overlay_during(&Cue::default(), 3).is_none());
+        let saved = serde_json::to_string(&plan).unwrap();
+        assert_eq!(serde_json::from_str::<Plan>(&saved).unwrap(), plan);
+    }
+
+    #[test]
     fn older_files_get_the_defaults() {
         let plan: Plan = serde_json::from_str(r#"{"name":"Cũ","cues":[{"id":"a"}]}"#).unwrap();
         assert!(plan.overlays.auto);
+        assert!(plan.overlays.extras.is_empty());
         assert!(plan.cues[0].overlays.is_empty());
     }
 }

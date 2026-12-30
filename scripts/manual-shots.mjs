@@ -84,8 +84,16 @@ try {
   await shot("cho-go");
   await page.locator(".vmix-tools > button").nth(1).click();
   await page.locator(".overlay-panel:popover-open").waitFor();
-  await page.getByLabel("Input của kênh 1").selectOption({ label: "11. Logo chương trình.png" });
-  await page.getByLabel("Input của kênh 2").selectOption({ label: "15. Bảng tỷ số" });
+  const choose = async (name, number) => {
+    await button(name, page.locator(".overlay-panel")).focus();
+    await page.keyboard.type(String(number));
+    await page.locator(".input-combo-list:popover-open [aria-selected=true]").waitFor();
+    await page.keyboard.press("Enter");
+    await wait(150);
+  };
+  await choose("Input của kênh 1", 11);
+  await choose("Input của kênh 2", 15);
+  for (const number of [14, 3, 16]) await choose("Thêm overlay", number);
   // Ô chọn chờ lõi trả lời mới đổi, nên không dùng `check` được.
   await page.getByLabel("Bật kênh 1 khi phát").click();
   await page.getByLabel("Bật kênh 2 khi phát").click();

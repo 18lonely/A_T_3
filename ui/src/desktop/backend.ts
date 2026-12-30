@@ -40,6 +40,7 @@ export const tauriBackend: PlanBackend = {
   scanList: (key, from, to) => invoke("scan_list", { key, from, to }),
   stopScan: () => invoke("stop_scan"),
   toggleOverlay: (channel) => invoke("toggle_overlay", { channel }),
+  showOverlay: (channel, input) => invoke("show_overlay", { channel, input }),
   selectCategory: (name) => invoke("select_category", { name }),
 
   watchMixer: (onView) => watch("mixer", onView),

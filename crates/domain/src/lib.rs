@@ -11,7 +11,7 @@ pub use catalog::{CATALOG, FunctionGroup, FunctionSpec, ParamKind, find as find_
 pub use console::{MixerSetup, REPLAY_CAMERAS, ReplaySetup, ReplayTimes, VolumeGroup};
 pub use edit::{EditError, PlanEdit};
 pub use overlay::{
-    CueOverlay, OVERLAY_CHANNELS, OverlayMode, ShowOverlay, ShowOverlays, category_id,
+    CueOverlay, ExtraOverlay, OVERLAY_CHANNELS, OverlayMode, ShowOverlay, ShowOverlays, category_id,
 };
 pub use plan::{
     AfterCue, Bus, Contact, Cue, CueColor, CueItem, CueTiming, HttpMethod, InputRef, ItemBody,

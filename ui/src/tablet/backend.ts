@@ -45,6 +45,8 @@ export interface TabletBackend
   signIn(pin: string): Promise<SignInError | null>;
   fire(buttonId: string, alt?: "restart" | "playpause"): Promise<void>;
   plan(cmd: string, options?: { held?: string | null; from?: string | null }): Promise<void>;
+  /** Bật tắt một dòng overlay thêm. */
+  toggleExtra(id: string): Promise<void>;
   /** Nhảy tới cue có số này trên màn hình. */
   jump(number: number): Promise<void>;
 }
@@ -268,6 +270,7 @@ export const httpBackend: TabletBackend = {
   plan: (cmd, options) => send("/api/plan/cmd", { cmd, ...options }),
   jump: (number) => send("/api/plan/cmd", { cmd: "cue", value: number }),
   toggleOverlay: (channel) => send("/api/fire", { buttonId: `ovl:${channel}` }),
+  toggleExtra: (id) => send("/api/fire", { buttonId: `extra:${id}` }),
   selectCategory: (name) => send("/api/fire", { buttonId: `cat:${name}` }),
   setLevel: (strip, level) => send("/api/mixer/set", { id: stripId(strip), level }),
   setAudible: (strip, on) => send("/api/mixer/set", { id: stripId(strip), on }),

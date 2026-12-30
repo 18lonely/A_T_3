@@ -51,7 +51,7 @@ before(async () => {
     await invoke("edit_plan", { edit: { type: "insertCue", at, cue: { id: "", name, length: 60, after: "continue", items, color } } });
   }
   const channel = (channel, number, title) => ({ channel, active: false, mode: "always", input: input(number, title) });
-  await invoke("edit_plan", { edit: { type: "setOverlays", overlays: { auto: true, channels: [channel(1, 11, "Logo"), channel(2, 14, "Bảng tên")] } } });
+  await invoke("edit_plan", { edit: { type: "setOverlays", overlays: { auto: true, channels: [channel(1, 11, "Logo"), channel(2, 14, "Bảng tên")], extras: [{ channel: 3, input: input(14, "Khách A") }, { channel: 3, input: input(15, "Khách B") }] } } });
   await invoke("edit_plan", { edit: { type: "setCategoryLabels", labels: { Red: "Khẩn", Custom2: "Khách mời" } } });
   const camera = { id: "a", name: "Cam sân khấu", speed: 60, presets: [{ number: 2, name: "Ghế MC", input: null }], light: "off", tallyInput: null, green: false };
   camera.link = { type: "visca", wire: "tcp", host: "127.0.0.1", port: h.ports.tcp, address: 1, firstPreset: 1 };
@@ -270,6 +270,9 @@ function vmixWants({ url, body: { cmd, value, step, fn, buttonId } }, plan) {
     const [, kind, id] = /^(ovl|cat):(.+)$/.exec(buttonId) ?? [];
     if (kind === "cat") return [`SelectCategory&Value=${id}`];
     if (kind === "ovl") return [`OverlayInput${id}`];
+    // Mỗi dòng thêm được bấm đúng một lần, nên lần nào cũng là bật.
+    const extra = plan.overlays.extras.find((o) => `extra:${o.id}` === buttonId);
+    if (extra) return [`OverlayInput${extra.channel}In&Input=${extra.input.key.replace(KEY, "#")}`];
     const item = plan.cues.flatMap((cue) => cue.items).find((item) => item.id === buttonId);
     return lines({ items: [item] });
   }

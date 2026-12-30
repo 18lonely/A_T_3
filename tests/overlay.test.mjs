@@ -33,6 +33,15 @@ const sent = async (...expected) => {
 };
 const closeToast = () => button("Đóng", page.locator(".toast")).first().click();
 
+/** Mở ô chọn input, gõ chữ cần tìm rồi Enter. */
+const choose = async (scope, label, text) => {
+  await button(label, scope).focus();
+  await page.keyboard.type(text);
+  await page.locator(".input-combo-list:popover-open [aria-selected=true]").waitFor();
+  await press("Enter");
+  await page.locator(".input-combo-list:popover-open").waitFor({ state: "detached" });
+};
+
 const command = (name, number, title) => ({
   id: "",
   label: "",
@@ -84,8 +93,8 @@ test("gán input và bật tắt tay từng kênh", async () => {
   await closeToast();
   await ovl().click();
   assert.equal(await row(1).locator(".channel").getAttribute("title"), "Đang hiện: Logo chương trình.png");
-  await page.getByLabel("Input của kênh 1").selectOption({ label: "11. Logo chương trình.png" });
-  await page.getByLabel("Input của kênh 2").selectOption({ label: "15. Bảng tỷ số" });
+  await choose(page, "Input của kênh 1", "11");
+  await choose(page, "Input của kênh 2", "15");
   await button("Tắt ngay kênh 1", panel()).click();
   await sent("OverlayInput1Out");
   await button("Bật ngay kênh 2", panel()).click();
@@ -106,12 +115,12 @@ test("chọn overlay trong trình sửa cue, báo trước khi không hiện đ�
   await page.locator("li .cue").nth(1).locator(".cue-time").dblclick();
   await button("Thêm overlay", dialog()).click();
   await dialog().getByText("Input của kênh: Logo chương trình.png").waitFor({ state: "attached" });
-  await dialog().getByLabel("Input của kênh 1").selectOption({ label: "14. Bảng tên · Khách mời" });
+  await choose(dialog(), "Input của kênh 1", "14");
   await dialog().getByText("đang để Luôn bật, nên overlay này không hiện").waitFor();
   await button("Thêm overlay", dialog()).click();
   await dialog().getByLabel("Kênh overlay").nth(1).selectOption("3");
   await dialog().getByText("Kênh 3 chưa gán input").waitFor();
-  await dialog().getByLabel("Input của kênh 3").selectOption({ label: "15. Bảng tỷ số" });
+  await choose(dialog(), "Input của kênh 3", "15");
   await shot("o2-sua-cue");
   await button("Lưu", dialog()).click();
   const chip = page.locator("li .item-overlay").first();
@@ -174,7 +183,7 @@ test("mất vMix giữa chừng: báo ở nút OVL, nối lại thì cue kế b�
   await page.locator(".not-sending").waitFor();
   assert.equal(await height(), before, "thanh phát không được đổi chiều cao, timeline sẽ bị xô");
   await ovl().click();
-  await page.getByLabel("Input của kênh 1").selectOption({ label: "15. Bảng tỷ số" });
+  await choose(page, "Input của kênh 1", "15");
   await row(1).getByText("Chưa gửi được, vì mất kết nối.").waitFor();
   await shot("o5-loi-overlay");
   await press("Escape");
@@ -190,6 +199,105 @@ test("mất vMix giữa chừng: báo ở nút OVL, nối lại thì cue kế b�
   await sent("OverlayInput1Out");
   await press("Control+z");
   await page.locator("li .cue").first().locator(".cue-name").click();
+});
+
+test("ô chọn input: gõ không dấu, đúng số thì chọn sẵn, mũi tên, Esc chỉ đóng danh sách", async () => {
+  await ovl().click();
+  const box = button("Input của kênh 4", panel());
+  const list = () => page.locator(".input-combo-list:popover-open");
+  const chosen = () => list().locator("[aria-selected=true]").getAttribute("title");
+  await box.focus();
+  await page.keyboard.type("bang");
+  await until(() => list().locator("[role=option]").count(), 2);
+  await until(chosen, "Bảng tên · Khách mời");
+  await press("ArrowDown");
+  await until(chosen, "Bảng tỷ số");
+  const name = await list().locator("[aria-selected=true] > span:last-child").evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  assert.ok(name[0] <= name[1], "tên input bị cắt");
+  await page.waitForTimeout(300);
+  await shot("o11-tim-input");
+  await press("Escape");
+  assert.equal(await list().count(), 0);
+  assert.equal(await panel().count(), 1, "bảng OVL vẫn mở");
+  assert.equal(await box.innerText(), "Chưa gán input");
+  // P, G, W là phím phát. Gõ chúng để tìm input thì show không được chạy.
+  for (const key of ["g", "p", "w"]) {
+    await page.keyboard.type(key.repeat(3));
+    await until(() => list().getByRole("combobox").inputValue(), key.repeat(3));
+    await press("Escape");
+  }
+  assert.equal(await state(), "idle");
+  assert.deepEqual(await commands(), []);
+  // Cam 1 cũng có số 1 trong tên, nhưng gõ số thì ưu tiên số input.
+  await page.keyboard.type("3");
+  await until(chosen, "Cam 3 · Khách mời");
+  await list().getByRole("combobox").fill("khong co input nay");
+  await list().getByText("Không").first().waitFor();
+  await press("Enter");
+  assert.equal(await list().count(), 1, "không có kết quả thì Enter không làm gì");
+  await list().getByRole("combobox").fill("");
+  await press("Escape");
+  // Bỏ gán.
+  await choose(panel(), "Input của kênh 4", "3");
+  await until(() => box.innerText(), "3. Cam 3 · Khách mời");
+  await box.click();
+  await list().getByText("Chưa gán input").click();
+  await until(() => box.innerText(), "Chưa gán input");
+  await press("Escape");
+});
+
+test("overlay thêm: mười dòng chung kênh, bật dòng này thay dòng kia, không tự bật khi phát", async () => {
+  await ovl().click();
+  const extras = () => panel().locator(".extras > ul > li");
+  for (let number = 1; number <= 10; number++) {
+    if (number === 1) await choose(panel(), "Thêm overlay", "1");
+    else {
+      // Con trỏ còn ở nút Thêm overlay, nên gõ tiếp là thêm tiếp.
+      await page.keyboard.type(String(number));
+      await page.locator(".input-combo-list:popover-open [aria-selected=true]").waitFor();
+      await press("Enter");
+    }
+    await until(() => extras().count(), number);
+  }
+  const saved = async () => (await invoke("plan")).plan.overlays.extras;
+  assert.deepEqual((await saved()).map((o) => o.input.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const [{ channel }] = await saved();
+  assert.deepEqual(new Set((await saved()).map((o) => o.channel)), new Set([channel]));
+  assert.ok(!(await invoke("plan")).plan.overlays.channels.some((o) => o.channel === channel), "kênh gợi ý phải trống");
+  await shot("o12-overlay-them");
+
+  const manual = (index) => extras().nth(index).locator(".manual");
+  await manual(0).click();
+  await sent(`OverlayInput${channel}In&Input=#01`);
+  await until(() => manual(0).innerText(), "Tắt");
+  await manual(1).click();
+  await sent(`OverlayInput${channel}In&Input=#02`);
+  await until(() => manual(1).innerText(), "Tắt");
+  assert.equal(await manual(0).innerText(), "Bật");
+  await manual(1).click();
+  await sent(`OverlayInput${channel}Out`);
+  await until(() => manual(1).innerText(), "Bật");
+
+  // Chung kênh với dòng chính đang gán logo: hai dòng thay nhau, và báo trước.
+  await extras().nth(2).getByRole("combobox").selectOption("1");
+  await extras().nth(2).getByText("Bật dòng này sẽ thay nó").waitFor();
+  await manual(2).click();
+  await sent("OverlayInput1In&Input=#03");
+  await button("Bật ngay kênh 1", panel()).click();
+  await sent("OverlayInput1In&Input=#0b");
+  await until(() => manual(2).innerText(), "Bật");
+  await button("Tắt ngay kênh 1", panel()).click();
+  await sent("OverlayInput1Out");
+
+  const before = await extras().count();
+  await extras().nth(2).getByRole("button", { name: /^Bỏ/ }).click();
+  await until(() => extras().count(), before - 1);
+  await press("Escape");
+  await page.locator("li .cue").first().locator(".cue-time").click();
+  await press("p");
+  await sent("OverlayInput1In&Input=#0b", "Cut&Input=#01");
+  await button("Dừng").click();
+  await sent("OverlayInput1Out");
 });
 
 test("danh mục vMix: màu có sẵn, Custom hiện khi có nhãn", async () => {

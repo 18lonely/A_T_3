@@ -257,12 +257,23 @@ test("đóng cửa sổ chính thì máy tính bảng vẫn điều khiển đư
 test("CTRL, OVL, CAT, replay chạy từ máy tính bảng", async () => {
   await open(left, "OVL");
   await invoke("edit_plan", {
-    edit: { type: "setOverlays", overlays: { auto: true, channels: [{ channel: 2, active: false, mode: "always", input: command("Cut", 14, "Bảng tên · Khách mời").input }] } },
+    edit: { type: "setOverlays", overlays: { auto: true, channels: [{ channel: 2, active: false, mode: "always", input: command("Cut", 14, "Bảng tên · Khách mời").input }], extras: [{ channel: 3, input: command("Cut", 15, "Bảng tỷ số").input }, { channel: 3, input: command("Cut", 16, "Tin chạy").input }] } },
   });
   await button("Bật ngay kênh 2", left).tap();
   await until(last, "OverlayInput2In&Input=#0e");
   await button("Tắt ngay kênh 2", left).waitFor();
+  // Overlay thêm: hai dòng chung kênh thay nhau, máy tính bảng thấy ngay dòng app vừa thêm.
+  await button("Bật ngay “Bảng tỷ số” ở kênh 3", left).tap();
+  await until(last, "OverlayInput3In&Input=#0f");
+  await button("Tắt ngay “Bảng tỷ số” ở kênh 3", left).waitFor();
+  await left.waitForTimeout(450);
+  await button("Bật ngay “Tin chạy” ở kênh 3", left).tap();
+  await until(last, "OverlayInput3In&Input=#10");
+  await button("Bật ngay “Bảng tỷ số” ở kênh 3", left).waitFor();
   await snap(left, "w5-ovl");
+  await left.waitForTimeout(450);
+  await button("Tắt ngay “Tin chạy” ở kênh 3", left).tap();
+  await until(last, "OverlayInput3Out");
   await open(left, "CAT");
   await button("Đỏ", left).tap();
   await until(last, "SelectCategory&Value=Red");

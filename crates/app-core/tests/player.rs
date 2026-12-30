@@ -563,12 +563,22 @@ async fn overlays_and_categories_by_hand() {
     on_air(false).await;
     player.toggle_overlay(1).await.unwrap();
     on_air(true).await;
+    // Dòng thêm: bật đúng input đó ở kênh, thay cái đang hiện, không cần tắt trước.
+    let other = InputRef {
+        key: format!("{KEY}2"),
+        ..Default::default()
+    };
+    player.show_overlay(1, Some(other)).await.unwrap();
+    player.show_overlay(1, None).await.unwrap();
+    on_air(false).await;
     player.select_category("Custom3").await.unwrap();
     wait_sent(
         &sim,
         &[
             "OverlayInput1Out",
             "OverlayInput1In&Input=#1",
+            "OverlayInput1In&Input=#2",
+            "OverlayInput1Out",
             "SelectCategory&Value=Custom3",
         ],
     )
@@ -584,7 +594,7 @@ async fn overlays_and_categories_by_hand() {
     wait_phase(&connection, Phase::Mock).await;
     let mock = player.select_category("Red").await.unwrap_err();
     assert_eq!(mock.outcome, Outcome::Mock);
-    assert_eq!(sim.commands().len(), 3);
+    assert_eq!(sim.commands().len(), 5);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -607,6 +617,7 @@ async fn no_overlay_command_reaches_a_real_vmix() {
     player.stop();
     for result in [
         player.toggle_overlay(1).await,
+        player.show_overlay(1, Some(InputRef::default())).await,
         player.select_category("Red").await,
     ] {
         assert_eq!(result.unwrap_err().outcome, Outcome::Locked);

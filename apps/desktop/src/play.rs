@@ -1,7 +1,7 @@
 //! Các lệnh về phát chương trình. Giao diện chỉ gửi yêu cầu, engine chạy ở lõi.
 
 use app_core::{BackgroundView, PlayError, PlaybackView, Problem, ScanError, ScanResult, Schedule};
-use domain::CueItem;
+use domain::{CueItem, InputRef};
 use tauri::State;
 
 use crate::Core;
@@ -82,6 +82,15 @@ pub fn background(core: State<Core>) -> BackgroundView {
 #[tauri::command]
 pub async fn toggle_overlay(core: State<'_, Core>, channel: u8) -> Result<(), Problem> {
     core.player.toggle_overlay(channel).await
+}
+
+#[tauri::command]
+pub async fn show_overlay(
+    core: State<'_, Core>,
+    channel: u8,
+    input: Option<InputRef>,
+) -> Result<(), Problem> {
+    core.player.show_overlay(channel, input).await
 }
 
 #[tauri::command]

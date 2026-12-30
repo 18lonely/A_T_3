@@ -368,6 +368,7 @@ impl Plan {
         let borrowed = self.cues.iter().flat_map(|cue| &cue.overlays);
         commands
             .chain(self.overlays.channels.iter().map(|o| &o.input))
+            .chain(self.overlays.extras.iter().map(|o| &o.input))
             .chain(borrowed.filter_map(|o| o.input.as_ref()))
             .map(|input| input.key.as_str())
             .filter(|key| !key.is_empty())

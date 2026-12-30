@@ -7,7 +7,7 @@ import { t } from "../shared/i18n";
 import { GroupIcon } from "../shared/icons";
 import { MixerStrips, type MixerActions } from "../shared/Mixer";
 import { OutputSources, OutputSwitches } from "../shared/Outputs";
-import { categoryLabel, CHANNELS, COLOR_CATEGORIES, CUSTOM_CATEGORIES, isKnown, onAirOverlays, refLabel } from "../shared/overlays";
+import { categoryLabel, CHANNELS, COLOR_CATEGORIES, CUSTOM_CATEGORIES, isKnown, onAirOverlays, refId, refLabel } from "../shared/overlays";
 import { shownPair } from "../shared/ptz";
 import { PtzPair, usePair } from "../shared/PtzCard";
 import { hasDesk, type SendReplay } from "../shared/replay";
@@ -81,6 +81,7 @@ export function ControlPage(
 export function OverlayPage(props: Common & { known: ReadonlySet<string> | null; onError: OnError }) {
   const { backend, surface, vmix, blocked, known, onError } = props;
   const shown = onAirOverlays(vmix?.inputs ?? null);
+  const { extras } = surface.overlays;
   return (
     <div className="tiles">
       {CHANNELS.map((channel) => {
@@ -105,6 +106,33 @@ export function OverlayPage(props: Common & { known: ReadonlySet<string> | null;
             <span>{live ? live.title : row ? refLabel(row.input) : t("overlay-unassigned")}</span>
             <small className={missing ? "warn" : undefined}>
               {live ? t("output-external-is-on") : missing ? t("waiting-input") : row ? t("output-is-off") : ""}
+            </small>
+          </button>
+        );
+      })}
+      {extras.length > 0 && <h2>{t("overlay-extra-title")}</h2>}
+      {extras.map(({ id, channel, input }) => {
+        const title = refLabel(input);
+        const live = shown.get(channel);
+        const on = live !== undefined && refId(live) === refId(input);
+        const missing = !isKnown(input, known);
+        return (
+          <button
+            key={id}
+            type="button"
+            className="tile"
+            data-live={on}
+            aria-pressed={on}
+            disabled={blocked !== null || (!on && missing)}
+            aria-label={t(on ? "overlay-extra-off" : "overlay-extra-on", { title, channel })}
+            onClick={(event) => {
+              if (event.detail > 1) return;
+              void backend.toggleExtra(id).catch((error) => onError(t("overlay-toggle-failed", { channel }), error));
+            }}
+          >
+            <span>{title}</span>
+            <small className={missing ? "warn" : undefined}>
+              {t("overlay-extra-number", { number: channel })} · {t(on ? "output-external-is-on" : missing ? "waiting-input" : "output-is-off")}
             </small>
           </button>
         );

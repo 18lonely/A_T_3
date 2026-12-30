@@ -341,7 +341,7 @@ async fn read_surface(_: Caller, State(server): State<Server>) -> Answer {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Fire {
-    /// Mã của lệnh trong kế hoạch, `ovl:1` đến `ovl:8`, hoặc `cat:Red`.
+    /// Mã của lệnh trong kế hoạch, `ovl:1` đến `ovl:8`, `extra:<mã dòng overlay thêm>`, hoặc `cat:Red`.
     button_id: String,
     /// Menu khi nhấn giữ: `restart` hoặc `playpause` (FR-72).
     #[serde(default)]
@@ -356,6 +356,14 @@ async fn fire(caller: Caller, bytes: Bytes) -> Answer {
         player
             .toggle_overlay(channel.ok_or(Failed::Bad("badValue"))?)
             .await?;
+        return done();
+    }
+    if let Some(id) = button_id.strip_prefix("extra:") {
+        let (extra, on) = player
+            .extra_overlay(id)
+            .ok_or(Failed::Missing("noButton"))?;
+        let input = (!on).then_some(extra.input);
+        player.show_overlay(extra.channel, input).await?;
         return done();
     }
     if let Some(name) = button_id.strip_prefix("cat:") {

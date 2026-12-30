@@ -12,7 +12,10 @@ use app_core::{
     PtzCamera, PtzSetup, Scoreboard, ThumbStore, Timing, ViscaWire,
 };
 use device_sim::{DeviceSim, Ports, Wire};
-use domain::{AfterCue, Cue, CueItem, EditError, InputRef, ItemBody, Plan, PlanEdit, ShowOverlay};
+use domain::{
+    AfterCue, Cue, CueItem, EditError, ExtraOverlay, InputRef, ItemBody, Plan, PlanEdit,
+    ShowOverlay,
+};
 use futures_util::StreamExt;
 use reqwest::{Client, Method, RequestBuilder, StatusCode};
 use serde_json::{Value, json};
@@ -71,6 +74,13 @@ fn plan(cues: &[(u32, AfterCue)]) -> Plan {
         active: false,
         mode: Default::default(),
     }];
+    // Hai dòng thêm chung kênh 3.
+    let extra = |id: &str, number| ExtraOverlay {
+        id: id.into(),
+        channel: 3,
+        input: input(number),
+    };
+    plan.overlays.extras = vec![extra("a", 14), extra("b", 15)];
     plan
 }
 
@@ -539,6 +549,43 @@ async fn plan_commands_cover_the_table() {
         ("wait", 400),
     ] {
         assert_eq!(run(cmd).await, wanted, "{cmd}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn extra_overlays_take_turns_on_one_channel() {
+    let rig = rig(SimOptions::default(), plan(&[])).await;
+    let press = async |id: &str| {
+        let body = json!({"buttonId": format!("extra:{id}")});
+        assert_eq!(rig.post("/api/fire", body).await.0, 200);
+    };
+    let shows = async |id: &str, wanted: bool| {
+        let wait = async {
+            while rig.player.extra_overlay(id).unwrap().1 != wanted {
+                sleep(Duration::from_millis(20)).await;
+            }
+        };
+        timeout(Duration::from_secs(5), wait).await.unwrap();
+    };
+    press("a").await;
+    shows("a", true).await;
+    press("b").await;
+    shows("b", true).await;
+    shows("a", false).await;
+    press("b").await;
+    shows("b", false).await;
+    assert_eq!(
+        rig.sent(),
+        [
+            "OverlayInput3In&Input=#0e",
+            "OverlayInput3In&Input=#0f",
+            "OverlayInput3Out",
+        ]
+    );
+    // Dòng đã xóa thì báo không có, không đoán sang dòng khác.
+    for gone in ["extra:c", "extra:"] {
+        let status = rig.post("/api/fire", json!({"buttonId": gone})).await.0;
+        assert_eq!(status, 404, "{gone}");
     }
 }
 
@@ -1218,10 +1265,11 @@ async fn companion_signs_in_with_basic_and_gets_live_pictures() {
         "cam",
         "ovl1",
         "ovl8",
+        "extra-a",
     ] {
         picture(&format!("{name}.png")).await;
     }
-    for bad in ["go", "ovl9.png", "khac.png"] {
+    for bad in ["go", "ovl9.png", "extra-c.png", "extra-.png", "khac.png"] {
         assert_eq!(
             ask(&format!("/api/plan/img/{bad}"), "companion", PIN)
                 .await

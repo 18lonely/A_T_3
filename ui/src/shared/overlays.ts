@@ -5,7 +5,9 @@ import type { PlaybackView } from "./bindings/PlaybackView";
 import type { ShowOverlay } from "./bindings/ShowOverlay";
 import type { ShowOverlays } from "./bindings/ShowOverlays";
 import { inputRef } from "./commands";
+import { fold } from "./format";
 import { t } from "./i18n";
+import { kindLabel } from "./inputs";
 
 export const CHANNELS = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -40,6 +42,22 @@ export function inputOptions(value: InputRef | null, inputs: Input[] | null, use
     return true;
   });
   return [...rest, ...live];
+}
+
+/** Tìm theo tên không dấu, loại, hoặc đúng số input. */
+export function searchRefs(options: InputRef[], query: string): InputRef[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  return options.filter((ref) => {
+    const text = fold(`${ref.title} ${kindLabel(ref.kind)}`);
+    return words.every((word) => text.includes(word) || String(ref.number) === word);
+  });
+}
+
+/** Kênh gợi ý cho dòng thêm kế tiếp: theo dòng vừa thêm, không thì kênh trống đầu tiên. */
+export function extraChannel(overlays: ShowOverlays): number {
+  const free = (channel: number) => !overlays.channels.some((o) => o.channel === channel);
+  const quiet = (channel: number) => !overlays.channels.some((o) => o.channel === channel && o.active);
+  return overlays.extras.at(-1)?.channel ?? CHANNELS.find(free) ?? CHANNELS.findLast(quiet) ?? 8;
 }
 
 /** Input sẽ hiện khi cue dùng kênh này, theo BR-24. */

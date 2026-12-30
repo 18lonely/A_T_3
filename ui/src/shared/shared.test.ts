@@ -12,7 +12,7 @@ import { has, t } from "./i18n";
 import { GROUPS, filterInputs, kindLabel, remaining } from "./inputs";
 import { ARROWS } from "./ptz";
 import { VMIX_KEYS, vmixKey } from "./vmixKeys";
-import { COLOR_CATEGORIES, categoryLabel, cueOverlayLabel, inputOptions, overlayWarning } from "./overlays";
+import { COLOR_CATEGORIES, categoryLabel, cueOverlayLabel, extraChannel, inputOptions, overlayWarning, searchRefs } from "./overlays";
 
 const input = (number: number, title: string, kind = "Video"): Input => ({
   key: String(number),
@@ -218,6 +218,21 @@ describe("overlay", () => {
     const live = [{ ...input(3, "Cam 3"), key: "k3" }];
     expect(inputOptions(ref(9), live, [ref(5)]).map((r) => r.key)).toEqual(["k9", "k3"]);
     expect(inputOptions(ref(5), null, [ref(5), ref(6)]).map((r) => r.key)).toEqual(["k5", "k6"]);
+  });
+  it("tìm input để gán: không dấu, đúng số", () => {
+    const list = [input(4, "[5] Dẫn chương trình"), input(5, "[6] Khách Bình An"), input(15, "Bảng tỷ số")].map((i) => ({ ...i, key: `k${i.number}` }));
+    const found = (query: string) => searchRefs(inputOptions(null, list, []), query).map((r) => r.number);
+    expect(found("binh an")).toEqual([5]);
+    expect(found("5")).toEqual([4, 5]);
+    expect(found("15")).toEqual([15]);
+    expect(found("")).toEqual([4, 5, 15]);
+  });
+  it("kênh gợi ý cho overlay thêm", () => {
+    const row = (channel: number, active = false) => ({ channel, active, mode: "always" as const, input: ref(1) });
+    const all = [1, 2, 3, 4, 5, 6, 7, 8];
+    expect(extraChannel({ auto: true, channels: [row(1), row(2)], extras: [] })).toBe(3);
+    expect(extraChannel({ auto: true, channels: all.map((n) => row(n, n > 6)), extras: [] })).toBe(6);
+    expect(extraChannel({ auto: true, channels: [], extras: [{ id: "a", channel: 5, input: ref(1) }] })).toBe(5);
   });
   it("nhãn danh mục", () => {
     expect(categoryLabel("Custom2", {})).toBe("Custom 2");

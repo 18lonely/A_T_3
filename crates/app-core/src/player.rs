@@ -5,7 +5,7 @@ use std::{
     time::Duration,
 };
 
-use domain::{CueItem, InputRef, ItemBody, Plan, Sound, category_id};
+use domain::{CueItem, ExtraOverlay, InputRef, ItemBody, Plan, Sound, category_id};
 use playback::{
     Alarm, Effect, Engine, Event, Fire, InputLengths, Ms, Repeat, Schedule, State, World,
 };
@@ -311,6 +311,24 @@ impl Player {
                 })?)
             }
         };
+        self.ask(overlay_item(channel, input)).await
+    }
+
+    /// Một dòng overlay thêm theo mã, và input của nó có đang hiện ở kênh đó hay không.
+    pub fn extra_overlay(&self, id: &str) -> Option<(ExtraOverlay, bool)> {
+        let plan = self.0.live().plan.clone()?;
+        let mut extras = plan.overlays.extras.iter();
+        let extra = extras.find(|o| o.id == id && !id.is_empty())?.clone();
+        let view = self.0.connection.borrow();
+        let on = view.vmix.as_ref().is_some_and(|v| {
+            let mut inputs = v.inputs.iter();
+            inputs.any(|i| i.overlays.contains(&extra.channel) && same_input(i, &extra.input))
+        });
+        Some((extra, on))
+    }
+
+    /// Bật đúng input này ở một kênh, thay cái đang hiện. `None` là tắt kênh.
+    pub async fn show_overlay(&self, channel: u8, input: Option<InputRef>) -> Result<(), Problem> {
         self.ask(overlay_item(channel, input)).await
     }
 

@@ -40,6 +40,9 @@ const SLOW_MS: u32 = 500;
 /// kể cả trang không hiện, nên không đặt ở tất cả.
 const CLOCK_PAGES: usize = 12;
 const MAX_PAGES: usize = 60;
+/// Chừng này dòng overlay thêm đầu tiên đổi màu theo vMix, cũng để Companion không hỏi quá nhiều ảnh.
+/// Các dòng sau vẫn bấm được.
+const LIVE_EXTRAS: usize = 24;
 
 /// Năm mẫu deck của mục 11.7.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -439,7 +442,29 @@ fn overlay_keys(plan: &Plan) -> Vec<DeckKey> {
         let fire = post("/api/fire", json!({ "buttonId": format!("ovl:{channel}") }));
         key(Face::text(format!("OVL {channel}")), fire).live(&format!("ovl{channel}"), SLOW_MS)
     });
-    keys.collect()
+    let mut keys: Vec<_> = keys.collect();
+    let extras = &plan.overlays.extras;
+    // Companion hiểu dấu $ là biến, và mã còn nằm trong địa chỉ ảnh.
+    let safe = |id: &str| {
+        let plain = |c: char| c.is_ascii_alphanumeric() || c == '-';
+        !id.is_empty() && id.chars().all(plain)
+    };
+    keys.extend(
+        extras
+            .iter()
+            .filter(|o| safe(&o.id))
+            .enumerate()
+            .map(|(index, extra)| {
+                let id = &extra.id;
+                let face = Face::text(&extra.input.title).caption(format!("OVL {}", extra.channel));
+                let fire = post("/api/fire", json!({ "buttonId": format!("extra:{id}") }));
+                match index < LIVE_EXTRAS {
+                    true => key(face, fire).live(&format!("extra-{id}"), SLOW_MS),
+                    false => key(face, fire),
+                }
+            }),
+    );
+    keys
 }
 
 fn category_keys(plan: &Plan) -> Vec<DeckKey> {
@@ -971,7 +996,7 @@ pub fn companion_config(deck: &Deck, base: &str, pin: Option<&str>, version: &st
 #[cfg(test)]
 mod tests {
     use super::*;
-    use domain::{Cue, InputRef};
+    use domain::{Cue, ExtraOverlay, InputRef};
     use std::{collections::HashSet, sync::Arc};
 
     fn plan(cues: usize) -> Plan {
@@ -1074,6 +1099,47 @@ mod tests {
         assert_eq!(deck.skipped, 300 - 3 * (MAX_PAGES - 20));
         let clocks = |page: &DeckPage| page.keys.iter().filter(|k| k.live.is_some()).count();
         assert!(deck.pages.iter().map(clocks).sum::<usize>() < 40);
+    }
+
+    #[test]
+    fn extra_overlays_follow_the_channels() {
+        let mut plan = plan(1);
+        plan.overlays.extras = (1..=30)
+            .map(|number| ExtraOverlay {
+                // Mã lạ trong file sửa tay không được lọt vào Companion.
+                id: match number {
+                    2 => "$(internal:time_hms)".into(),
+                    _ => format!("a-{number}"),
+                },
+                channel: 3,
+                input: InputRef {
+                    title: format!("Khách {number}"),
+                    ..Default::default()
+                },
+            })
+            .collect();
+        let deck = deck(DeckModel::Xl, &plan);
+        let pages = deck.pages.iter().filter(|p| p.kind == DeckPageKind::Ovl);
+        let fires = |key: &&DeckKey| {
+            matches!(
+                &key.press[..],
+                [Act::Post {
+                    path: "/api/fire",
+                    ..
+                }]
+            )
+        };
+        let keys: Vec<_> = pages.flat_map(|p| &p.keys).filter(fires).collect();
+        assert_eq!(keys.len(), 8 + 29);
+        let first = keys[8];
+        assert_eq!(
+            first.press,
+            post("/api/fire", json!({"buttonId": "extra:a-1"}))
+        );
+        let live = first.live.as_ref().unwrap();
+        assert_eq!(live.0, "/api/plan/img/extra-a-1.png");
+        let live = keys.iter().filter(|key| key.live.is_some()).count();
+        assert_eq!(live, 8 + LIVE_EXTRAS);
     }
 
     #[test]

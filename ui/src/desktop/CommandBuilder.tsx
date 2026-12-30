@@ -25,11 +25,10 @@ import {
   putsOnAir,
   type VmixBody,
 } from "../shared/commands";
-import { duration, fold, length, parseLength } from "../shared/format";
+import { duration, length, parseLength } from "../shared/format";
 import { t } from "../shared/i18n";
 import { AddIcon, DoneIcon, GROUP_ICONS, ManualIcon } from "../shared/icons";
-import { kindLabel } from "../shared/inputs";
-import { categoryLabel, COLOR_CATEGORIES, CUSTOM_CATEGORIES, inputOptions, refId } from "../shared/overlays";
+import { categoryLabel, COLOR_CATEGORIES, CUSTOM_CATEGORIES, inputOptions, refId, searchRefs } from "../shared/overlays";
 import { Thumb, useAnyThumb } from "../shared/thumbs";
 import { Field, Tabs } from "../shared/ui";
 
@@ -416,11 +415,7 @@ function InputPicker(props: {
   const pictures = useAnyThumb();
   const [query, setQuery] = useState("");
   const options = useMemo(() => inputOptions(value, inputs, used), [inputs, used, value]);
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const found = options.filter((ref) => {
-    const text = fold(`${ref.title} ${kindLabel(ref.kind)}`);
-    return words.every((word) => text.includes(word) || String(ref.number) === word);
-  });
+  const found = searchRefs(options, query);
   const at = value ? found.findIndex((ref) => refId(ref) === refId(value)) : -1;
   const pick = (ref: InputRef) => onChange(ref, (inputs && findInput(inputs, ref)) ?? null);
 

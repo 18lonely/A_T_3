@@ -144,6 +144,7 @@ impl Plan {
             }
             PlanEdit::SetOverlays { mut overlays } => {
                 overlays.channels = overlay::tidy(overlays.channels, |o| o.channel);
+                overlays.extras = overlay::tidy_extras(overlays.extras);
                 next.overlays = overlays;
             }
             PlanEdit::SetCategoryLabels { labels } => {

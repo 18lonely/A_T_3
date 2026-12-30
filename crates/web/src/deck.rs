@@ -48,6 +48,12 @@ fn face(name: &str, player: &Player, hub: &Hub, warn: u8) -> Option<Face> {
         let channel = channel.parse().ok().filter(|n| (1..=8).contains(n))?;
         return Some(overlay(channel, player, hub));
     }
+    if let Some(id) = name.strip_prefix("extra-") {
+        let (extra, on) = player.extra_overlay(id)?;
+        let tone = if on { Tone::Live } else { Tone::Plain };
+        let face = Face::text(&extra.input.title).tone(tone);
+        return Some(face.caption(format!("OVL {}", extra.channel)));
+    }
     let lit = |label: &str, switch| {
         Face::text(label).tone(match player.is_on(switch) {
             true => Tone::Live,

@@ -16,6 +16,7 @@ import type { CsvOptions } from "./bindings/CsvOptions";
 import type { Found } from "./bindings/Found";
 import type { FunctionSpec } from "./bindings/FunctionSpec";
 import type { ImportReport } from "./bindings/ImportReport";
+import type { InputRef } from "./bindings/InputRef";
 import type { Levels } from "./bindings/Levels";
 import type { LogPage } from "./bindings/LogPage";
 import type { MixerView } from "./bindings/MixerView";
@@ -84,6 +85,8 @@ export interface Backend {
   stopScan(): Promise<void>;
   /** Bật tắt ngay một kênh overlay trong vMix. Ném `Problem`. */
   toggleOverlay(channel: number): Promise<void>;
+  /** Bật đúng input này ở một kênh, `null` là tắt kênh. Ném `Problem`. */
+  showOverlay(channel: number, input: InputRef | null): Promise<void>;
   /** Chuyển tab danh mục trong vMix. Ném `Problem`. */
   selectCategory(name: string): Promise<void>;
 
