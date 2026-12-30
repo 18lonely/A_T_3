@@ -116,6 +116,7 @@ export const tauriBackend: PlanBackend = {
   logCommands: (day, after) => invoke("log_commands", { day, after }),
   logAir: (day) => invoke("log_air", { day }),
   exportLog: (day, air, path) => invoke("export_log", { day, air, path }),
+  exportTrial: (path) => invoke("export_trial", { path }),
   openLogFolder: () => invoke("open_log_folder"),
   openManual: () => invoke("open_manual"),
 

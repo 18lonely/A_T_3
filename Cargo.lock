@@ -145,6 +145,7 @@ dependencies = [
  "ts-rs",
  "vmix",
  "vmix-sim",
+ "zip",
 ]
 
 [[package]]

@@ -9,7 +9,7 @@ Phân công: phần mã và kiểm tra bằng vMix giả lập làm ở máy nà
 1. Thay khóa cứng trong mã bằng nút **Cho phép gửi lệnh tới vMix này** trong app. Mỗi máy vMix cho phép một lần, khóa lại được bất cứ lúc nào.
 2. Vá hai chỗ mã đang dựa vào khóa cũ. Chỗ thứ nhất sẽ gây lỗi ngay khi mở khóa, xem mục 2.
 3. Dựng bộ cài 0.2.0-beta để bạn thử trên máy khác.
-4. Bạn thử theo phiếu, gửi lại nhật ký và file XML. Các giả định sai về vMix được sửa theo kết quả đó.
+4. Bạn thử theo phiếu, gửi lại gói thử. Các giả định sai về vMix được sửa theo kết quả đó.
 
 Camera VISCA và thiết bị tally vẫn khóa bằng khóa riêng (`REAL_DEVICES`), không nằm trong kế hoạch này.
 
@@ -55,7 +55,8 @@ Vì chỉ có một chốt nên mở khóa không phải sửa nhiều nơi. Nh�
 
 ### Bước 3 · Công cụ để bạn gửi kết quả
 
-- [ ] Chưa làm. Tạm thời dùng *Nhật ký → Xuất CSV* và file XML ở mục A6. Nút *Xuất gói thử vMix* trong *Cài đặt → vMix*: gom nhật ký lệnh, nhật ký phát, XML trạng thái và phiên bản vào một file. App che tên input và đường dẫn file trong XML.
+- [x] Nút *Xuất gói thử vMix…* trong *Cài đặt → vMix* (chưa có trong bản 0.3.0-beta, dùng từ bản kế tiếp): gom nhật ký lệnh, nhật ký phát của hai ngày gần nhất, XML trạng thái và phiên bản vào một file ZIP. App chỉ đọc vMix, không gửi lệnh, nên xuất được cả khi chưa cho phép gửi lệnh.
+- [x] Che tên input, tên cue, đường dẫn file, chữ trong title và địa chỉ mạng, ở cả XML lẫn nhật ký. Mặc định là che: thẻ lạ của bản vMix khác chỉ còn độ dài. Giữ lại mã và số input, loại input, tên trường của title, giờ và kết quả.
 
 ### Bước 4 · Bộ cài và tài liệu
 
@@ -82,7 +83,7 @@ Bản này vẫn khóa nên không gửi gì vào vMix.
 | A3 | Mở *Mixer*, kéo fader trong vMix ở 0, 25, 50, 75, 100 | Ghi lại số app hiện ở từng mức | |
 | A4 | Bật rồi tắt từng đầu ra trong vMix: REC, External, MultiCorder, Fullscreen | App hiện đúng trạng thái | |
 | A5 | Đổi nguồn Output 2, 3, 4 và External 2 trong vMix | App hiện đúng nguồn sau tối đa 5 giây | |
-| A6 | Mở `http://<máy vMix>:8088/api` bằng trình duyệt, lưu trang thành file | Gửi lại file này. **File có tên input và đường dẫn file, đừng đăng lên GitHub** | |
+| A6 | *Cài đặt → vMix → Xuất gói thử vMix…* | Gửi lại file ZIP này. Tên đã được che, nhưng vẫn nên mở xem trước khi gửi. Bản 0.3.0-beta trở về trước chưa có nút này: mở `http://<máy vMix>:8088/api` bằng trình duyệt rồi lưu thành file. **File lưu cách đó còn đủ tên input và đường dẫn, đừng đăng lên GitHub** | |
 
 ### Phần B · Gửi lệnh, cần bản 0.2.0-beta trở lên
 
@@ -113,7 +114,7 @@ Bản này vẫn khóa nên không gửi gì vào vMix.
 |---|---|---|---|
 | C1 | Show 60 phút, đủ loại cue, một lần rút mạng, một lần đóng cửa sổ app | Không lệch giờ, không lệnh sai, không treo | |
 
-**Dừng thử ngay** nếu app cắt sai input, tự gửi lệnh khi không ai bấm, hoặc GO chạy hai cue. Gửi lại nhật ký của lúc đó trước khi thử tiếp.
+**Dừng thử ngay** nếu app cắt sai input, tự gửi lệnh khi không ai bấm, hoặc GO chạy hai cue. Xuất gói thử ngay lúc đó và gửi lại trước khi thử tiếp.
 
 Phần A và B1–B9 đạt thì mới làm tiếp B10 trở đi. Chỉ khi C1 đạt mới nên bỏ cảnh báo *chưa dùng để phát sóng*.
 

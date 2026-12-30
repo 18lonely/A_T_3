@@ -173,6 +173,8 @@ export interface PlanBackend extends Backend, ScoreBackend {
   logAir(day: string): Promise<AirRow[]>;
   /** Xuất CSV nhật ký phát nếu `air`, ngược lại là nhật ký lệnh. */
   exportLog(day: string, air: boolean, path: string): Promise<void>;
+  /** Gói ZIP đã che tên, để gửi về sau khi thử với vMix thật. Ném `TrialError`. */
+  exportTrial(path: string): Promise<void>;
   openLogFolder(): Promise<void>;
   /** Mở tài liệu người dùng bằng trình duyệt. */
   openManual(): Promise<void>;

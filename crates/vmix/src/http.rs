@@ -29,7 +29,8 @@ impl HttpClient {
         parse_levels(&self.fetch(endpoint).await?)
     }
 
-    async fn fetch(&self, endpoint: &Endpoint) -> Result<String, VmixError> {
+    /// Nguyên văn XML trạng thái.
+    pub async fn fetch(&self, endpoint: &Endpoint) -> Result<String, VmixError> {
         let url = format!("http://{}:{}/api/", endpoint.host, endpoint.http_port);
         let mut response = self.0.get(url).send().await.map_err(map_error)?;
         if !response.status().is_success() {

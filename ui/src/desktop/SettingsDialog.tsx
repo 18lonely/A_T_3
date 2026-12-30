@@ -6,9 +6,11 @@ import type { PlanDefaults } from "../shared/bindings/PlanDefaults";
 import type { Settings } from "../shared/bindings/Settings";
 import type { Theme } from "../shared/bindings/Theme";
 import type { ThumbSettings } from "../shared/bindings/ThumbSettings";
+import type { TrialError } from "../shared/bindings/TrialError";
 import type { VmixError } from "../shared/bindings/VmixError";
+import { baseName, today } from "../shared/format";
 import { t } from "../shared/i18n";
-import { BusyIcon, ConnectIcon, DisconnectIcon, LogIcon, OpenIcon, PinIcon, RefreshIcon, ShowInfoIcon } from "../shared/icons";
+import { BusyIcon, ConnectIcon, DisconnectIcon, ExportIcon, LogIcon, OpenIcon, PinIcon, RefreshIcon, ShowInfoIcon } from "../shared/icons";
 import { PlayFields } from "./PlayFields";
 import { ShortcutsTable } from "./Shortcuts";
 import { TallySettings } from "./TallySettings";
@@ -232,7 +234,41 @@ function Vmix(props: { backend: PlanBackend; connection: ConnectionView; setting
           </p>
         )}
       </form>
+      <TrialPack backend={backend} ready={connected !== false && connected !== null} />
     </>
+  );
+}
+
+/** Gói để gửi về sau khi thử với vMix thật. Không tự gửi đi đâu, chỉ ghi ra file. */
+function TrialPack({ backend, ready }: { backend: PlanBackend; ready: boolean }) {
+  const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const path = await backend.pickSave(t("settings-trial-name", { day: today() }), "zip");
+    if (!path) return;
+    const file = baseName(path);
+    setBusy(true);
+    try {
+      await backend.exportTrial(path);
+      setMessage({ text: t("settings-trial-done", { file }) });
+    } catch (error) {
+      const { kind, error: cause } = error as TrialError;
+      setMessage({ bad: true, text: `${t("file-save-failed", { file })}. ${t(kind === "vmix" ? `error-${cause.code}-help` : `file-${cause.code}`)}` });
+    }
+    setBusy(false);
+  };
+  return (
+    <Row label={t("settings-trial")} help={t("settings-trial-help")}>
+      <button type="button" disabled={!ready || busy} title={ready ? undefined : t("settings-trial-need")} onClick={() => void save()}>
+        {busy ? <BusyIcon aria-hidden /> : <ExportIcon aria-hidden />}
+        {t("settings-trial-export")}
+      </button>
+      {message && (
+        <p className={message.bad ? "warn" : undefined} role="status">
+          {message.text}
+        </p>
+      )}
+    </Row>
   );
 }
 

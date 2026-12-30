@@ -7,6 +7,7 @@ mod error;
 mod http;
 mod model;
 mod push;
+mod redact;
 mod xml;
 
 pub use command::{Call, CommandClient, Sent, WebRequest, url_host};
@@ -18,4 +19,5 @@ pub use model::{
     ReplayState, Tally, TitleField, TitleKind, VmixState,
 };
 pub use push::{PUSH_PORT, PushEvent, PushStream};
+pub use redact::{is_plain, redact_state};
 pub use xml::{parse_levels, parse_state};

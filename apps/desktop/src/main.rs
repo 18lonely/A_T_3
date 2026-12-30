@@ -295,6 +295,7 @@ fn main() {
             log::log_commands,
             log::log_air,
             log::export_log,
+            log::export_trial,
             log::open_log_folder,
             vmix::connection,
             vmix::connect,

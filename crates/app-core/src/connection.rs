@@ -9,7 +9,7 @@ use tokio::{
     time::{Instant, sleep, sleep_until},
 };
 use ts_rs::TS;
-use vmix::{Endpoint, HttpClient, PushEvent, PushStream, VmixError, VmixState};
+use vmix::{Endpoint, HttpClient, PushEvent, PushStream, VmixError, VmixErrorCode, VmixState};
 
 use crate::lengths::ItemLengths;
 
@@ -269,6 +269,21 @@ impl Connection {
             inputs: state.inputs.len(),
             simulated: state.simulated,
         }))
+    }
+
+    /// Nguyên văn XML của vMix đang nối. Mock Mode thì không gửi gì ra mạng nên báo lỗi.
+    pub(crate) async fn raw_state(&self) -> Result<String, VmixError> {
+        let (phase, host, port) = {
+            let view = self.view.borrow();
+            (view.phase, view.host.clone(), view.port)
+        };
+        if phase != Phase::Connected {
+            return Err(VmixError::new(VmixErrorCode::Unreachable, "chưa nối vMix"));
+        }
+        let endpoint = Endpoint::parse(&host, port)?;
+        HttpClient::new(Timing::default().timeout)
+            .fetch(&endpoint)
+            .await
     }
 
     /// Đọc lại toàn bộ trạng thái ngay.

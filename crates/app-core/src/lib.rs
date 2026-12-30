@@ -24,6 +24,7 @@ mod settings;
 mod snapshots;
 mod tally_out;
 mod thumbs;
+mod trial;
 mod workspace;
 
 pub use ::score::{
@@ -68,5 +69,6 @@ pub use settings::{
 pub use snapshots::Snapshots;
 pub use tally_out::{RuleState, TallyOut, TallyView};
 pub use thumbs::{ThumbReader, ThumbSource, ThumbStore, ThumbTiming, ThumbsView};
+pub use trial::{TrialError, trial_pack};
 pub use vmix::{Endpoint, Levels, VmixError, VmixErrorCode};
 pub use workspace::{ModuleView, PlanView, Recovery, Workspace};

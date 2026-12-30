@@ -2,7 +2,7 @@
 
 use std::{fs, path::PathBuf};
 
-use app_core::{AirRow, LogPage};
+use app_core::{AirRow, LogPage, TrialError, trial_pack};
 use plan_store::{FileError, write_atomic};
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
@@ -41,6 +41,18 @@ pub fn export_log(
     write_atomic(&path, &csv)?;
     *core.exported.lock().unwrap() = Some(path);
     Ok(())
+}
+
+/// Gói để gửi về sau khi thử với vMix thật. Tên người dùng đặt đã được che.
+#[tauri::command]
+pub async fn export_trial(
+    app: AppHandle,
+    core: State<'_, Core>,
+    path: PathBuf,
+) -> Result<(), TrialError> {
+    let version = app.package_info().version.to_string();
+    let pack = trial_pack(&core.connection, &core.logs, &version).await?;
+    Ok(write_atomic(&path, &pack)?)
 }
 
 #[tauri::command(async)]

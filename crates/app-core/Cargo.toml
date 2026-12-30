@@ -26,6 +26,7 @@ toml.workspace = true
 tracking.workspace = true
 ts-rs.workspace = true
 vmix.workspace = true
+zip.workspace = true
 
 [dev-dependencies]
 device-sim.workspace = true

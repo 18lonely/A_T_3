@@ -30,6 +30,8 @@ export {
   Undo2 as UndoIcon,
   Redo2 as RedoIcon,
   Check as DoneIcon,
+  ListChecks as PreflightIcon,
+  CircleHelp as UnknownIcon,
   Table2 as TableViewIcon,
   Rows3 as ListViewIcon,
   FileText as RecentIcon,

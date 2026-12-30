@@ -10,13 +10,13 @@ fn not_vmix(detail: String) -> VmixError {
 }
 
 /// Tiêu đề input có thể chứa ký tự điều khiển mà XML 1.0 không cho phép.
-fn clean(xml: &str) -> String {
+pub(crate) fn clean(xml: &str) -> String {
     xml.chars()
         .filter(|c| !c.is_control() || matches!(c, '\t' | '\n' | '\r'))
         .collect()
 }
 
-fn document(clean: &str) -> Result<Document<'_>, VmixError> {
+pub(crate) fn document(clean: &str) -> Result<Document<'_>, VmixError> {
     let doc = Document::parse(clean.trim_start_matches('\u{feff}'))
         .map_err(|e| not_vmix(e.to_string()))?;
     if !doc.root_element().has_tag_name("vmix") {

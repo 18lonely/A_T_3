@@ -55,6 +55,7 @@ import {
   NewPlanIcon,
   OpenIcon,
   PinIcon,
+  PreflightIcon,
   PtzIcon,
   HelpIcon,
   QuitIcon,
@@ -106,6 +107,8 @@ import { TallyContext, TallyStore } from "../shared/tally";
 import { useAnyThumb, useListPictures } from "../shared/thumbs";
 import { IconButton, Menu, Toasts, useStored, type Toast } from "../shared/ui";
 import { RecoveryBanner, Welcome } from "./Welcome";
+import { preflight } from "../shared/preflight";
+import { PreflightDialog } from "./PreflightDialog";
 import { WaitingDialog, waitingCues } from "./WaitingDialog";
 import { shareCues } from "./share";
 
@@ -121,6 +124,7 @@ type Dialog =
   | { type: "import"; file: string; report: ImportReport }
   | { type: "module"; file: string; module: ModuleView }
   | { type: "waiting" }
+  | { type: "preflight" }
   | { type: "schedule" }
   | { type: "stopAndQuit" }
   | { type: "awake" }
@@ -774,6 +778,10 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             {theme === "dark" ? <LightThemeIcon className="swap" aria-hidden /> : <DarkThemeIcon className="swap" aria-hidden />}
           </IconButton>
           <Menu label={t("utilities")} className="icon-button" trigger={<MoreIcon aria-hidden />}>
+            <button type="button" disabled={!plan} onClick={() => setDialog({ type: "preflight" })}>
+              <PreflightIcon aria-hidden />
+              {t("preflight-open")}
+            </button>
             <button type="button" aria-pressed={awake} onClick={() => void toggleAwake()}>
               <StayAwakeIcon aria-hidden />
               {t("awake")}
@@ -1163,6 +1171,28 @@ export function App({ backend, initial }: { backend: PlanBackend; initial: Setti
             setDialog(null);
             setSelected(id);
           }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.type === "preflight" && plan && (
+        <PreflightDialog
+          checks={preflight({ connection, sending: playback.sending, plan, known, awake })}
+          fixes={{
+            vmix: connection.mock ? undefined : { label: t("preflight-fix-connect"), run: () => setDialog({ type: "settings", tab: "vmix" }) },
+            mock: playing
+              ? undefined
+              : {
+                  label: t("preflight-fix-live"),
+                  run: () => {
+                    leavingMock.current = true;
+                    void backend.goLive();
+                  },
+                },
+            sending: playing ? undefined : { label: t("preflight-fix-allow"), run: () => setDialog({ type: "allowVmix" }) },
+            inputs: { label: t("preflight-fix-inputs"), run: () => setDialog({ type: "waiting" }) },
+            awake: { label: t("preflight-fix-awake"), run: () => void toggleAwake() },
+          }}
+          onSelect={(id) => setDialog({ type: "cue", id })}
           onClose={() => setDialog(null)}
         />
       )}

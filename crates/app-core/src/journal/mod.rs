@@ -3,6 +3,7 @@
 mod air;
 mod csv;
 mod read;
+mod redacted;
 
 use std::{
     collections::BTreeMap,
@@ -52,6 +53,11 @@ fn stamp(time: OffsetDateTime) -> String {
         time.second(),
         time.millisecond()
     )
+}
+
+/// Lúc này, cùng cách ghi với nhật ký.
+pub(crate) fn now_stamp() -> String {
+    stamp(local_now())
 }
 
 fn file_name(day: &str) -> String {

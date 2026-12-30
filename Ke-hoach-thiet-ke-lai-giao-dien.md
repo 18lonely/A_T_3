@@ -290,16 +290,16 @@ Mỗi giai đoạn kết thúc với app chạy được, `npm test` đạt, và
 
 - [x] Token thời lượng và đường cong nằm trong `tokens.css`, quy tắc gom hết vào `ui/src/shared/motion.css`. Đường cong lò xo tự tính từ hệ dao động tắt dần theo thời lượng ở mục 6, không xuất từ công cụ của Animate UI.
 - [x] Chỉ nút trong khung, menu và hộp thoại co lại khi nhấn. GO, nút giữ để quay camera, DỪNG, nút đầu ra, nút lệnh trên timeline và máy tính bảng thì không.
-- [x] Chế độ giảm chuyển động: bỏ co giãn và trượt, giữ mờ dần (mới viết, chưa kiểm trên máy bật chế độ này).
+- [x] Chế độ giảm chuyển động: bỏ co giãn và trượt, giữ mờ dần (có bài thử tự động đo hộp thoại không dời chỗ).
 - [x] `test:perf`: cuộn p95 16,8 ms, đổi khung tally 42 ms, CPU khi phát 0,8%, ngang số gốc.
-- [ ] Thử bấm GO liên tiếp bằng tay.
+- [x] Bấm GO dồn dập: 10 lần liền không nhảy cóc cue nào; từ lúc bấm phím tới lúc vMix giả lập nhận lệnh chậm nhất khoảng 25 ms (`tests/ready.test.mjs`).
 
 **Xong khi:** `test:perf` vẫn đạt mức ở GĐ3; bấm GO liên tiếp không bị hiệu ứng làm trễ.
 
 ### GĐ8 · Bộ cài, tài liệu, dọn dẹp
 
 - [x] Hình bộ cài (`node scripts/icons.mjs` vẽ cả icon lẫn hai file BMP), `print.css` của bản xuất HTML, logo ở chân bản xuất và đầu tài liệu.
-- [ ] Dựng bộ cài và xem hình trên trang cài thật.
+- [ ] Đã dựng bộ cài 0.3.0-beta. Còn xem hình trên trang cài thật, cần quyền quản trị.
 - [x] Chụp lại ảnh và dựng lại `docs/huong-dan-su-dung.html`.
 - [x] Sửa mục 16.1, 16.3 và 16.5 của tài liệu BA cho khớp màu và bố cục mới.
 - [x] Chạy đủ `npm test`, `cargo test`, `npm run test:desktop`, `npm run test:perf`.
